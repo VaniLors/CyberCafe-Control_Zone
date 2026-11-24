@@ -10,6 +10,8 @@
     perfil en `central.session.json` y lo restaura al reabrir, incluso después de
     cerrar con la X o desde la bandeja. «Cerrar sesión» sí borra el dato y vuelve a
     pedir clave; si otra persona va a usar la central, usa siempre **Cerrar sesión**.
+    La pantalla de acceso ya no tiene texto descriptivo a la izquierda: solo el logo
+    `Assets/logo.png` en grande sobre el degradado.
   - Turnos de caja con **Caja Inicial** (efectivo anotado al abrir), **caja chica**
     (efectivo cobrado en el turno) y venta de sesiones desglosada en PC, Billar y
     Consolas. El resumen quedó unido a «Turno actual»; en el panel lateral se muestra
@@ -54,8 +56,8 @@
     ni botones Elegir/Quitar; las fotos antiguas se conservan en la base.
   - Imagen del QR de cobro configurable en Ajustes → Pagos QR, visible en la ventana
     de sesión y en el punto de venta al elegir QR / transferencia.
-  - Logo del negocio configurable en Ajustes → Marca, visible en el acceso, en la
-    barra lateral y centrado y ampliado en la pantalla de bloqueo del agente, ahora
+  - Logo del negocio configurable en Ajustes → Marca, visible en la barra lateral y
+    centrado y ampliado en la pantalla de bloqueo del agente, ahora
     sobre la imagen `Assets/fondobloq.jpg` a pantalla completa; si no hay logo se
     muestra el monograma CC. El recuadro del reloj se oculta cuando el equipo está
     bloqueado y vuelve a aparecer durante sesiones o mantenimiento.
@@ -89,8 +91,9 @@
     ni SignalR; el menú del icono tiene **Abrir ventana** y **Salir del programa...**
     con confirmación. En Linux la X cierra normalmente porque la bandeja no es fiable.
   - Agente con icono de bandeja y miniventana de sesión: tiempo restante, hora de
-    inicio y monto (la central envía la tarifa congelada de la sesión). Durante la
-    sesión la pantalla de bloqueo se oculta y vuelve al terminar.
+    inicio, **cronómetro de tiempo transcurrido** (HH:MM:SS, también en el tooltip
+    del icono) y monto (la central envía la tarifa congelada de la sesión). Durante
+    la sesión la pantalla de bloqueo se oculta y vuelve al terminar.
   - Instalador Inno Setup (`scripts/instalar.iss`) con elección Servidor/Cliente,
     accesos directos, arranque automático y regla de firewall para la central.
 - Agente Avalonia con pantalla de bloqueo, configuración por IP/puerto/código/clave,

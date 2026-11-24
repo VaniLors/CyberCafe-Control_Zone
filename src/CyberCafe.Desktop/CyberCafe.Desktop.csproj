@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\zona-gamer.ico" />
+    <AvaloniaResource Include="Assets\logo.png" />
   </ItemGroup>
 
   <ItemGroup>

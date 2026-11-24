@@ -191,6 +191,26 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
     public string StartedAtText
         => _sessionStartedAt?.ToLocalTime().ToString("HH:mm", Culture) ?? "—";
 
+    /// <summary>Cronómetro en vivo: tiempo transcurrido desde el inicio de la sesión.</summary>
+    public string ElapsedText
+    {
+        get
+        {
+            if (!IsInSession || _sessionStartedAt is null)
+            {
+                return "—";
+            }
+
+            var elapsed = DateTimeOffset.UtcNow - _sessionStartedAt.Value;
+            if (elapsed < TimeSpan.Zero)
+            {
+                elapsed = TimeSpan.Zero;
+            }
+
+            return $"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+        }
+    }
+
     /// <summary>Monto que ve el cliente en la miniventana de la bandeja.</summary>
     public string AmountText
     {
@@ -220,7 +240,7 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
 
     /// <summary>Texto que se muestra al pasar el ratón por el icono de la bandeja.</summary>
     public string TrayToolTip => IsInSession
-        ? $"{ResourceCode} · {CountdownText} · {AmountText}"
+        ? $"{ResourceCode} · {CountdownText} · {ElapsedText} transcurrido · {AmountText}"
         : $"{ResourceCode} · {StatusTitle}";
 
     private decimal CurrentCharge()
@@ -660,6 +680,7 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
         OnPropertyChanged(nameof(DateText));
         OnPropertyChanged(nameof(CountdownText));
         OnPropertyChanged(nameof(StartedAtText));
+        OnPropertyChanged(nameof(ElapsedText));
         OnPropertyChanged(nameof(AmountText));
         OnPropertyChanged(nameof(TrayToolTip));
 

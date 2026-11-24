@@ -48,11 +48,18 @@
         </StackPanel>
       </Border>
 
-      <Grid ColumnDefinitions="1*,1*" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="10">
+      <Grid ColumnDefinitions="1*,1*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="10">
         <TextBlock Text="INICIO" Classes="tiny" />
         <TextBlock Text="MONTO" Grid.Column="1" Classes="tiny" />
         <TextBlock Text="{Binding StartedAtText}" Grid.Row="1" Classes="h3" />
         <TextBlock Text="{Binding AmountText}" Grid.Row="1" Grid.Column="1" Classes="h3" />
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="2">
+          <TextBlock Text="TIEMPO TRANSCURRIDO" Classes="tiny" />
+          <TextBlock Text="{Binding ElapsedText}"
+                     FontSize="22"
+                     FontWeight="Bold"
+                     Foreground="#22D3EE" />
+        </StackPanel>
       </Grid>
 
       <TextBlock Text="Estos datos se actualizan solos mientras dure la sesión."

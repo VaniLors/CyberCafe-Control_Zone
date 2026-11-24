@@ -11,7 +11,7 @@
         Background="#0B1220"
         KeyDown="OnKeyDown">
   <Grid ColumnDefinitions="1.08*,1*">
-    <Border Grid.Column="0" Padding="52,46">
+    <Border Grid.Column="0" Padding="18">
       <Border.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
           <GradientStop Color="#0B1220" Offset="0" />
@@ -19,99 +19,10 @@
           <GradientStop Color="#123044" Offset="1" />
         </LinearGradientBrush>
       </Border.Background>
-
-      <Grid RowDefinitions="Auto,*,Auto">
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Border Width="42"
-                  Height="42"
-                  CornerRadius="12"
-                  Background="#681ab6"
-                  ClipToBounds="True">
-            <Panel>
-              <TextBlock Text="CC"
-                         FontWeight="Bold"
-                         FontSize="16"
-                         Foreground="#04121A"
-                         HorizontalAlignment="Center"
-                         VerticalAlignment="Center"
-                         IsVisible="{Binding !HasLogo}" />
-              <Image Source="{Binding LogoImage}"
-                     Stretch="UniformToFill"
-                     IsVisible="{Binding HasLogo}" />
-            </Panel>
-          </Border>
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="CyberCafé Central"
-                       FontWeight="Bold"
-                       FontSize="17"
-                       Foreground="#F8FAFC" />
-            <TextBlock Text="Control de salón · Bolivia"
-                       Classes="tiny" />
-          </StackPanel>
-        </StackPanel>
-
-        <StackPanel Grid.Row="1"
-                    VerticalAlignment="Center"
-                    Spacing="22"
-                    MaxWidth="520"
-                    HorizontalAlignment="Left">
-          <TextBlock Text="Bienvenido a ZonaGamer"
-                     FontSize="38"
-                     FontWeight="Bold"
-                     LineHeight="46"
-                     Foreground="#F8FAFC"
-                     TextWrapping="Wrap" />
-          <TextBlock Text="Sistema de Control y cobro por tiempo, productos, caja por turnos y bloqueo remoto de los equipos."
-                     FontSize="15"
-                     LineHeight="23"
-                     Foreground="#A8B8CC"
-                     TextWrapping="Wrap" />
-
-          <StackPanel Spacing="12" Margin="0,8,0,0">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <Border Width="26" Height="26" CornerRadius="13" Background="#123044">
-                <TextBlock Text="✓" Foreground="#22D3EE" HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
-              <TextBlock Text="Crea y edita tus Tarifas de manera facil y rapida."
-                         Foreground="#CBD5E1" TextWrapping="Wrap" MaxWidth="420" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <Border Width="26" Height="26" CornerRadius="13" Background="#123044">
-                <TextBlock Text="✓" Foreground="#22D3EE" HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
-              <TextBlock Text="Bienvenido! crea y configura tu perfil para empezar"
-                         Foreground="#CBD5E1" TextWrapping="Wrap" MaxWidth="420" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <Border Width="26" Height="26" CornerRadius="13" Background="#123044">
-                
-              </Border>
-            </StackPanel>
-          </StackPanel>
-        </StackPanel>
-
-        <StackPanel Grid.Row="2" Spacing="8">
-          <Border Classes="soft" Background="#0A1A26">
-            <StackPanel Spacing="6">
-              <StackPanel Orientation="Horizontal" Spacing="9">
-                <Ellipse Width="9"
-                         Height="9"
-                         Fill="#22C55E"
-                         VerticalAlignment="Center" />
-                <TextBlock Text="{Binding ServerText}"
-                           FontWeight="SemiBold"
-                           Foreground="#E2E8F0" />
-              </StackPanel>
-              <TextBlock Text="{Binding DatabaseText}"
-                         Classes="tiny"
-                         TextTrimming="CharacterEllipsis"
-                         MaxWidth="480" />
-            </StackPanel>
-          </Border>
-          <TextBlock Text="Claves iniciales en README.md · cámbialas en Ajustes → Seguridad."
-                     Classes="tiny" />
-        </StackPanel>
-      </Grid>
+      <Image Source="/Assets/logo.png"
+             Stretch="Uniform"
+             HorizontalAlignment="Center"
+             VerticalAlignment="Center" />
     </Border>
 
     <Border Grid.Column="1" Background="#0B1220" Padding="46,40">

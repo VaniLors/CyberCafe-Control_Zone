@@ -22,7 +22,7 @@
 
 ## Publicación / GitHub
 
-- Lumy crea el repo y hace el push él; **no** se hizo `git init` ni commit.
+- Repo creado y publicado por el agente: `https://github.com/VaniLors/CyberCafe-Control_Zone`, rama `main`, commit inicial `bb04b07`. Lumy pidió subir también estos últimos ajustes visuales.
 - ZIP nuevo generado el 2026-11-24: `/home/vanilors/Descargas/CyberCafe-Beta-0.9.1-Windows.zip` (80 MB: `central\`, `agente\` y `LEEME.txt`). Reemplaza al 0.9.0, que quedó desactualizado.
 - Publicación framework-dependent: requiere .NET 10 Desktop Runtime x64 en la central y en las PCs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
@@ -42,6 +42,8 @@
 - Pantalla de bloqueo del agente: el degradado azul → lila se reemplazó por `Assets/fondobloq.jpg` (`ImageBrush`, `UniformToFill`, centrada).
 - La imagen se copió desde `Descargas/fondobloq.jpg` (JPEG 1920x1079, 756 KB); se conservó el JPG porque Avalonia lo carga directamente y PNG sería más grande sin ganar calidad.
 - Se ocultó el recuadro del reloj cuando el estado es `Locked` (antes mostraba «Equipo bloqueado» y «—» debajo del logo). Sigue visible en sesión y mantenimiento mediante `ShowCountdownPanel`.
+- Acceso de la central: se quitó todo el texto del panel izquierdo («Bienvenido a ZonaGamer», descripción, viñetas, notas de claves/servidor) y se puso `Assets/logo.png` en grande sobre el degradado. No se encontró `Descargas/logo.png`; se usó `Descargas/Logo_Zona-Gamer.png` (668x373, 195 KB) copiado a `Assets/logo.png`.
+- Miniventana del agente: nueva fila **TIEMPO TRANSCURRIDO** con `ElapsedText` (`HH:MM:SS` desde el inicio de la sesión), actualizada en `OnTick()` y añadida al tooltip de la bandeja.
 
 ## Validación pendiente en Windows
 
@@ -49,3 +51,5 @@
 - Probar cerrar con la X → icono de bandeja → **Abrir ventana**: debe volver a aparecer y no cerrarse solo.
 - Probar **Salir del programa...** y volver a abrir: debe entrar directo con el último perfil, sin pedir clave.
 - Probar **Cerrar sesión** y volver a abrir: debe pedir perfil y clave otra vez.
+- Probar el acceso: el panel izquierdo debe mostrar solo el logo grande, sin texto.
+- Probar una sesión libre en el agente: la miniventana debe mostrar el cronómetro avanzando y el tooltip del icono debe incluir el tiempo transcurrido.
