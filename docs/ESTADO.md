@@ -1,6 +1,6 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-11-22 · Estado: **beta desplegable (`0.9.0-beta`)**
+Última actualización: 2026-11-24 · Estado: **beta desplegable (`0.9.1-beta`)**
 
 ## Lo que ya está terminado
 
@@ -111,7 +111,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `0.9.0-beta`)
+  - `scripts/instalar.iss` (Inno Setup, versión `0.9.1-beta`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -121,13 +121,13 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 50 pruebas correctas
+# 67 pruebas correctas
 ```
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue beta (0.9.0-beta)
+## Despliegue beta (0.9.1-beta)
 
 Sí se puede desplegar ya como beta de uso interno. La condición es **probarlo antes en
 las PCs reales**, porque aquí solo se puede verificar compilación, pruebas y el
@@ -140,7 +140,7 @@ Como Inno Setup solo corre en Windows, desde este entorno no se puede generar
 dejó un ZIP listo para copiar:
 
 ```text
-~/Descargas/CyberCafe-Beta-0.9.0-Windows.zip   (75 MB)
+~/Descargas/CyberCafe-Beta-0.9.1-Windows.zip   (81 MB)
   Central\  -> PC del dueño  (CyberCafe.Desktop.exe)
   Agente\   -> PCs cliente   (CyberCafe.Agent.exe)
   LEEME.txt -> pasos de instalación y prueba

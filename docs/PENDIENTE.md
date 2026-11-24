@@ -23,7 +23,8 @@
 ## Publicación / GitHub
 
 - Repo creado y publicado por el agente: `https://github.com/VaniLors/CyberCafe-Control_Zone`, rama `main`, commit inicial `bb04b07`. Lumy pidió subir también estos últimos ajustes visuales.
-- ZIP nuevo generado el 2026-11-24: `/home/vanilors/Descargas/CyberCafe-Beta-0.9.1-Windows.zip` (80 MB: `central\`, `agente\` y `LEEME.txt`). Reemplaza al 0.9.0, que quedó desactualizado.
+- ZIP nuevo generado el 2026-11-24: `/home/vanilors/Descargas/CyberCafe-Beta-0.9.1-Windows.zip` (81 MB: `central\`, `agente\` y `LEEME.txt`). Reemplaza al 0.9.0, que quedó desactualizado.
+- Release `v0.9.1` publicado con ese ZIP adjunto: https://github.com/VaniLors/CyberCafe-Control_Zone/releases/tag/v0.9.1
 - Publicación framework-dependent: requiere .NET 10 Desktop Runtime x64 en la central y en las PCs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 

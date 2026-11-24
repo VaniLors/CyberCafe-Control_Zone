@@ -3,7 +3,7 @@
 ; Antes de compilarlo hay que ejecutar publicar.ps1 para llenar dist\central y dist\agente.
 
 #define MyAppName "CyberCafé"
-#define MyAppVersion "0.9.0-beta"
+#define MyAppVersion "0.9.1-beta"
 #define MyAppPublisher "CyberCafé"
 
 [Setup]

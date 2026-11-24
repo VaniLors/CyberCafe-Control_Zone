@@ -535,7 +535,7 @@ Cubren, entre otras cosas:
 
 ## 13. Estado y siguientes pasos
 
-Esta es una **beta funcional (`0.9.0-beta`)**, apta para uso interno en el local
+Esta es una **beta funcional (`0.9.1-beta`)**, apta para uso interno en el local
 después de probarla en las PCs reales. Siguientes iteraciones naturales:
 
 - Cuentas de clientes, tarjetas prepagas y crédito (“fiado”).
