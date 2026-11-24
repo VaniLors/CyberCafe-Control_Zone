@@ -1,0 +1,204 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Agent.Views.LockWindow"
+        Title="CyberCafé · Equipo bloqueado"
+        Width="1280"
+        Height="800"
+        WindowState="FullScreen"
+        WindowDecorations="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Background="#080F1B">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Grid.Background>
+      <ImageBrush Source="/Assets/fondobloq.jpg"
+                  Stretch="UniformToFill"
+                  AlignmentX="Center"
+                  AlignmentY="Center" />
+    </Grid.Background>
+
+    <!-- ENCABEZADO -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="44,34,44,0">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <Border Width="52" Height="52" CornerRadius="15" Background="#22D3EE">
+          <Panel>
+            <TextBlock Text="CC"
+                       FontWeight="Bold"
+                       FontSize="19"
+                       Foreground="#04121A"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding !HasLogo}" />
+            <Image Source="{Binding LogoImage}"
+                   Stretch="Uniform"
+                   Margin="5"
+                   IsVisible="{Binding HasLogo}" />
+          </Panel>
+        </Border>
+        <StackPanel VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="CyberCafé"
+                     FontSize="21"
+                     FontWeight="Bold"
+                     Foreground="#F8FAFC" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{Binding ResourceCode}" FontSize="12" Foreground="#67E8F9" FontWeight="SemiBold" />
+            <TextBlock Text="·" FontSize="12" Foreground="#475569" />
+            <TextBlock Text="{Binding MachineName}" FontSize="12" Foreground="#94A3B8" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="1">
+        <TextBlock Text="{Binding ClockText}"
+                   FontSize="34"
+                   FontWeight="Bold"
+                   Foreground="#F8FAFC"
+                   HorizontalAlignment="Right" />
+        <TextBlock Text="{Binding DateText}"
+                   FontSize="12"
+                   Foreground="#94A3B8"
+                   HorizontalAlignment="Right" />
+      </StackPanel>
+    </Grid>
+
+    <!-- CENTRO -->
+    <Grid Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+      <StackPanel Width="860" Spacing="13" HorizontalAlignment="Center">
+        <StackPanel HorizontalAlignment="Center" Spacing="6">
+          <Border BorderBrush="{Binding AccentBrush}"
+                  BorderThickness="1"
+                  CornerRadius="24"
+                  Padding="16,5"
+                  HorizontalAlignment="Center"
+                  Background="#131B3A">
+            <TextBlock Text="{Binding StatusTitle}"
+                       FontSize="12"
+                       FontWeight="Bold"
+                       Foreground="{Binding AccentBrush}" />
+          </Border>
+
+          <TextBlock Text="{Binding ResourceName}"
+                     FontSize="25"
+                     FontWeight="SemiBold"
+                     Foreground="#F8FAFC"
+                     HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Logo grande del negocio, centrado. Si no hay logo se ve el monograma. -->
+        <Border Width="340"
+                Height="190"
+                Background="#151C45"
+                BorderBrush="#7C5AB8"
+                BorderThickness="1.5"
+                CornerRadius="28"
+                HorizontalAlignment="Center">
+          <Panel>
+            <Image Source="{Binding LogoImage}"
+                   Stretch="Uniform"
+                   Margin="14"
+                   IsVisible="{Binding HasLogo}" />
+            <TextBlock Text="CC"
+                       FontSize="82"
+                       FontWeight="Bold"
+                       Foreground="#F8FAFC"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding !HasLogo}" />
+          </Panel>
+        </Border>
+
+        <Border Background="#111A3D"
+                BorderBrush="#3B4C8A"
+                BorderThickness="1"
+                CornerRadius="24"
+                Padding="24,16"
+                IsVisible="{Binding ShowCountdownPanel}">
+          <StackPanel Spacing="2" HorizontalAlignment="Center">
+            <TextBlock Text="{Binding CountdownLabel}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#C7D2FE"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding CountdownText}"
+                       FontSize="58"
+                       FontWeight="Bold"
+                       Foreground="{Binding AccentBrush}"
+                       HorizontalAlignment="Center"
+                       LineHeight="64" />
+            <TextBlock Text="{Binding SessionDetail}"
+                       FontSize="12"
+                       Foreground="#A5F3FC"
+                       HorizontalAlignment="Center"
+                       IsVisible="{Binding IsInSession}" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="{Binding StatusDetail}"
+                   FontSize="14"
+                   LineHeight="21"
+                   Foreground="#E2E8F0"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   MaxWidth="640"
+                   HorizontalAlignment="Center" />
+
+        <Border Background="#131B3A"
+                BorderBrush="#4C3A7A"
+                BorderThickness="1"
+                CornerRadius="20"
+                Padding="11,5"
+                HorizontalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Width="8" Height="8" Fill="{Binding OfflineBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ConnectionText}" FontSize="11" Foreground="#E2E8F0" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="#2A1B0B"
+                BorderBrush="#B4700A"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,10"
+                IsVisible="{Binding ShowOfflineHint}"
+                MaxWidth="660">
+          <StackPanel Spacing="3">
+            <TextBlock Text="Modo sin conexión"
+                       FontWeight="SemiBold"
+                       Foreground="#FBBF24"
+                       FontSize="13" />
+            <TextBlock Text="La central no responde. Si había una sesión prepaga en curso, el tiempo se sigue descontando en este equipo y se bloqueará al terminar. Avisa al encargado."
+                       FontSize="11"
+                       Foreground="#FCD34D"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+
+    <!-- PIE -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="44,0,44,32">
+      <StackPanel VerticalAlignment="Bottom" Spacing="3">
+        <TextBlock Text="Equipo controlado por la central de CyberCafé"
+                   FontSize="12"
+                   Foreground="#64748B" />
+        <TextBlock Text="{Binding ConfigSummary}"
+                   FontSize="11"
+                   Foreground="#475569" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+        <Button Content="Configurar equipo"
+                Classes="ghost"
+                Padding="14,7"
+                FontSize="12"
+                Click="OnConfigure" />
+        <Button Content="Desbloquear para mantenimiento"
+                Classes="primary"
+                Padding="16,8"
+                FontSize="12"
+                IsVisible="{Binding ShowMaintenanceButton}"
+                Click="OnMaintenance" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

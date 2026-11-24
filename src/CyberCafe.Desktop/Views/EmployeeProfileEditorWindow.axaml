@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.EmployeeProfileEditorWindow"
+        Title="Editar perfil"
+        Width="560"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="16"
+          Padding="24"
+          Margin="14">
+    <StackPanel Spacing="16">
+      <TextBlock Text="MI PERFIL" Classes="section" />
+
+      <Grid ColumnDefinitions="120,*" ColumnSpacing="18">
+        <Border Grid.Column="0"
+                Width="112"
+                Height="112"
+                CornerRadius="16"
+                Background="#681ab6"
+                VerticalAlignment="Top">
+          <Panel>
+            <TextBlock Text="{Binding Initials}"
+                       FontSize="34"
+                       FontWeight="Bold"
+                       Foreground="#F8FAFC"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding !HasPhoto}" />
+            <Image Source="{Binding PhotoImage}"
+                   Stretch="Uniform"
+                   Margin="6"
+                   IsVisible="{Binding HasPhoto}" />
+          </Panel>
+        </Border>
+
+        <StackPanel Grid.Column="1" Spacing="12">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Nombre del perfil" Classes="tiny" />
+            <TextBox Text="{Binding DisplayName, Mode=TwoWay}"
+                     IsEnabled="{Binding CanEditName}"
+                     MaxLength="80" />
+            <TextBlock Text="Solo el dueño puede cambiar el nombre."
+                       Classes="tiny"
+                       IsVisible="{Binding !CanEditName}" />
+          </StackPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="Foto o logo (archivo de esta PC o URL)" Classes="tiny" />
+            <TextBox Text="{Binding ImageSource, Mode=TwoWay}"
+                     PlaceholderText="https://... o C:\fotos\mi-foto.png" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Elegir foto"
+                Classes="ghost"
+                Command="{Binding PickPhotoCommand}" />
+        <Button Content="Quitar foto"
+                Classes="ghost"
+                Command="{Binding ClearPhotoCommand}" />
+      </StackPanel>
+
+      <TextBlock Text="{Binding PhotoStatus}" Classes="tiny" TextWrapping="Wrap" />
+
+      <Border Classes="soft">
+        <TextBlock Text="PNG, JPG, WEBP, BMP o GIF de hasta 8 MB."
+                   Classes="tiny"
+                   TextWrapping="Wrap" />
+      </Border>
+
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="10">
+        <Button Content="Cancelar"
+                Classes="ghost"
+                MinWidth="120"
+                Click="OnCancel" />
+        <Button Content="Guardar"
+                Classes="primary"
+                MinWidth="130"
+                Click="OnSave" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

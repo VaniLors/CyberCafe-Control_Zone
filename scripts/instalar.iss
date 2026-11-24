@@ -1,0 +1,46 @@
+; Instalador de CyberCafé.
+; Requiere Inno Setup 6 (https://jrsoftware.org/isinfo.php).
+; Antes de compilarlo hay que ejecutar publicar.ps1 para llenar dist\central y dist\agente.
+
+#define MyAppName "CyberCafé"
+#define MyAppVersion "0.9.0-beta"
+#define MyAppPublisher "CyberCafé"
+
+[Setup]
+AppId={{8B4A2E3C-9D41-4C7B-9A2E-6F1D5B0C7E11}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+DefaultDirName={autopf}\CyberCafe
+DisableProgramGroupPage=yes
+PrivilegesRequired=admin
+OutputDir=..\instalador
+OutputBaseFilename=CyberCafe-Setup
+Compression=lzma
+SolidCompression=yes
+WizardStyle=modern
+ArchitecturesAllowed=x64compatible
+
+[Languages]
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+
+[Components]
+Name: "server"; Description: "Servidor (central) · se instala en la PC del dueño"; Flags: exclusive
+Name: "client"; Description: "Cliente (PC) · se instala en cada PC del local"; Flags: exclusive
+
+[Files]
+Source: "..\dist\central\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: server
+Source: "..\dist\agente\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: client
+
+[Icons]
+Name: "{autoprograms}\CyberCafé Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
+Name: "{autoprograms}\CyberCafé Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
+Name: "{autostartup}\CyberCafé Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
+Name: "{autostartup}\CyberCafé Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
+
+[Run]
+; Solo la central necesita abrir el puerto 5080 hacia la red local.
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""CyberCafe 5080"" dir=in action=allow protocol=TCP localport=5080 profile=private"; Components: server; Flags: runhidden waituntilterminated
+
+[Messages]
+SelectComponentsLabel2=Elige el papel de este equipo. Solo se puede instalar uno por ejecución del instalador.

@@ -1,0 +1,50 @@
+# Compilación
+bin/
+obj/
+dist/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+
+# Datos locales y respaldos
+*.db
+*.db-shm
+*.db-wal
+*.db.bak
+*.sqlite*
+logs/
+*.log
+*.binlog
+agent.json
+agent.state.json
+agent.settings.json
+
+# Pruebas
+TestResults/
+*.trx
+coverage/
+
+# Publicación / empaquetado
+publish/
+artifacts/
+instalador/
+*.exe
+*.msi
+*.zip
+*.dmg
+*.deb
+*.rpm
+*.pdb
+*.nupkg
+
+# IDE / editores
+*.userprefs
+*.sln.docstates
+*.DotSettings.user
+*.sln.iml
+_ReSharper*/
+Thumbs.db
+desktop.ini
+.DS_Store

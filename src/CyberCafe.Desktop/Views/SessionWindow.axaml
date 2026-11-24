@@ -1,0 +1,381 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.SessionWindow"
+        Title="Sesión"
+        Width="940"
+        Height="800"
+        MinWidth="820"
+        MinHeight="640"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Grid RowDefinitions="Auto,*">
+    <Border Grid.Row="0"
+            Background="#0E1727"
+            BorderBrush="#1F2F47"
+            BorderThickness="0,0,0,1"
+            Padding="26,20">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="{Binding Name}"
+                       FontSize="25"
+                       FontWeight="Bold"
+                       Foreground="#F8FAFC"
+                       VerticalAlignment="Center" />
+            <Border BorderBrush="{Binding StatusBrush}"
+                    BorderThickness="1"
+                    CornerRadius="20"
+                    Padding="9,3"
+                    VerticalAlignment="Center">
+              <TextBlock Text="{Binding StatusLabel}"
+                         FontSize="11"
+                         FontWeight="SemiBold"
+                         Foreground="{Binding StatusBrush}" />
+            </Border>
+          </StackPanel>
+          <TextBlock Text="{Binding Subtitle}" Classes="muted" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{Binding IpText}" Classes="tiny" />
+            <TextBlock Text="·" Classes="tiny" />
+            <TextBlock Text="{Binding RuleText}" Classes="tiny" />
+          </StackPanel>
+        </StackPanel>
+
+        <Button Grid.Column="1"
+                Content="Cerrar"
+                Classes="ghost"
+                VerticalAlignment="Top"
+                Command="{Binding CloseCommand}" />
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="26,20" Spacing="16">
+
+        <!-- ESTADO DE CONEXIÓN / MANTENIMIENTO -->
+        <Border Classes="soft" IsVisible="{Binding IsOffline}">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Equipo sin conexión"
+                       Classes="h3"
+                       Foreground="#F87171" />
+            <TextBlock Text="La central no recibe señal de esta PC. Revisa que esté encendida, conectada al mismo router y que el agente esté abierto."
+                       Classes="muted"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <!-- INICIAR SESIÓN -->
+        <StackPanel Spacing="14" IsVisible="{Binding ShowStart}">
+          <TextBlock Text="INICIAR" Classes="section" />
+
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Text="Sesión libre" Classes="h2" />
+              <TextBlock Text="Se cobra al finalizar según el tiempo usado. Ideal para clientes que no saben cuánto van a quedarse."
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+              <TextBlock Text="{Binding RateExamplesText}" Classes="tiny" />
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
+                <TextBlock Text="Forma de pago" Classes="muted" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding PaymentOptionsProxy}"
+                          SelectedItem="{Binding SelectedPayment}"
+                          MinWidth="190">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Content="Empezar sesión libre"
+                        Classes="primary"
+                        Command="{Binding StartOpenCommand}" />
+              </StackPanel>
+
+              <Border Classes="soft" IsVisible="{Binding ShowQrPaymentPanel}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                  <Border Width="150"
+                          Height="150"
+                          Background="#0B1220"
+                          BorderBrush="#1F2F47"
+                          BorderThickness="1"
+                          CornerRadius="10"
+                          Padding="8"
+                          ClipToBounds="True">
+                    <Panel>
+                      <TextBlock Text="QR"
+                                 FontSize="28"
+                                 FontWeight="Bold"
+                                 Foreground="#475569"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding !HasQrImage}" />
+                      <Image Source="{Binding QrImage}"
+                             Stretch="Uniform"
+                             IsVisible="{Binding HasQrImage}" />
+                    </Panel>
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding QrPaymentTitle}" Classes="h3" />
+                    <TextBlock Text="{Binding QrPaymentHint}" Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Text="Lo cobrado por QR se suma al resumen del turno, separado del efectivo."
+                               Classes="tiny"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Text="Prepago por tiempo" Classes="h2" />
+              <TextBlock Text="El cliente paga por adelantado. Al cumplirse el tiempo la sesión se cierra sola; si sigue usando, se cobra el extra al finalizar."
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="30 min" Classes="chip" Command="{Binding SetMinutesCommand}" CommandParameter="30" />
+                <Button Content="1 hora" Classes="chip" Command="{Binding SetMinutesCommand}" CommandParameter="60" />
+                <Button Content="1 h 30" Classes="chip" Command="{Binding SetMinutesCommand}" CommandParameter="90" />
+                <Button Content="2 horas" Classes="chip" Command="{Binding SetMinutesCommand}" CommandParameter="120" />
+                <Button Content="3 horas" Classes="chip" Command="{Binding SetMinutesCommand}" CommandParameter="180" />
+              </StackPanel>
+
+              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                <TextBlock Text="Minutos" Classes="muted" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1"
+                         Text="{Binding CustomMinutes, Mode=TwoWay}"
+                         Width="110"
+                         FontSize="17" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding PrepaidPreviewText}"
+                           FontWeight="SemiBold"
+                           Foreground="#A5F3FC"
+                           VerticalAlignment="Center" />
+              </Grid>
+
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
+                <TextBlock Text="Forma de pago" Classes="muted" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding PaymentOptionsProxy}"
+                          SelectedItem="{Binding SelectedPayment}"
+                          MinWidth="190">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Content="Cobrar prepago e iniciar"
+                        Classes="primary"
+                        Command="{Binding StartPrepaidCommand}" />
+              </StackPanel>
+
+              <Border Classes="soft" IsVisible="{Binding ShowQrPaymentPanel}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                  <Border Width="150"
+                          Height="150"
+                          Background="#0B1220"
+                          BorderBrush="#1F2F47"
+                          BorderThickness="1"
+                          CornerRadius="10"
+                          Padding="8"
+                          ClipToBounds="True">
+                    <Panel>
+                      <TextBlock Text="QR"
+                                 FontSize="28"
+                                 FontWeight="Bold"
+                                 Foreground="#475569"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding !HasQrImage}" />
+                      <Image Source="{Binding QrImage}"
+                             Stretch="Uniform"
+                             IsVisible="{Binding HasQrImage}" />
+                    </Panel>
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding QrPaymentTitle}" Classes="h3" />
+                    <TextBlock Text="{Binding QrPaymentHint}" Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Text="Lo cobrado por QR se suma al resumen del turno, separado del efectivo."
+                               Classes="tiny"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- SESIÓN EN CURSO -->
+        <StackPanel Spacing="14" IsVisible="{Binding ShowLive}">
+          <TextBlock Text="EN CURSO" Classes="section" />
+
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+            <Border Classes="card">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Tiempo transcurrido" Classes="muted" />
+                <TextBlock Text="{Binding LiveElapsedText}" FontSize="26" FontWeight="Bold" Foreground="#F8FAFC" />
+                <TextBlock Text="{Binding LiveBillableText, StringFormat='Cobrable: {0}'}" Classes="tiny" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Classes="card">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Consumo" Classes="muted" />
+                <TextBlock Text="{Binding LiveChargeText}" FontSize="26" FontWeight="Bold" Foreground="#22D3EE" />
+                <TextBlock Text="{Binding EmployeeText, StringFormat='Atendido por {0}'}" Classes="tiny" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Classes="card">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Prepago" Classes="muted" />
+                <TextBlock Text="{Binding LivePrepaidText}" FontSize="26" FontWeight="Bold" Foreground="#A78BFA" />
+                <TextBlock Text="{Binding LiveRemainingText, StringFormat='Restante: {0}'}" Classes="tiny" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Border Classes="soft" IsVisible="{Binding ShowPrepaidDetails}">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3">
+                <TextBlock Text="Detalle del prepago" Classes="h3" />
+                <TextBlock Text="{Binding StartedText, StringFormat='Inició: {0}'}" Classes="tiny" />
+                <TextBlock Text="{Binding PlannedText, StringFormat='Fin previsto: {0}'}" Classes="tiny" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Right">
+                <TextBlock Text="Extra a cobrar" Classes="tiny" HorizontalAlignment="Right" />
+                <TextBlock Text="{Binding LiveExtraText}"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="{Binding ExtraBrush}"
+                           HorizontalAlignment="Right" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="soft" IsVisible="{Binding IsMaintenance}">
+            <TextBlock Text="Esta PC fue desbloqueada para mantenimiento. Al reiniciar vuelve a quedar bloqueada."
+                       Classes="muted"
+                       TextWrapping="Wrap" />
+          </Border>
+
+          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShowExtend}">
+            <TextBlock Text="Ampliar prepago:" Classes="muted" VerticalAlignment="Center" />
+            <Button Content="+30 min" Classes="chip" Command="{Binding ExtendCommand}" CommandParameter="30" />
+            <Button Content="+1 hora" Classes="chip" Command="{Binding ExtendCommand}" CommandParameter="60" />
+            <Button Content="+2 horas" Classes="chip" Command="{Binding ExtendCommand}" CommandParameter="120" />
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="Forma de pago del cobro" Classes="muted" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding PaymentOptionsProxy}"
+                      SelectedItem="{Binding SelectedPayment}"
+                      MinWidth="190">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <Border Classes="soft" IsVisible="{Binding ShowQrPaymentPanel}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+              <Border Width="150"
+                      Height="150"
+                      Background="#0B1220"
+                      BorderBrush="#1F2F47"
+                      BorderThickness="1"
+                      CornerRadius="10"
+                      Padding="8"
+                      ClipToBounds="True">
+                <Panel>
+                  <TextBlock Text="QR"
+                             FontSize="28"
+                             FontWeight="Bold"
+                             Foreground="#475569"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
+                             IsVisible="{Binding !HasQrImage}" />
+                  <Image Source="{Binding QrImage}"
+                         Stretch="Uniform"
+                         IsVisible="{Binding HasQrImage}" />
+                </Panel>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
+                <TextBlock Text="{Binding QrPaymentTitle}" Classes="h3" />
+                <TextBlock Text="{Binding QrPaymentHint}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock Text="Lo cobrado por QR se suma al resumen del turno, separado del efectivo."
+                           Classes="tiny"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="{Binding StopButtonText}"
+                    Classes="primary"
+                    Padding="20,11"
+                    FontSize="14"
+                    Command="{Binding StopCommand}" />
+            <CheckBox Content="No cobrar el extra (solo dueño)"
+                      IsChecked="{Binding WaiveExtra}"
+                      IsVisible="{Binding IsOwner}"
+                      VerticalAlignment="Center" />
+            <Button Content="Cancelar sesión"
+                    Classes="danger"
+                    IsVisible="{Binding CanCancelSession}"
+                    Command="{Binding CancelSessionCommand}" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- MANTENIMIENTO Y ENERGÍA -->
+        <StackPanel Spacing="14" IsVisible="{Binding ShowControlPanel}">
+          <TextBlock Text="CONTROL DEL EQUIPO" Classes="section" />
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Mantenimiento" Classes="h3" />
+              <TextBlock Text="{Binding MaintenanceHint}"
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+              <Button Content="{Binding MaintenanceButtonText}"
+                      Classes="ghost"
+                      HorizontalAlignment="Left"
+                      IsVisible="{Binding CanToggleMaintenance}"
+                      Command="{Binding ToggleMaintenanceCommand}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Energía, suspensión y reinicio" Classes="h3" />
+              <TextBlock Text="Al reiniciar, la PC arranca bloqueada y se vuelve a conectar a la central automáticamente. Al suspenderla, despiértala con el mouse o el teclado para que el agente se reconecte."
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="Suspender PC"
+                        Classes="ghost"
+                        IsVisible="{Binding CanUsePower}"
+                        Command="{Binding SuspendCommand}" />
+                <Button Content="Reiniciar PC"
+                        Classes="ghost"
+                        IsVisible="{Binding CanUsePower}"
+                        Command="{Binding RestartCommand}" />
+                <Button Content="Apagar PC"
+                        Classes="danger"
+                        IsVisible="{Binding CanUsePower}"
+                        Command="{Binding ShutdownCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <Border Classes="soft" IsVisible="{Binding HasStatus}">
+          <TextBlock Text="{Binding StatusMessage}"
+                     Foreground="{Binding StatusMessageBrush}"
+                     TextWrapping="Wrap" />
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>

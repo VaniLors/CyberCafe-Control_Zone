@@ -1,0 +1,51 @@
+# Estado / pendiente (2026-11-24)
+
+## Errores reportados por Lumy
+
+1. **Audio de alarma en otra PC** — resuelto el 2026-11-23.
+   - Causa: el audio y la base viven en `C:\ProgramData\CyberCafe`, no junto al `.exe`.
+   - Además, los MP3 dependen del codec MPEG de Windows; en ediciones N o PCs de prueba sin *Media Feature Pack* no abren.
+   - Cambios: `Probar sonido` muestra el error real, el aviso de alarma muestra el motivo, se valida que el WAV/MP3 sea real y se recomienda WAV.
+   - Falta: validar en la PC de prueba con un WAV (**Ajustes → Alarma → Elegir audio → Probar sonido → Guardar audio**).
+
+2. **Cerrar con la X dejaba el icono y al reabrir se cerraba solo** — resuelto el 2026-11-24.
+   - Causa: `MainWindow` llamaba a `_viewModel.Dispose()` en `Closing`, aunque ese cierre se cancelaba para ocultar la ventana a la bandeja. El `Dispose` liberaba `_refreshGate` y paraba el temporizador. Al reabrir desde el icono, `Opened` volvía a inicializar y `WaitAsync()` sobre el `SemaphoreSlim` ya liberado lanzaba `ObjectDisposedException` en un `async void`, cerrando la aplicación.
+   - Fix: el `Dispose` del ViewModel pasó al evento `Closed` (solo cierre real). `RefreshSnapshotAsync` e `InitializeAsync` se ignoran si el ViewModel ya está liberado.
+   - Efecto: la X sigue ocultando a la bandeja; el icono reabre la misma ventana con los datos vivos; turnos, agentes y alarmas siguen activos mientras está oculta.
+   - Además, la central recuerda el último perfil en `central.session.json` (`DesktopSessionStore`) y lo restaura al reabrir, sin pedir clave otra vez. **Cerrar sesión** sí borra el archivo; salir desde la bandeja no.
+
+## `CashView.axaml`
+
+- El error que vio Lumy era en realidad la copia vieja (`2.txt`) que VS Code sobrescribió en disco el 23:36: tenía un `2` suelto, `FontWight` y `{Binding TotalSalesText}` (inexistente).
+- Restaurado desde `1.txt` / respaldo de las 23:07. Ya compila sin errores ni advertencias.
+- Si vuelve el aviso de VS Code: **Comparar → Revertir archivo**, nunca «Sobreescribir».
+
+## Publicación / GitHub
+
+- Lumy crea el repo y hace el push él; **no** se hizo `git init` ni commit.
+- ZIP nuevo generado el 2026-11-24: `/home/vanilors/Descargas/CyberCafe-Beta-0.9.1-Windows.zip` (80 MB: `central\`, `agente\` y `LEEME.txt`). Reemplaza al 0.9.0, que quedó desactualizado.
+- Publicación framework-dependent: requiere .NET 10 Desktop Runtime x64 en la central y en las PCs.
+- `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
+
+## Estado al guardar (2026-11-24)
+
+- `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 67/67 (nueva prueba del almacén de sesión).
+- Central activa, `/health` → 200.
+- Copias de seguridad:
+  - `/tmp/opencode/cybercafe-codigo-20261123.tar.gz`
+  - `/tmp/opencode/comparativas/CashView.axaml.base-20261123`
+  - `/home/vanilors/Descargas/CashView-CORRECTO.axaml`
+
+## Cambio visual (2026-11-24)
+
+- Pantalla de bloqueo del agente: el degradado azul → lila se reemplazó por `Assets/fondobloq.jpg` (`ImageBrush`, `UniformToFill`, centrada).
+- La imagen se copió desde `Descargas/fondobloq.jpg` (JPEG 1920x1079, 756 KB); se conservó el JPG porque Avalonia lo carga directamente y PNG sería más grande sin ganar calidad.
+- Se ocultó el recuadro del reloj cuando el estado es `Locked` (antes mostraba «Equipo bloqueado» y «—» debajo del logo). Sigue visible en sesión y mantenimiento mediante `ShowCountdownPanel`.
+
+## Validación pendiente en Windows
+
+- Probar audio WAV en la PC de prueba.
+- Probar cerrar con la X → icono de bandeja → **Abrir ventana**: debe volver a aparecer y no cerrarse solo.
+- Probar **Salir del programa...** y volver a abrir: debe entrar directo con el último perfil, sin pedir clave.
+- Probar **Cerrar sesión** y volver a abrir: debe pedir perfil y clave otra vez.

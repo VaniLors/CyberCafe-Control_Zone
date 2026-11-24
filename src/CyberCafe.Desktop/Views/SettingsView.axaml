@@ -1,0 +1,673 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CyberCafe.Desktop.Views.SettingsView">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+      <StackPanel Spacing="2">
+        <TextBlock Text="Configuración del negocio"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="#F8FAFC" />
+        <TextBlock Text="Solo el dueño puede cambiar tarifas, equipos, productos, sonidos y claves."
+                   Classes="muted" />
+      </StackPanel>
+      <Button Grid.Column="1"
+              Content="Actualizar datos"
+              Classes="ghost"
+              VerticalAlignment="Center"
+              Command="{Binding RefreshCommand}" />
+    </Grid>
+
+    <Border Grid.Row="1"
+            Classes="soft"
+            Margin="0,0,0,12"
+            IsVisible="{Binding IsFeedbackVisible}">
+      <TextBlock Text="{Binding Feedback}"
+                 Foreground="{Binding FeedbackBrush}"
+                 TextWrapping="Wrap" />
+    </Border>
+
+    <TabControl Grid.Row="2" Background="Transparent">
+      <!-- RED -->
+      <TabItem Header="Red y agentes">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="16" Margin="0,14,0,0">
+            <Grid ColumnDefinitions="1.2*,1*" ColumnSpacing="16">
+              <Border Classes="card" Padding="20">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="CENTRAL" Classes="section" />
+                  <TextBlock Text="{Binding ServerName}" Classes="h2" />
+
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Direcciones de esta computadora" Classes="tiny" />
+                    <TextBlock Text="{Binding AddressesText}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="#A5F3FC"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+
+                  <Grid ColumnDefinitions="*,*">
+                    <StackPanel Spacing="3">
+                      <TextBlock Text="Puerto" Classes="tiny" />
+                      <TextBlock Text="{Binding PortText}" FontSize="15" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="3">
+                      <TextBlock Text="Equipos conectados" Classes="tiny" />
+                      <TextBlock Text="{Binding ConnectionText}" FontSize="15" FontWeight="SemiBold" />
+                    </StackPanel>
+                  </Grid>
+
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Base de datos" Classes="tiny" />
+                    <TextBlock Text="{Binding DatabasePath}"
+                               Classes="tiny"
+                               TextWrapping="Wrap"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Column="1" Classes="card" Padding="20">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="CLAVE DE AGENTES" Classes="section" />
+                  <TextBlock Text="Las PCs cliente se vinculan con esta clave. No la compartas fuera del negocio."
+                             Classes="muted"
+                             TextWrapping="Wrap" />
+                  <Border Background="#0B1220"
+                          BorderBrush="#1F2F47"
+                          BorderThickness="1"
+                          CornerRadius="8"
+                          Padding="12">
+                    <SelectableTextBlock Text="{Binding AgentKey}"
+                                         FontFamily="monospace"
+                                         FontSize="13"
+                                         Foreground="#A5F3FC"
+                                         TextWrapping="Wrap" />
+                  </Border>
+                  <Button Content="Copiar clave"
+                          Classes="primary"
+                          HorizontalAlignment="Left"
+                          Command="{Binding CopyAgentKeyCommand}" />
+                  <TextBlock Text="Cambiar esta clave obliga a reconfigurar todas las PCs cliente desde cero."
+                             Classes="tiny"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <Border Classes="card" Padding="20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="CÓMO CONECTAR UNA PC CLIENTE" Classes="section" />
+                <TextBlock Text="1. Instala CyberCafe.Agent en la PC cliente." Classes="muted" />
+                <TextBlock Text="2. Abre el agente y escribe una de las direcciones IP de arriba y el puerto." Classes="muted" />
+                <TextBlock Text="3. Escribe el código del equipo (por ejemplo PC-01) y pega la clave de agentes." Classes="muted" />
+                <TextBlock Text="4. Guarda. La PC queda bloqueada y aparece en el salón como conectada." Classes="muted" />
+                <Border Classes="soft">
+                  <TextBlock Text="La IP debe ser fija (o reservada en el router) para que la PC no cambie de dirección. Si el router entrega IP dinámica, reserva la IP por MAC desde el panel del router."
+                             Classes="tiny"
+                             TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- TARIFAS -->
+      <TabItem Header="Tarifas">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="12" Margin="0,14,0,0">
+            <Border Classes="soft">
+              <TextBlock Text="La tarifa se guarda con cada sesión al iniciar. Si cambias precios, las sesiones que ya están corriendo mantienen el precio anterior y las nuevas usan el nuevo."
+                         Classes="tiny"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Rates}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="card" Margin="0,0,0,10" Padding="16">
+                    <StackPanel Spacing="10">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding TypeLabel}" Classes="section" />
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{Binding AssignedResources}" Classes="tiny" FontWeight="SemiBold" />
+                            <TextBlock Text="equipos usando esta tarifa" Classes="tiny" />
+                          </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Content="Guardar tarifa"
+                                Classes="primary"
+                                Command="{Binding $parent[UserControl].DataContext.SaveRateCommand}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+
+                      <Grid ColumnDefinitions="2*,1*,1*,1*,1*" ColumnSpacing="10">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="Nombre" Classes="tiny" />
+                          <TextBox Text="{Binding Name, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                          <TextBlock Text="Bs por hora" Classes="tiny" />
+                          <TextBox Text="{Binding PricePerHourText, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                          <TextBlock Text="Mínimo (min)" Classes="tiny" />
+                          <TextBox Text="{Binding MinimumMinutesText, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Spacing="4">
+                          <TextBlock Text="Bloque (min)" Classes="tiny" />
+                          <TextBox Text="{Binding IncrementText, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4" Spacing="4">
+                          <TextBlock Text="Gracia (min)" Classes="tiny" />
+                          <TextBox Text="{Binding GraceText, Mode=TwoWay}" />
+                        </StackPanel>
+                      </Grid>
+
+                      <TextBlock Text="{Binding PreviewText}"
+                                 FontSize="13"
+                                 Foreground="#A5F3FC" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- RECURSOS -->
+      <TabItem Header="Equipos">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="12" Margin="0,14,0,0">
+            <Border Classes="soft">
+              <TextBlock Text="Agrega un equipo en tres pasos: nombre, tipo y tarifa. Al guardarlo aparece en su módulo (PCs, Billar o Consolas) listo para usarse. Aquí también puedes editar, activar o desactivar los equipos existentes."
+                         Classes="tiny"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Border Classes="card" Padding="20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="AGREGAR EQUIPO" Classes="section" />
+
+                <Grid ColumnDefinitions="2*,1.2*" ColumnSpacing="10">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Nombre" Classes="tiny" />
+                    <TextBox Text="{Binding NewResourceName, Mode=TwoWay}"
+                             PlaceholderText="Ej.: Xbox" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="Tipo" Classes="tiny" />
+                    <ComboBox ItemsSource="{Binding NewResourceTypes}"
+                              SelectedItem="{Binding NewResourceType, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="4" IsVisible="{Binding UseExistingRate}">
+                  <TextBlock Text="Tarifa" Classes="tiny" />
+                  <ComboBox ItemsSource="{Binding NewResourceRates}"
+                            SelectedItem="{Binding NewResourceRate, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Name}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+
+                <CheckBox Content="Crear tarifa nueva con el nombre del equipo"
+                          IsChecked="{Binding IsCreatingRate, Mode=TwoWay}" />
+
+                <StackPanel Spacing="4" IsVisible="{Binding IsCreatingRate}">
+                  <TextBlock Text="Precio por hora (Bs)" Classes="tiny" />
+                  <TextBox Text="{Binding NewResourcePriceText, Mode=TwoWay}"
+                           PlaceholderText="8.00" />
+                </StackPanel>
+
+                <Button Content="Agregar equipo"
+                        Classes="primary"
+                        Command="{Binding AddSimpleResourceCommand}"
+                        HorizontalAlignment="Left" />
+
+                <TextBlock Text="Ejemplo: «Xbox», tipo Consola y Bs 8,00 por hora. Se crea la tarifa y el equipo queda disponible en el módulo Consolas."
+                           Classes="tiny"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <TextBlock Text="EQUIPOS EXISTENTES" Classes="section" Margin="2,4,0,0" />
+
+            <ItemsControl ItemsSource="{Binding Resources}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="card" Padding="14" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <StackPanel Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="#F8FAFC" />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                          <TextBlock Text="{Binding TypeLabel}" Classes="tiny" />
+                          <TextBlock Text="{Binding RateLabel}" Classes="tiny" />
+                          <TextBlock Text="{Binding StateLabel}"
+                                     FontSize="11"
+                                     Foreground="{Binding StateBrush}" />
+                        </StackPanel>
+                      </StackPanel>
+
+                      <StackPanel Grid.Column="1"
+                                  Orientation="Horizontal"
+                                  Spacing="8"
+                                  VerticalAlignment="Center">
+                        <Button Content="{Binding ToggleActiveLabel}"
+                                Classes="ghost"
+                                Command="{Binding $parent[UserControl].DataContext.ToggleResourceActiveCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Content="Editar"
+                                Classes="primary"
+                                Command="{Binding $parent[UserControl].DataContext.EditResourceCommand}"
+                                CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- PERFILES -->
+      <TabItem Header="Perfiles">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14" Margin="0,14,0,0">
+            <Border Classes="soft">
+              <TextBlock Text="Cada empleado entra con su propio perfil y la contraseña compartida del personal, así cada turno y cada venta quedan a su nombre. El botón Eliminar borra el perfil definitivamente junto con su historial; sirve para corregir nombres escritos por error. El perfil del dueño no se puede eliminar."
+                         Classes="tiny"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Border Classes="card" Padding="20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="NUEVO PERFIL" Classes="section" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <TextBox Text="{Binding NewEmployeeName, Mode=TwoWay}"
+                           PlaceholderText="Nombre del empleado (ej.: Carla)" />
+                  <Button Grid.Column="1"
+                          Content="Crear perfil"
+                          Classes="primary"
+                          Command="{Binding CreateEmployeeCommand}" />
+                </Grid>
+                <TextBlock Text="El nuevo perfil podrá entrar con la contraseña del personal. Solo el dueño puede crear o eliminar perfiles."
+                           Classes="tiny"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <TextBlock Text="PERFILES EXISTENTES" Classes="section" Margin="2,4,0,0" />
+
+            <ItemsControl ItemsSource="{Binding Employees}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="card" Padding="14" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                      <Border Grid.Column="0"
+                              Width="38"
+                              Height="38"
+                              CornerRadius="19"
+                              Background="#681ab6">
+                        <Panel>
+                          <TextBlock Text="{Binding Initials}"
+                                     FontWeight="Bold"
+                                     Foreground="#F8FAFC"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding !HasPhoto}" />
+                          <Image Source="{Binding PhotoImage}"
+                                 Stretch="Uniform"
+                                 Margin="3"
+                                 IsVisible="{Binding HasPhoto}" />
+                        </Panel>
+                      </Border>
+
+                      <StackPanel Grid.Column="1"
+                                  Spacing="3"
+                                  VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DisplayName}"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="#F8FAFC" />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                          <TextBlock Text="{Binding RoleLabel}" Classes="tiny" />
+                          <TextBlock Text="{Binding StatusText}"
+                                     FontSize="11"
+                                     Foreground="{Binding StatusBrush}" />
+                        </StackPanel>
+                      </StackPanel>
+
+                      <StackPanel Grid.Column="2"
+                                  Orientation="Horizontal"
+                                  Spacing="8"
+                                  VerticalAlignment="Center">
+                        <TextBlock Text="Perfil del dueño"
+                                   Classes="tiny"
+                                   VerticalAlignment="Center"
+                                   IsVisible="{Binding IsOwner}" />
+                        <Button Content="Reactivar"
+                                Classes="ghost"
+                                IsVisible="{Binding CanReactivate}"
+                                Command="{Binding $parent[UserControl].DataContext.ReactivateEmployeeCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Content="Eliminar"
+                                Classes="danger"
+                                IsVisible="{Binding CanRemove}"
+                                Command="{Binding $parent[UserControl].DataContext.RemoveEmployeeCommand}"
+                                CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- MARCA -->
+      <TabItem Header="Marca">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14" Margin="0,14,0,0">
+            <Border Classes="soft">
+              <TextBlock Text="El logo del negocio se muestra en la pantalla de acceso y en la barra lateral. Si no hay logo configurado, se muestra el monograma «CC». Se aceptan PNG, JPG, WEBP, BMP o GIF de hasta 8 MB."
+                         Classes="tiny"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Border Classes="card" Padding="20">
+              <Grid ColumnDefinitions="1.4*,1*" ColumnSpacing="18">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="LOGO DEL NEGOCIO" Classes="section" />
+
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Imagen (URL o archivo de esta PC)" Classes="tiny" />
+                    <TextBox Text="{Binding LogoImageSource, Mode=TwoWay}"
+                             PlaceholderText="https://... o C:\imagenes\mi-logo.png" />
+                  </StackPanel>
+
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Elegir archivo"
+                            Classes="ghost"
+                            Command="{Binding PickLogoImageCommand}" />
+                    <Button Content="Quitar"
+                            Classes="ghost"
+                            Command="{Binding ClearLogoImageCommand}" />
+                    <Button Content="Guardar logo"
+                            Classes="primary"
+                            Command="{Binding SaveLogoImageCommand}" />
+                  </StackPanel>
+
+                  <TextBlock Text="{Binding LogoImageStatus}"
+                             Classes="tiny"
+                             TextWrapping="Wrap" />
+
+                  <Border Classes="soft">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="Recomendaciones" Classes="h3" />
+                      <TextBlock Text="Usa una imagen cuadrada o con fondo transparente para que se vea bien." Classes="muted" TextWrapping="Wrap" />
+                      <TextBlock Text="Se guarda una copia local, así el logo sigue apareciendo aunque el archivo original se mueva." Classes="muted" TextWrapping="Wrap" />
+                      <TextBlock Text="Si quitas el logo, vuelve el monograma CC sin afectar a los demás datos." Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <Border Grid.Column="1"
+                        Background="#0B1220"
+                        BorderBrush="#1F2F47"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="14"
+                        MinHeight="220">
+                  <Panel>
+                    <StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="8"
+                                IsVisible="{Binding !HasLogo}">
+                      <TextBlock Text="CC"
+                                 FontSize="44"
+                                 FontWeight="Bold"
+                                 Foreground="#475569"
+                                 HorizontalAlignment="Center" />
+                      <TextBlock Text="Sin logo configurado"
+                                 Classes="tiny"
+                                 HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <Image Source="{Binding LogoImage}"
+                           Stretch="Uniform"
+                           MaxWidth="220"
+                           MaxHeight="220"
+                           IsVisible="{Binding HasLogo}" />
+                  </Panel>
+                </Border>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- PAGOS QR -->
+      <TabItem Header="Pagos QR">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14" Margin="0,14,0,0">
+            <Border Classes="soft">
+              <TextBlock Text="Carga la imagen del QR de tu banco o billetera. Cuando un cobro se haga por QR o transferencia, la central mostrará esta imagen al cliente para que la escanee. El dinero cobrado por QR se registra aparte del efectivo para que la caja siga cuadrando."
+                         Classes="tiny"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Border Classes="card" Padding="20">
+              <Grid ColumnDefinitions="1.4*,1*" ColumnSpacing="18">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="IMAGEN DEL QR PARA COBRAR" Classes="section" />
+
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Imagen (URL o archivo de esta PC)" Classes="tiny" />
+                    <TextBox Text="{Binding QrImageSource, Mode=TwoWay}"
+                             PlaceholderText="https://... o C:\imagenes\mi-qr.png" />
+                  </StackPanel>
+
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Elegir archivo"
+                            Classes="ghost"
+                            Command="{Binding PickQrImageCommand}" />
+                    <Button Content="Quitar"
+                            Classes="ghost"
+                            Command="{Binding ClearQrImageCommand}" />
+                    <Button Content="Guardar imagen QR"
+                            Classes="primary"
+                            Command="{Binding SaveQrImageCommand}" />
+                  </StackPanel>
+
+                  <TextBlock Text="{Binding QrImageStatus}"
+                             Classes="tiny"
+                             TextWrapping="Wrap" />
+
+                  <Border Classes="soft">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="Cómo se usa" Classes="h3" />
+                      <TextBlock Text="1. El cajero elige «QR / transferencia» al cobrar." Classes="muted" TextWrapping="Wrap" />
+                      <TextBlock Text="2. La imagen aparece en la ventana de cobro." Classes="muted" TextWrapping="Wrap" />
+                      <TextBlock Text="3. El cliente escanea, paga y confirma; el cajero registra el cobro." Classes="muted" TextWrapping="Wrap" />
+                      <TextBlock Text="4. En Caja y turnos verás por separado el efectivo y lo cobrado por QR." Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <Border Grid.Column="1"
+                        Background="#0B1220"
+                        BorderBrush="#1F2F47"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="14"
+                        MinHeight="280">
+                  <Panel>
+                    <StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="8"
+                                IsVisible="{Binding !HasQrImage}">
+                      <TextBlock Text="QR"
+                                 FontSize="38"
+                                 FontWeight="Bold"
+                                 Foreground="#475569"
+                                 HorizontalAlignment="Center" />
+                      <TextBlock Text="Sin imagen configurada"
+                                 Classes="tiny"
+                                 HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <Image Source="{Binding QrImage}"
+                           Stretch="Uniform"
+                           MaxWidth="330"
+                           MaxHeight="330"
+                           IsVisible="{Binding HasQrImage}" />
+                  </Panel>
+                </Border>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ALARMA -->
+      <TabItem Header="Alarma">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14" Margin="0,14,0,0">
+            <Border Classes="soft">
+              <TextBlock Text="Cuando el tiempo prepago de un billar o una consola llega a cero, la central muestra un aviso abajo a la derecha y reproduce el sonido en bucle hasta que alguien pulse «Detener alarma». Las PCs no usan este aviso porque su agente se bloquea solo."
+                         Classes="tiny"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Border Classes="card" Padding="20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="SONIDO DE LA ALARMA" Classes="section" />
+
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Audio actual" Classes="tiny" />
+                  <TextBlock Text="{Binding AlarmSoundFileName}"
+                             FontSize="15"
+                             FontWeight="SemiBold"
+                             Foreground="#F8FAFC"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding AlarmSoundStatus}"
+                             Classes="tiny"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="Elegir audio"
+                          Classes="ghost"
+                          Command="{Binding PickAlarmSoundCommand}" />
+                  <Button Content="Usar sonido por defecto"
+                          Classes="ghost"
+                          Command="{Binding ClearAlarmSoundCommand}" />
+                  <Button Content="Probar sonido"
+                          Classes="ghost"
+                          Command="{Binding TestAlarmSoundCommand}" />
+                  <Button Content="Guardar audio"
+                          Classes="primary"
+                          Command="{Binding SaveAlarmSoundCommand}" />
+                </StackPanel>
+
+                <TextBlock Text="WAV recomendado (no depende de codecs). También se admite MP3 de hasta 20 MB; en algunas PCs hace falta el Paquete de funciones multimedia de Windows. El archivo se copia a la carpeta del sistema. Usa «Probar sonido» antes de guardar."
+                           Classes="tiny"
+                           TextWrapping="Wrap" />
+
+                <Border Classes="soft">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Cómo funciona" Classes="h3" />
+                    <TextBlock Text="· El aviso solo aparece para billares y consolas; las PCs se bloquean solas." Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Text="· El sonido se repite hasta que alguien pulse «Detener alarma» en el aviso." Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Text="· Si no eliges un audio, la central usa un timbre propio." Classes="muted" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- SEGURIDAD -->
+      <TabItem Header="Seguridad">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14" Margin="0,14,0,0">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+              <Border Classes="card" Padding="20">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="CLAVE DEL PERSONAL" Classes="section" />
+                  <TextBlock Text="Luis, Andres, Willy y cualquier empleado usan la misma clave. Lo que separa sus cuentas es el perfil que eligen al entrar."
+                             Classes="muted"
+                             TextWrapping="Wrap" />
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Clave actual del dueño" Classes="tiny" />
+                    <TextBox Text="{Binding StaffOwnerPassword, Mode=TwoWay}" PasswordChar="●" />
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Nueva clave del personal" Classes="tiny" />
+                    <TextBox Text="{Binding StaffNewPassword, Mode=TwoWay}" PasswordChar="●" />
+                  </StackPanel>
+                  <Button Content="Cambiar clave del personal"
+                          Classes="primary"
+                          HorizontalAlignment="Left"
+                          Command="{Binding SaveStaffPasswordCommand}" />
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Column="1" Classes="card" Padding="20">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="CLAVE DEL DUEÑO" Classes="section" />
+                  <TextBlock Text="Con esta clave el dueño desbloquea PCs para mantenimiento, cancela sesiones y autoriza el cierre de caja de otros perfiles."
+                             Classes="muted"
+                             TextWrapping="Wrap" />
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Clave actual del dueño" Classes="tiny" />
+                    <TextBox Text="{Binding OwnerCurrentPassword, Mode=TwoWay}" PasswordChar="●" />
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Nueva clave del dueño" Classes="tiny" />
+                    <TextBox Text="{Binding OwnerNewPassword, Mode=TwoWay}" PasswordChar="●" />
+                  </StackPanel>
+                  <Button Content="Cambiar clave del dueño"
+                          Classes="primary"
+                          HorizontalAlignment="Left"
+                          Command="{Binding SaveOwnerPasswordCommand}" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <Border Classes="soft">
+              <StackPanel Spacing="5">
+                <TextBlock Text="Recomendaciones" Classes="h3" />
+                <TextBlock Text="· Usa una clave de dueño distinta a la del personal." Classes="muted" />
+                <TextBlock Text="· Cambia las claves iniciales (1234 y admin) el primer día." Classes="muted" />
+                <TextBlock Text="· El bloqueo de las PCs es una barrera de uso, no una cárcel de seguridad: alguien con acceso físico y conocimiento puede saltarlo con Ctrl+Alt+Del. Para un bloqueo duro usa una cuenta restringida de Windows o Assigned Access."
+                           Classes="muted"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

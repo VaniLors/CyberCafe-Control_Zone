@@ -1,0 +1,315 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CyberCafe.Desktop.ViewModels"
+        xmlns:views="using:CyberCafe.Desktop.Views"
+        x:Class="CyberCafe.Desktop.Views.MainWindow"
+        Title="CyberCafé Central"
+        Icon="/Assets/zona-gamer.ico"
+        Width="1380"
+        Height="880"
+        MinWidth="1120"
+        MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B1220">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:ResourceModuleViewModel">
+      <views:ResourceModuleView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:CashViewModel">
+      <views:CashView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ProductsViewModel">
+      <views:ProductsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel">
+      <views:SettingsView />
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid ColumnDefinitions="248,*">
+    <Border Grid.Column="0"
+            Background="#0E1727"
+            BorderBrush="#1F2F47"
+            BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16,20,16,18">
+        <StackPanel Orientation="Horizontal" Spacing="11">
+          <Border Width="38"
+                  Height="38"
+                  CornerRadius="11"
+                  Background="#681ab6"
+                  ClipToBounds="True">
+            <Panel>
+              <TextBlock Text="CC"
+                         FontWeight="Bold"
+                         FontSize="14"
+                         Foreground="#04121A"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         IsVisible="{Binding !HasLogo}" />
+              <Image Source="{Binding LogoImage}"
+                     Stretch="UniformToFill"
+                     IsVisible="{Binding HasLogo}" />
+            </Panel>
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="CyberCafé"
+                       FontWeight="Bold"
+                       FontSize="16"
+                       Foreground="#F8FAFC" />
+            <TextBlock Text="Central · Bolivia"
+                       Classes="tiny" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="5" Margin="0,26,0,0">
+          <TextBlock Text="CONTROL" Classes="section" Margin="10,0,0,6" />
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsPcsActive}"
+                  Command="{Binding ShowPcsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="▦" FontSize="16" Width="20" />
+              <TextBlock Text="PC" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsBillarActive}"
+                  Command="{Binding ShowBillarCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="◈" FontSize="16" Width="20" />
+              <TextBlock Text="Billar" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsConsolasActive}"
+                  Command="{Binding ShowConsolasCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="▷" FontSize="16" Width="20" />
+              <TextBlock Text="Consolas" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsCashActive}"
+                  Command="{Binding ShowCashCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="▤" FontSize="16" Width="20" />
+              <TextBlock Text="Caja y turnos" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsProductsActive}"
+                  Command="{Binding ShowProductsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="▣" FontSize="16" Width="20" />
+              <TextBlock Text="Productos" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsSettingsActive}"
+                  Command="{Binding ShowSettingsCommand}"
+                  IsVisible="{Binding IsOwner}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="⚙" FontSize="16" Width="20" />
+              <TextBlock Text="Ajustes" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,26,0,0" Spacing="7">
+          <TextBlock Text="ESTADO" Classes="section" Margin="10,0,0,4" />
+          <Border Classes="soft" Padding="12">
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Ellipse Width="8"
+                         Height="8"
+                         Fill="{Binding ShiftBrush}"
+                         VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ShiftText}"
+                           FontSize="12"
+                           Foreground="#CBD5E1"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Spacing="9">
+          <Button Command="{Binding ToggleProfileEditCommand}"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch"
+                  VerticalContentAlignment="Center"
+                  Padding="0"
+                  Background="Transparent"
+                  BorderThickness="0"
+                  Cursor="Hand">
+            <Border Classes="soft" Background="#111C2E" Padding="12">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Width="38"
+                        Height="38"
+                        CornerRadius="19"
+                        Background="#681ab6">
+                  <Panel>
+                    <TextBlock Text="{Binding EmployeeInitials}"
+                               FontWeight="Bold"
+                               Foreground="#F8FAFC"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding !HasEmployeePhoto}" />
+                    <Image Source="{Binding EmployeePhoto}"
+                           Stretch="Uniform"
+                           Margin="3"
+                           IsVisible="{Binding HasEmployeePhoto}" />
+                  </Panel>
+                </Border>
+                <StackPanel Grid.Column="1"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            Spacing="1">
+                  <TextBlock Text="{Binding EmployeeText}"
+                             FontWeight="SemiBold"
+                             FontSize="13"
+                             Foreground="#F1F5F9"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding RoleText}" Classes="tiny" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Button>
+          <Button Content="Editar"
+                  Classes="ghost"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  Command="{Binding EditProfileCommand}"
+                  IsVisible="{Binding ShowProfileEditButton}" />
+          <Button Content="Cerrar sesión"
+                  Classes="ghost"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  Command="{Binding LogoutCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+      <Border Grid.Row="0"
+              Background="#0B1220"
+              BorderBrush="#1F2F47"
+              BorderThickness="0,0,0,1"
+              Padding="28,18">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding PageTitle}"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Foreground="#F8FAFC" />
+            <TextBlock Text="{Binding DateText}" Classes="muted" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="1"
+                      Orientation="Horizontal"
+                      Spacing="16"
+                      VerticalAlignment="Center">
+            <Border Classes="soft" Padding="12,8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Ellipse Width="8"
+                         Height="8"
+                         Fill="{Binding ShiftBrush}"
+                         VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ShiftText}" FontSize="12" />
+              </StackPanel>
+            </Border>
+
+            <StackPanel Spacing="0" VerticalAlignment="Center" MinWidth="86">
+              <TextBlock Text="{Binding ClockText}"
+                         FontSize="20"
+                         FontWeight="Bold"
+                         Foreground="#F8FAFC"
+                         HorizontalAlignment="Right" />
+              <TextBlock Text="hora local" Classes="tiny" HorizontalAlignment="Right" />
+            </StackPanel>
+
+            <Button Content="Abrir turno"
+                    Classes="primary"
+                    Command="{Binding OpenShiftFromHeaderCommand}"
+                    IsVisible="{Binding !HasShift}" />
+            <Button Content="Cerrar turno"
+                    Classes="ghost"
+                    Command="{Binding CloseShiftFromHeaderCommand}"
+                    IsVisible="{Binding HasShift}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <ContentControl Grid.Row="1"
+                      Content="{Binding CurrentPage}"
+                      Margin="26,20,26,22" />
+    </Grid>
+
+    <Border Grid.Column="1"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="0,0,26,22"
+            Width="380"
+            IsVisible="{Binding Alarm.IsVisible}"
+            Background="#2A1215"
+            BorderBrush="#F87171"
+            BorderThickness="1"
+            CornerRadius="14"
+            Padding="18">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="11">
+          <Border Width="38"
+                  Height="38"
+                  CornerRadius="19"
+                  Background="#F87171">
+            <TextBlock Text="⏰"
+                       FontSize="18"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="#2A1215" />
+          </Border>
+          <StackPanel Spacing="1" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Alarm.TitleText}"
+                       FontSize="15"
+                       FontWeight="Bold"
+                       Foreground="#FEE2E2" />
+            <TextBlock Text="Alarma de fin de tiempo"
+                       Classes="tiny"
+                       Foreground="#FCA5A5" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBlock Grid.Row="1"
+                   Text="{Binding Alarm.DevicesText}"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="#FFFFFF"
+                   TextWrapping="Wrap" />
+
+        <TextBlock Grid.Row="2"
+                   Text="{Binding Alarm.SoundErrorText}"
+                   Classes="tiny"
+                   Foreground="#FCA5A5"
+                   TextWrapping="Wrap"
+                   IsVisible="{Binding Alarm.HasSoundError}" />
+
+        <Button Grid.Row="3"
+                Content="Detener alarma"
+                Command="{Binding Alarm.StopCommand}"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                Background="#DC2626"
+                Foreground="#FFFFFF"
+                FontWeight="SemiBold"
+                CornerRadius="9"
+                Padding="12,9" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

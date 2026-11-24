@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Agent.Views.MessageWindow"
+        Title="Aviso"
+        Width="520"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#080F1B">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="16"
+          Padding="26"
+          Margin="14">
+    <StackPanel Spacing="15">
+      <TextBlock x:Name="TitleText" Classes="h2" Text="Aviso" />
+      <TextBlock x:Name="MessageText"
+                 TextWrapping="Wrap"
+                 Foreground="#CBD5E1"
+                 FontSize="13"
+                 LineHeight="20" />
+      <Button Content="Entendido"
+              Classes="primary"
+              HorizontalAlignment="Right"
+              MinWidth="120"
+              Click="OnOk" />
+    </StackPanel>
+  </Border>
+</Window>

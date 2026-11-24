@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CyberCafe.Agent/CyberCafe.Agent.csproj" />
+    <Project Path="src/CyberCafe.Contracts/CyberCafe.Contracts.csproj" />
+    <Project Path="src/CyberCafe.Data/CyberCafe.Data.csproj" />
+    <Project Path="src/CyberCafe.Desktop/CyberCafe.Desktop.csproj" />
+    <Project Path="src/CyberCafe.Domain/CyberCafe.Domain.csproj" />
+    <Project Path="src/CyberCafe.Server/CyberCafe.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CyberCafe.Tests/CyberCafe.Tests.csproj" />
+  </Folder>
+</Solution>

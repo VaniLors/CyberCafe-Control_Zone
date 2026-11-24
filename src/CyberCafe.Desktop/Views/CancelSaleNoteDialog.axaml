@@ -1,0 +1,53 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.CancelSaleNoteDialog"
+        Title="Anular venta"
+        Width="520"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="16"
+          Padding="26"
+          Margin="14">
+    <StackPanel Spacing="16">
+      <TextBlock x:Name="TitleText" Classes="h2" Text="Anular venta" />
+      <TextBlock x:Name="MessageText"
+                 Classes="muted"
+                 TextWrapping="Wrap"
+                 Text="Escribe por qué se canceló la venta." />
+
+      <StackPanel Spacing="7">
+        <TextBlock Text="Motivo de la cancelación" Classes="h3" />
+        <TextBox x:Name="NoteBox"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 Height="90"
+                 PlaceholderText="Ej.: estaba vencido, se equivocó el cliente, producto dañado…" />
+      </StackPanel>
+
+      <TextBlock x:Name="ErrorText"
+                 Foreground="#F87171"
+                 TextWrapping="Wrap"
+                 IsVisible="False" />
+
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="10">
+        <Button Content="No, conservar la venta"
+                Classes="ghost"
+                MinWidth="180"
+                Click="OnCancel" />
+        <Button x:Name="ConfirmButton"
+                Content="Sí, anular venta"
+                Classes="danger"
+                MinWidth="160"
+                Click="OnConfirm" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

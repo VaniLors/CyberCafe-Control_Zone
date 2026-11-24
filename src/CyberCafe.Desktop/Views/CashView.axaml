@@ -1,0 +1,321 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CyberCafe.Desktop.Views.CashView">
+  <Grid ColumnDefinitions="1.45*,1*" ColumnSpacing="18">
+    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="16">
+        <!-- TURNO ACTUAL -->
+        <Border Classes="card" Padding="20">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3">
+                <TextBlock Text="TURNO ACTUAL" Classes="section" />
+                <TextBlock Text="{Binding ShiftTitle}" Classes="h2" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="8"
+                          VerticalAlignment="Center">
+                <Button Content="Abrir turno"
+                        Classes="primary"
+                        IsVisible="{Binding !HasShift}"
+                        Command="{Binding OpenShiftCommand}" />
+                <Button Content="Cerrar turno"
+                        Classes="danger"
+                        IsVisible="{Binding HasShift}"
+                        Command="{Binding CloseShiftCommand}" />
+                <Button Content="Generar PDF"
+                        Classes="ghost"
+                        ToolTip.Tip="Guarda el historial del turno (sesiones, ventas y movimientos) en Descargas"
+                        IsEnabled="{Binding HasShift}"
+                        Command="{Binding GenerateReportCommand}" />
+              </StackPanel>
+            </Grid>
+
+            <Border Classes="soft">
+              <StackPanel Spacing="0">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
+                  <TextBlock Text="Caja inicial" Classes="muted"
+                             ToolTip.Tip="Efectivo que se anotó al abrir el turno." />
+                  <TextBlock Grid.Column="1" Text="{Binding OpeningCashText}" FontWeight="SemiBold" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
+                  <TextBlock Text="Ventas de internet"
+                             ToolTip.Tip="Lo que generó el módulo de PCs." />
+                  <TextBlock Grid.Column="1" Text="{Binding InternetSalesText}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
+                  <TextBlock Text="Ventas juegos de mesa"
+                             ToolTip.Tip="Billar y consolas." />
+                  <TextBlock Grid.Column="1" Text="{Binding BoardGamesSalesText}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
+                  <TextBlock Text="Ventas de otros servicios"
+                             ToolTip.Tip="Impresiones, fotocopias y cobros sueltos. Se registran con «+ Otro servicio»." />
+                  <TextBlock Grid.Column="1" Text="{Binding OtherServicesSalesText}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
+                  <TextBlock Text="Venta de productos" />
+                  <TextBlock Grid.Column="1" Text="{Binding ProductSalesText}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,4">
+                  <TextBlock Text="Total ventas" Classes="h3" />
+                  <TextBlock Grid.Column="1" Text="{Binding SummaryTotalSalesText}"
+                             FontSize="15" FontWeight="Bold" Foreground="#22D3EE" />
+                </Grid>
+
+                <Border BorderBrush="#1F2F47" BorderThickness="0,1,0,0" Margin="0,8,0,8" />
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
+                  <TextBlock Text="Ventas en efectivo" Classes="muted"
+                             ToolTip.Tip="Lo que generó el empleado en efectivo durante el turno, sin contar la Caja inicial." />
+                  <TextBlock Grid.Column="1" Text="{Binding CashSalesSummaryText}"
+                             FontWeight="SemiBold" Foreground="#22C55E" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
+                  <TextBlock Text="Ventas QR" Classes="muted"
+                             ToolTip.Tip="Transferencias y QR: quedan registradas pero no se suman al efectivo de la caja." />
+                  <TextBlock Grid.Column="1" Text="{Binding QrSalesSummaryText}"
+                             FontWeight="SemiBold" Foreground="#A78BFA" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Total VENTAS" FontWeight="Bold"
+                             ToolTip.Tip="Caja inicial + efectivo del turno + ingresos − gastos − retiros. El QR no se suma." />
+                  <TextBlock Grid.Column="1" Text="{Binding TotalWithoutQrText}"
+                             FontSize="16" FontWeight="Bold" Foreground="#22D3EE" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding CountsText}" Classes="tiny" />
+
+            <!-- 8 TARJETAS DEL TURNO -->
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                <Border Classes="soft" Padding="12,10"
+                        ToolTip.Tip="Total de ventas de sesiones: PC + Billar + Consolas.">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Venta de sesiones" Classes="tiny" />
+                    <TextBlock Text="{Binding SessionSalesText}" FontSize="16" FontWeight="Bold" Foreground="#22D3EE" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="soft" Padding="12,10"
+                        ToolTip.Tip="Sesiones de PC cobradas en este turno.">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="PC" Classes="tiny" />
+                    <TextBlock Text="{Binding PcSalesText}" FontSize="15" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="soft" Padding="12,10"
+                        ToolTip.Tip="Sesiones de billar cobradas en este turno.">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Billar" Classes="tiny" />
+                    <TextBlock Text="{Binding BillarSalesText}" FontSize="15" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Classes="soft" Padding="12,10"
+                        ToolTip.Tip="Sesiones de consolas cobradas en este turno.">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Consolas" Classes="tiny" />
+                    <TextBlock Text="{Binding ConsolasSalesText}" FontSize="15" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                <Border Classes="soft" Padding="12,10"
+                        ToolTip.Tip="Productos vendidos en este turno.">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Venta de productos" Classes="tiny" />
+                    <TextBlock Text="{Binding ProductSalesText}" FontSize="15" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="soft" Padding="12,10"
+                        ToolTip.Tip="Cobrado por QR o transferencia; no entra al efectivo del cajón.">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="QR o transferencia" Classes="tiny" />
+                    <TextBlock Text="{Binding QrSalesText}" FontSize="15" FontWeight="Bold" Foreground="#A78BFA" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="soft" Padding="12,10"
+                        ToolTip.Tip="Todo lo generado en efectivo durante el turno, sin incluir la Caja Inicial.">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Total caja chica" Classes="tiny" />
+                    <TextBlock Text="{Binding PettyCashText}" FontSize="15" FontWeight="Bold" Foreground="#22C55E" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Classes="soft" Padding="12,10"
+                        ToolTip.Tip="Caja Inicial + efectivo del turno + ingresos − gastos − retiros. El QR no se suma.">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Total (sin QR)" Classes="tiny" />
+                    <TextBlock Text="{Binding ExpectedCashText}" FontSize="15" FontWeight="Bold" Foreground="#22D3EE" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </StackPanel>
+
+            <!-- Movimientos: fila compacta para no ocupar el lugar de las tarjetas -->
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Movimientos:" Classes="tiny" VerticalAlignment="Center" Margin="0,0,2,0" />
+              <Button Content="+ Ingreso"
+                      Classes="ghost"
+                      FontSize="11"
+                      Padding="10,5"
+                      IsEnabled="{Binding HasShift}"
+                      Command="{Binding IncomeCommand}" />
+              <Button Content="− Gasto"
+                      Classes="ghost"
+                      FontSize="11"
+                      Padding="10,5"
+                      IsEnabled="{Binding HasShift}"
+                      Command="{Binding ExpenseCommand}" />
+              <Button Content="− Retiro"
+                      Classes="ghost"
+                      FontSize="11"
+                      Padding="10,5"
+                      IsEnabled="{Binding HasShift}"
+                      Command="{Binding WithdrawalCommand}" />
+              <Button Content="+ Otro servicio"
+                      Classes="ghost"
+                      FontSize="11"
+                      Padding="10,5"
+                      ToolTip.Tip="Cobra impresiones, fotocopias u otros servicios sueltos."
+                      IsEnabled="{Binding HasShift}"
+                      Command="{Binding OtherServiceCommand}" />
+              <Button Content="Actualizar"
+                      Classes="ghost"
+                      FontSize="11"
+                      Padding="10,5"
+                      Command="{Binding RefreshCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- HISTORIAL -->
+        <StackPanel Spacing="10">
+          <TextBlock Text="ÚLTIMOS 5 TURNOS" Classes="section" />
+          <Border Classes="card" Padding="0">
+            <StackPanel>
+              <Border Background="#0E1727" Padding="16,10">
+                <Grid ColumnDefinitions="1.4*,1*,1*,1*,Auto">
+                  <TextBlock Text="Perfil" Classes="tiny" FontWeight="Bold" />
+                  <TextBlock Grid.Column="1" Text="Generado" Classes="tiny" FontWeight="Bold" />
+                  <TextBlock Grid.Column="2" Text="Esperado" Classes="tiny" FontWeight="Bold" />
+                  <TextBlock Grid.Column="3" Text="Diferencia" Classes="tiny" FontWeight="Bold" />
+                </Grid>
+              </Border>
+              <ItemsControl ItemsSource="{Binding RecentShifts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="#1F2F47" BorderThickness="0,0,0,1" Padding="16,12">
+                      <Grid ColumnDefinitions="1.4*,1*,1*,1*,Auto" ColumnSpacing="8">
+                        <StackPanel Spacing="2">
+                          <TextBlock Text="{Binding Employee}" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                          <TextBlock Text="{Binding OpenedText}" Classes="tiny" />
+                          <TextBlock Text="{Binding StatusText}" Classes="tiny" Foreground="{Binding StatusBrush}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding TotalText}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding ExpectedText}" VerticalAlignment="Center" Classes="muted" />
+                        <TextBlock Grid.Column="3"
+                                   Text="{Binding DifferenceText}"
+                                   Foreground="{Binding DifferenceBrush}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="4"
+                                Content="PDF"
+                                Classes="ghost"
+                                FontSize="11"
+                                Padding="10,4"
+                                ToolTip.Tip="Guardar el PDF de este turno en Descargas"
+                                Command="{Binding GenerateReportCommand}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- HISTORIAL DETALLADO DEL TURNO -->
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+      <Border Classes="card" Padding="20">
+        <StackPanel Spacing="12">
+          <TextBlock Text="HISTORIAL DEL TURNO" Classes="section" />
+          <TextBlock Text="Quién usó cada equipo, a qué hora entró y salió, y todo lo que se vendió o se anotó en caja."
+                     Classes="muted"
+                     TextWrapping="Wrap" />
+
+          <TextBlock Text="SESIONES" Classes="h3" />
+          <TextBlock Text="Aún no hay sesiones en este turno."
+                     Classes="tiny"
+                     IsVisible="{Binding !HasShiftSessions}" />
+          <ItemsControl ItemsSource="{Binding ShiftSessions}" IsVisible="{Binding HasShiftSessions}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="soft" Padding="10" Margin="0,0,0,8">
+                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                    <TextBlock Grid.Row="0" Text="{Binding ResourceText}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding AmountText}"
+                               FontWeight="Bold" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Row="1" Text="{Binding TimeText}" Classes="tiny" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding StatusText}"
+                               Classes="tiny" Foreground="{Binding StatusBrush}" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Row="2" Text="{Binding EmployeeText}" Classes="tiny" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding TypeText}"
+                               Classes="tiny" HorizontalAlignment="Right" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Text="VENTAS Y MOVIMIENTOS" Classes="h3" Margin="0,6,0,0" />
+          <TextBlock Text="Todavía no hay ventas ni movimientos en este turno."
+                     Classes="tiny"
+                     IsVisible="{Binding !HasShiftActivities}" />
+          <ItemsControl ItemsSource="{Binding ShiftActivities}" IsVisible="{Binding HasShiftActivities}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="#1F2F47" BorderThickness="0,0,0,1" Padding="0,7">
+                  <Grid ColumnDefinitions="46,*,Auto" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Text="{Binding TimeText}" Classes="tiny" />
+                    <StackPanel Grid.Column="1" Spacing="1">
+                      <TextBlock Text="{Binding TitleText}" FontSize="12" Foreground="#F1F5F9" />
+                      <TextBlock Text="{Binding DetailText}" Classes="tiny" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding AmountText}"
+                               Foreground="{Binding AmountBrush}"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Right" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Text="PRODUCTOS DEJADOS AL ABRIR" Classes="h3" Margin="0,8,0,0"
+                     IsVisible="{Binding HasInitialProductCounts}" />
+          <TextBlock Text="Conteo que anotó el personal al iniciar este turno."
+                     Classes="tiny"
+                     IsVisible="{Binding HasInitialProductCounts}" />
+          <ItemsControl ItemsSource="{Binding InitialProductCounts}"
+                        IsVisible="{Binding HasInitialProductCounts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="#1F2F47" BorderThickness="0,0,0,1" Padding="0,7">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding ProductText}" Foreground="#F1F5F9" FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding QuantityText}"
+                               Foreground="#A5F3FC" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

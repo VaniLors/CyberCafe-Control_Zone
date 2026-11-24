@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.CashMovementWindow"
+        Title="Movimiento de caja"
+        Width="540"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="16"
+          Padding="26"
+          Margin="14">
+    <StackPanel Spacing="16">
+      <TextBlock x:Name="TitleText" Classes="h1" Text="Movimiento de caja" />
+      <TextBlock x:Name="HintText"
+                 Classes="muted"
+                 TextWrapping="Wrap"
+                 Text="Registra el movimiento para que el cierre de caja sea exacto." />
+
+      <StackPanel Spacing="7">
+        <TextBlock Classes="h3" Text="Monto (Bs)" />
+        <TextBox x:Name="AmountBox" Text="0.00" FontSize="20" />
+      </StackPanel>
+
+      <StackPanel Spacing="7">
+        <TextBlock Classes="h3" Text="Descripción" />
+        <TextBox x:Name="DescriptionBox" PlaceholderText="Ej.: pago de internet, cambio, retiro del dueño…" />
+      </StackPanel>
+
+      <TextBlock x:Name="ErrorText"
+                 Foreground="#F87171"
+                 TextWrapping="Wrap"
+                 IsVisible="False" />
+
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="10">
+        <Button Content="Cancelar"
+                Classes="ghost"
+                MinWidth="120"
+                Click="OnCancel" />
+        <Button x:Name="SaveButton"
+                Content="Registrar"
+                Classes="primary"
+                MinWidth="150"
+                Click="OnSave" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

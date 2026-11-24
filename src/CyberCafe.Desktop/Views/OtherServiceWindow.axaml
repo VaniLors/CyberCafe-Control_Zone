@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.OtherServiceWindow"
+        Title="Otro servicio"
+        Width="520"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="16"
+          Padding="26"
+          Margin="14">
+    <StackPanel Spacing="16">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="h1" Text="Venta de otro servicio" />
+        <TextBlock Classes="muted"
+                   TextWrapping="Wrap"
+                   Text="Impresiones, fotocopias o cualquier servicio que no sea PC, juego ni producto. Queda registrado en el historial del turno." />
+      </StackPanel>
+
+      <StackPanel Spacing="7">
+        <TextBlock Classes="h3" Text="Concepto" />
+        <TextBox x:Name="ConceptBox" PlaceholderText="Ej.: Impresión de documentos" />
+      </StackPanel>
+
+      <StackPanel Spacing="7">
+        <TextBlock Classes="h3" Text="Monto (Bs)" />
+        <TextBox x:Name="AmountBox" Text="0.00" FontSize="20" />
+      </StackPanel>
+
+      <StackPanel Spacing="7">
+        <TextBlock Classes="h3" Text="Medio de pago" />
+        <ComboBox x:Name="PaymentBox" SelectedIndex="0" HorizontalAlignment="Stretch">
+          <ComboBoxItem Content="Efectivo" />
+          <ComboBoxItem Content="QR / transferencia" />
+        </ComboBox>
+      </StackPanel>
+
+      <TextBlock x:Name="ErrorText"
+                 Foreground="#F87171"
+                 TextWrapping="Wrap"
+                 IsVisible="False" />
+
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="10">
+        <Button Content="Cancelar"
+                Classes="ghost"
+                MinWidth="120"
+                Click="OnCancel" />
+        <Button x:Name="SaveButton"
+                Content="Cobrar"
+                Classes="primary"
+                MinWidth="150"
+                Click="OnSave" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

@@ -1,0 +1,237 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CyberCafe.Desktop.Views.ProductsView">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="0,0,0,4">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,0,14">
+      <StackPanel Spacing="3">
+        <TextBlock Text="Productos y ventas" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
+        <TextBlock Text="Una X por producto vendido. Cada casilla «Vendí» que se marca se cobra al instante; tocar una X pide el motivo y anula esa venta. El + agrega más casillas y el Total suma cada fila."
+                   Classes="muted"
+                   TextWrapping="Wrap" />
+        <TextBlock Text="{Binding ShiftText}" Classes="tiny" Foreground="#A5F3FC" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+        <Border Classes="soft" Padding="12,8" VerticalAlignment="Center">
+          <TextBlock Text="{Binding RowCountText}" Classes="h3" Foreground="#A5F3FC" />
+        </Border>
+        <Button Content="+ Nuevo producto"
+                Classes="primary"
+                Padding="14,8"
+                Command="{Binding NewProductCommand}"
+                IsVisible="{Binding CanManage}" />
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Classes="card" Padding="0">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <StackPanel MinWidth="1530">
+          <Border Background="#0E1727"
+                  BorderBrush="#1F2F47"
+                  BorderThickness="0,0,0,1"
+                  Padding="14,10">
+            <Grid ColumnDefinitions="230,80,85,*,44,110,155" ColumnSpacing="10">
+              <TextBlock Text="Detalle" Classes="tiny" FontWeight="Bold" />
+              <TextBlock Grid.Column="1" Text="Cantidad" Classes="tiny" FontWeight="Bold" TextAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="Precio" Classes="tiny" FontWeight="Bold" />
+
+              <ItemsControl Grid.Column="3" ItemsSource="{Binding VendiColumns}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Width="46" Margin="0,0,2,0">
+                      <TextBlock Text="Vendí"
+                                 Classes="tiny"
+                                 FontWeight="Bold"
+                                 TextAlignment="Center"
+                                 HorizontalAlignment="Center" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <Button Grid.Column="4"
+                      Content="+"
+                      Width="34"
+                      Height="30"
+                      Padding="0"
+                      FontSize="16"
+                      FontWeight="Bold"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center"
+                      Classes="ghost"
+                      ToolTip.Tip="Agregar otra casilla «Vendí» a todos los productos"
+                      Command="{Binding $parent[UserControl].DataContext.AddVendiColumnCommand}" />
+
+              <TextBlock Grid.Column="5"
+                         Text="Total"
+                         Classes="tiny"
+                         FontWeight="Bold"
+                         TextAlignment="Right" />
+            </Grid>
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="#1F2F47"
+                        BorderThickness="0,0,0,1"
+                        Padding="14,8">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="230,80,85,*,44,110,155" ColumnSpacing="10">
+                      <TextBox Text="{Binding Name, Mode=TwoWay}"
+                               PlaceholderText="Nombre del producto"
+                               VerticalAlignment="Center"
+                               IsEnabled="{Binding $parent[UserControl].DataContext.CanManage}" />
+
+                      <TextBlock Grid.Column="1"
+                                 Text="{Binding QuantityText}"
+                                 VerticalAlignment="Center"
+                                 TextAlignment="Center"
+                                 FontWeight="Bold"
+                                 Foreground="#A5F3FC" />
+
+                      <TextBox Grid.Column="2"
+                               Text="{Binding PriceText, Mode=TwoWay}"
+                               VerticalAlignment="Center"
+                               IsEnabled="{Binding $parent[UserControl].DataContext.CanManage}" />
+
+                      <ItemsControl Grid.Column="3" ItemsSource="{Binding VendiCells}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Button Content="{Binding Mark}"
+                                    Width="46"
+                                    Height="34"
+                                    Margin="0,0,2,0"
+                                    Padding="0"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Background="{Binding Background}"
+                                    Foreground="{Binding Foreground}"
+                                    BorderBrush="{Binding BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="5"
+                                    ToolTip.Tip="{Binding Hint}"
+                                    Command="{Binding ToggleCommand}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+
+                      <TextBlock Grid.Column="5"
+                                 Text="{Binding RowTotalText}"
+                                 VerticalAlignment="Center"
+                                 TextAlignment="Right"
+                                 FontWeight="Bold"
+                                 Foreground="#A5F3FC" />
+
+                      <StackPanel Grid.Column="6"
+                                  Orientation="Horizontal"
+                                  Spacing="6"
+                                  VerticalAlignment="Center">
+                        <Button Content="Guardar"
+                                Classes="primary"
+                                FontSize="12"
+                                Padding="10,4"
+                                Command="{Binding $parent[UserControl].DataContext.SaveProductCommand}"
+                                CommandParameter="{Binding}"
+                                IsVisible="{Binding $parent[UserControl].DataContext.CanManage}" />
+                        <Button Content="Cancelar"
+                                Classes="ghost"
+                                FontSize="12"
+                                Padding="8,4"
+                                Command="{Binding $parent[UserControl].DataContext.CancelNewCommand}"
+                                CommandParameter="{Binding}"
+                                IsVisible="{Binding IsNew}" />
+                        <Button Content="⋮"
+                                Classes="chip"
+                                Padding="8,4"
+                                ToolTip.Tip="Categoría y stock"
+                                Command="{Binding ToggleDetailsCommand}" />
+                      </StackPanel>
+                    </Grid>
+
+                    <Border Classes="soft" Padding="12" IsVisible="{Binding IsExpanded}">
+                      <Grid ColumnDefinitions="1*,0.6*,0.6*" ColumnSpacing="10">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="Categoría" Classes="tiny" />
+                          <ComboBox ItemsSource="{Binding CategoryOptions}"
+                                    SelectedItem="{Binding SelectedCategory}"
+                                    HorizontalAlignment="Stretch"
+                                    IsEnabled="{Binding $parent[UserControl].DataContext.CanManage}">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate>
+                                <TextBlock Text="{Binding Label}" />
+                              </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Spacing="4">
+                          <TextBlock Text="Stock (opcional)" Classes="tiny" />
+                          <TextBox Text="{Binding StockText, Mode=TwoWay}" PlaceholderText="—" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="4">
+                          <TextBlock Text="Activo" Classes="tiny" />
+                          <CheckBox Content="Sí"
+                                    IsChecked="{Binding IsActive}"
+                                    VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Border Background="#0E1727"
+                  BorderBrush="#681ab6"
+                  BorderThickness="0,1,0,0"
+                  Padding="14,10">
+            <Grid ColumnDefinitions="230,80,85,*,44,110,155" ColumnSpacing="10">
+              <TextBlock Text="Total-Ventas"
+                         FontWeight="Bold"
+                         Foreground="#A78BFA"
+                         VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding TotalQuantityText}"
+                         FontWeight="Bold"
+                         Foreground="#A78BFA"
+                         TextAlignment="Center"
+                         VerticalAlignment="Center" />
+              <TextBlock Grid.Column="5"
+                         Text="{Binding GrandTotalText}"
+                         FontWeight="Bold"
+                         Foreground="#A78BFA"
+                         VerticalAlignment="Center"
+                         TextAlignment="Right" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <StackPanel Grid.Row="2" Spacing="4" Margin="0,12,0,0">
+      <TextBlock Text="Cada X es una venta en efectivo del turno. La columna Cantidad cuenta las X de cada producto. El + junto al último «Vendí» agrega otra casilla a todos los productos; Total muestra lo vendido en cada fila y Total-Ventas la suma de todas. Para corregir, toca la X y escribe el motivo (por ejemplo «estaba vencido»)."
+                 Classes="tiny"
+                 TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Feedback}"
+                 IsVisible="{Binding IsFeedbackVisible}"
+                 Foreground="{Binding FeedbackBrush}"
+                 TextWrapping="Wrap"
+                 FontSize="12" />
+    </StackPanel>
+  </Grid>
+</UserControl>

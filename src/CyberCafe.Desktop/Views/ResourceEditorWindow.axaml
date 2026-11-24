@@ -1,0 +1,99 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.ResourceEditorWindow"
+        Title="Agregar recurso"
+        Width="640"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="16"
+          Padding="26"
+          Margin="14">
+    <StackPanel Spacing="16">
+      <StackPanel Spacing="4">
+        <TextBlock x:Name="TitleText"
+                   Classes="h1"
+                   Text="Agregar recurso" />
+        <TextBlock Text="El código y el nombre se sugieren automáticamente; puedes cambiarlos si lo necesitas."
+                   Classes="muted"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="1*,2*" ColumnSpacing="12">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Código" Classes="tiny" />
+          <TextBox Text="{Binding Code, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Text="Nombre visible" Classes="tiny" />
+          <TextBox Text="{Binding Name, Mode=TwoWay}" />
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="Tipo" Classes="tiny" />
+        <ComboBox ItemsSource="{Binding TypeOptions}"
+                  SelectedItem="{Binding SelectedType}"
+                  IsEnabled="{Binding !IsTypeLocked}"
+                  HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+
+      <Grid ColumnDefinitions="1*,1*" ColumnSpacing="12">
+        <StackPanel Spacing="4">
+          <TextBlock Text="IP (opcional)" Classes="tiny" />
+          <TextBox Text="{Binding IpAddress, Mode=TwoWay}"
+                   PlaceholderText="192.168.1.20" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Text="Tarifa" Classes="tiny" />
+          <ComboBox ItemsSource="{Binding RateOptions}"
+                    SelectedItem="{Binding SelectedRate}"
+                    HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="Notas (opcional)" Classes="tiny" />
+        <TextBox Text="{Binding Notes, Mode=TwoWay}"
+                 PlaceholderText="Ej.: junto a la ventana, equipo nuevo…" />
+      </StackPanel>
+
+      <TextBlock x:Name="ErrorText"
+                 Foreground="#F87171"
+                 TextWrapping="Wrap"
+                 IsVisible="False" />
+
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="10">
+        <Button Content="Cancelar"
+                Classes="ghost"
+                MinWidth="120"
+                IsCancel="True"
+                Click="OnCancel" />
+        <Button Content="Guardar recurso"
+                Classes="primary"
+                MinWidth="160"
+                IsDefault="True"
+                Click="OnSave" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

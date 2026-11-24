@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Agent.Views.SessionMiniWindow"
+        Title="CyberCafé · Sesión"
+        Width="370"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        Background="#080F1B">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="18"
+          Padding="20"
+          Margin="12">
+    <StackPanel Spacing="14">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Text="CYBERCAFÉ · SESIÓN" Classes="tiny" />
+          <TextBlock Text="{Binding ResourceName}" Classes="h2" />
+        </StackPanel>
+        <Border Grid.Column="1"
+                Background="#123044"
+                CornerRadius="10"
+                Padding="10,5"
+                VerticalAlignment="Center">
+          <TextBlock Text="{Binding ResourceCode}"
+                     FontSize="12"
+                     FontWeight="Bold"
+                     Foreground="#67E8F9" />
+        </Border>
+      </Grid>
+
+      <TextBlock Text="{Binding ConnectionText}"
+                 Classes="tiny"
+                 Foreground="{Binding OfflineBrush}" />
+
+      <Border Classes="soft">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding CountdownLabel}" Classes="tiny" />
+          <TextBlock Text="{Binding CountdownText}"
+                     FontSize="42"
+                     FontWeight="Bold"
+                     Foreground="#22D3EE" />
+          <TextBlock Text="{Binding SessionDetail}" Classes="tiny" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="1*,1*" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="10">
+        <TextBlock Text="INICIO" Classes="tiny" />
+        <TextBlock Text="MONTO" Grid.Column="1" Classes="tiny" />
+        <TextBlock Text="{Binding StartedAtText}" Grid.Row="1" Classes="h3" />
+        <TextBlock Text="{Binding AmountText}" Grid.Row="1" Grid.Column="1" Classes="h3" />
+      </Grid>
+
+      <TextBlock Text="Estos datos se actualizan solos mientras dure la sesión."
+                 Classes="tiny"
+                 TextWrapping="Wrap" />
+
+      <Button Content="Cerrar"
+              Classes="primary"
+              HorizontalAlignment="Stretch"
+              Click="OnClose" />
+    </StackPanel>
+  </Border>
+</Window>

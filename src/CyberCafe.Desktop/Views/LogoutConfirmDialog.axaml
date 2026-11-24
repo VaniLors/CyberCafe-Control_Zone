@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.LogoutConfirmDialog"
+        Title="Cerrar sesión"
+        Width="440"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="16"
+          Padding="24"
+          Margin="12">
+    <StackPanel Spacing="14">
+      <TextBlock Text="Cerrar sesión"
+                 Classes="h2" />
+      <TextBlock Text="¿Quieres cerrar la sesión?"
+                 Foreground="#F1F5F9"
+                 FontSize="16"
+                 FontWeight="SemiBold"
+                 TextWrapping="Wrap" />
+      <TextBlock Text="Si cancelas, continúas en tu turno actual."
+                 Classes="tiny"
+                 TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="10">
+        <Button Content="No, continuar"
+                Classes="ghost"
+                MinWidth="130"
+                IsCancel="True"
+                Click="OnNo" />
+        <Button Content="Sí, cerrar sesión"
+                Classes="primary"
+                MinWidth="160"
+                Click="OnYes" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

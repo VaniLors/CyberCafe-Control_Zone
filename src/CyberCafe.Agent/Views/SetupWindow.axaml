@@ -1,0 +1,108 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Agent.Views.SetupWindow"
+        Title="CyberCafé · Configurar equipo"
+        Width="720"
+        Height="790"
+        MinWidth="640"
+        MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#080F1B">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Border Background="#111C2E"
+            BorderBrush="#1F2F47"
+            BorderThickness="1"
+            CornerRadius="18"
+            Padding="30"
+            Margin="18">
+      <StackPanel Spacing="18">
+        <StackPanel Orientation="Horizontal" Spacing="14">
+          <Border Width="46" Height="46" CornerRadius="13" Background="#22D3EE">
+            <TextBlock Text="CC"
+                       FontWeight="Bold"
+                       FontSize="17"
+                       Foreground="#04121A"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="2">
+            <TextBlock Text="CyberCafé · Agente del equipo" Classes="h1" FontSize="25" />
+            <TextBlock x:Name="SubtitleText"
+                       Text="Conecta esta PC con la caja central."
+                       Classes="muted" />
+          </StackPanel>
+        </StackPanel>
+
+        <Border Classes="soft">
+          <StackPanel Spacing="5">
+            <TextBlock Text="ANTES DE EMPEZAR" Classes="section" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
+            <TextBlock Text="1. La central debe estar abierta en la computadora del dueño."
+                       Classes="muted" />
+            <TextBlock Text="2. Ambas computadoras deben estar en el mismo router / red local."
+                       Classes="muted" />
+            <TextBlock Text="3. La IP y la clave de agentes se copian desde Ajustes → Red en la central."
+                       Classes="muted" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="7">
+          <TextBlock Text="Dirección IP de la central" Classes="h3" />
+          <TextBox x:Name="ServerBox" FontSize="16" PlaceholderText="Ej.: 192.168.1.10" />
+          <TextBlock Text="En la central aparece como «Central activa en 192.168.x.x:5080». Escribe solo la IP."
+                     Classes="tiny"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="1*,2*" ColumnSpacing="12">
+          <StackPanel Spacing="7">
+            <TextBlock Text="Puerto" Classes="h3" />
+            <TextBox x:Name="PortBox" Text="5080" FontSize="16" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="7">
+            <TextBlock Text="Código de este equipo" Classes="h3" />
+            <TextBox x:Name="CodeBox" FontSize="16" PlaceholderText="Ej.: PC-01" />
+            <TextBlock Text="Debe existir en la central (Ajustes → Equipos)." Classes="tiny" />
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Spacing="7">
+          <TextBlock Text="Clave de agentes" Classes="h3" />
+          <TextBox x:Name="KeyBox" FontSize="15" PlaceholderText="Pega aquí la clave de Ajustes → Red" />
+          <TextBlock Text="Es una clave larga que genera la central. Sin ella, la PC no puede conectarse."
+                     Classes="tiny"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel Spacing="7">
+          <TextBlock Text="Nombre de esta computadora" Classes="h3" />
+          <TextBox x:Name="MachineBox" FontSize="15" />
+          <TextBlock Text="Sirve para reconocerla en el salón. Puedes dejarlo tal como está."
+                     Classes="tiny" />
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorText"
+                   Foreground="#F87171"
+                   TextWrapping="Wrap"
+                   IsVisible="False" />
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <Button x:Name="CancelButton"
+                  Content="Cancelar"
+                  Classes="ghost"
+                  MinWidth="120"
+                  Click="OnCancel" />
+          <Button x:Name="SaveButton"
+                  Content="Guardar y conectar"
+                  Classes="primary"
+                  MinWidth="190"
+                  Click="OnSave" />
+        </StackPanel>
+
+        <TextBlock x:Name="PathText"
+                   Classes="tiny"
+                   TextWrapping="Wrap"
+                   HorizontalAlignment="Center" />
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</Window>

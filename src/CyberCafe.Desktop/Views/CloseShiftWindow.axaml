@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.CloseShiftWindow"
+        Title="Cerrar turno"
+        Width="640"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="16"
+          Padding="26"
+          Margin="14">
+    <StackPanel Spacing="18">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="h1" Text="Cerrar turno de caja" />
+        <TextBlock x:Name="HeaderText" Classes="muted" Text="Turno" />
+      </StackPanel>
+
+      <Border Classes="soft">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" >
+          <TextBlock Grid.Row="0" Grid.Column="0" Classes="muted" Text="Caja Inicial" />
+          <TextBlock Grid.Row="0" Grid.Column="1" x:Name="OpeningText" Text="Bs 0.00" />
+
+          <TextBlock Grid.Row="1" Grid.Column="0" Classes="muted" Text="Ventas de sesiones" />
+          <TextBlock Grid.Row="1" Grid.Column="1" x:Name="SessionText" Text="Bs 0.00" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Classes="muted" Text="Ventas de productos" />
+          <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ProductText" Text="Bs 0.00" />
+
+          <TextBlock Grid.Row="3" Grid.Column="0" Classes="muted" Text="Cobrado por QR / transferencia" />
+          <TextBlock Grid.Row="3" Grid.Column="1" x:Name="QrText" Text="Bs 0.00" />
+
+          <TextBlock Grid.Row="4" Grid.Column="0" Classes="muted" Text="Total vendido" />
+          <TextBlock Grid.Row="4" Grid.Column="1" x:Name="TotalText" Text="Bs 0.00" FontWeight="Bold" />
+
+          <TextBlock Grid.Row="5" Grid.Column="0" Classes="h3" Text="Efectivo esperado en caja" Margin="0,8,0,0" />
+          <TextBlock Grid.Row="5" Grid.Column="1" x:Name="ExpectedText" Classes="money" Text="Bs 0.00" />
+        </Grid>
+      </Border>
+
+      <StackPanel Spacing="7">
+        <TextBlock Classes="h3" Text="Efectivo contado (Bs)" />
+        <TextBox x:Name="CountedBox" FontSize="20" TextChanged="OnCountedChanged" />
+        <TextBlock x:Name="DifferenceText"
+                   Classes="muted"
+                   Text="Escribe el efectivo contado para ver la diferencia." />
+      </StackPanel>
+
+      <StackPanel Spacing="7">
+        <TextBlock Classes="h3" Text="Notas (opcional)" />
+        <TextBox x:Name="NotesBox" PlaceholderText="Ej.: faltó cambio, se pagó proveedor…" />
+      </StackPanel>
+
+      <TextBlock x:Name="ErrorText"
+                 Foreground="#F87171"
+                 TextWrapping="Wrap"
+                 IsVisible="False" />
+
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="10">
+        <Button Content="Cancelar"
+                Classes="ghost"
+                MinWidth="120"
+                Click="OnCancel" />
+        <Button x:Name="CloseButton"
+                Content="Cerrar turno"
+                Classes="primary"
+                MinWidth="160"
+                Click="OnClose" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

@@ -1,0 +1,207 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.LoginWindow"
+        Title="CyberCafé Central · Acceso"
+        Icon="/Assets/zona-gamer.ico"
+        Width="1080"
+        Height="700"
+        MinWidth="940"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B1220"
+        KeyDown="OnKeyDown">
+  <Grid ColumnDefinitions="1.08*,1*">
+    <Border Grid.Column="0" Padding="52,46">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+          <GradientStop Color="#0B1220" Offset="0" />
+          <GradientStop Color="#0E2030" Offset="0.55" />
+          <GradientStop Color="#123044" Offset="1" />
+        </LinearGradientBrush>
+      </Border.Background>
+
+      <Grid RowDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="42"
+                  Height="42"
+                  CornerRadius="12"
+                  Background="#681ab6"
+                  ClipToBounds="True">
+            <Panel>
+              <TextBlock Text="CC"
+                         FontWeight="Bold"
+                         FontSize="16"
+                         Foreground="#04121A"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         IsVisible="{Binding !HasLogo}" />
+              <Image Source="{Binding LogoImage}"
+                     Stretch="UniformToFill"
+                     IsVisible="{Binding HasLogo}" />
+            </Panel>
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="CyberCafé Central"
+                       FontWeight="Bold"
+                       FontSize="17"
+                       Foreground="#F8FAFC" />
+            <TextBlock Text="Control de salón · Bolivia"
+                       Classes="tiny" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    VerticalAlignment="Center"
+                    Spacing="22"
+                    MaxWidth="520"
+                    HorizontalAlignment="Left">
+          <TextBlock Text="Bienvenido a ZonaGamer"
+                     FontSize="38"
+                     FontWeight="Bold"
+                     LineHeight="46"
+                     Foreground="#F8FAFC"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="Sistema de Control y cobro por tiempo, productos, caja por turnos y bloqueo remoto de los equipos."
+                     FontSize="15"
+                     LineHeight="23"
+                     Foreground="#A8B8CC"
+                     TextWrapping="Wrap" />
+
+          <StackPanel Spacing="12" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Width="26" Height="26" CornerRadius="13" Background="#123044">
+                <TextBlock Text="✓" Foreground="#22D3EE" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Text="Crea y edita tus Tarifas de manera facil y rapida."
+                         Foreground="#CBD5E1" TextWrapping="Wrap" MaxWidth="420" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Width="26" Height="26" CornerRadius="13" Background="#123044">
+                <TextBlock Text="✓" Foreground="#22D3EE" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Text="Bienvenido! crea y configura tu perfil para empezar"
+                         Foreground="#CBD5E1" TextWrapping="Wrap" MaxWidth="420" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Border Width="26" Height="26" CornerRadius="13" Background="#123044">
+                
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Spacing="8">
+          <Border Classes="soft" Background="#0A1A26">
+            <StackPanel Spacing="6">
+              <StackPanel Orientation="Horizontal" Spacing="9">
+                <Ellipse Width="9"
+                         Height="9"
+                         Fill="#22C55E"
+                         VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ServerText}"
+                           FontWeight="SemiBold"
+                           Foreground="#E2E8F0" />
+              </StackPanel>
+              <TextBlock Text="{Binding DatabaseText}"
+                         Classes="tiny"
+                         TextTrimming="CharacterEllipsis"
+                         MaxWidth="480" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="Claves iniciales en README.md · cámbialas en Ajustes → Seguridad."
+                     Classes="tiny" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Column="1" Background="#0B1220" Padding="46,40">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18" MaxWidth="440" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="h1" Text="Iniciar sesión" FontSize="32" />
+            <TextBlock Text="Elige tu perfil. El turno y la caja quedarán a tu nombre."
+                       Classes="muted"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+
+          <ItemsControl ItemsSource="{Binding Profiles}" Margin="0,4,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Classes="profile"
+                        Classes.selected="{Binding IsSelected}"
+                        Command="{Binding SelectCommand}"
+                        Width="198"
+                        Margin="0,0,10,10">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Border Width="42"
+                            Height="42"
+                            CornerRadius="21"
+                            Background="{Binding AccentBrush}">
+                      <Panel>
+                        <TextBlock Text="{Binding Initials}"
+                                   FontWeight="Bold"
+                                   FontSize="15"
+                                   Foreground="#04121A"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   IsVisible="{Binding !HasPhoto}" />
+                        <Image Source="{Binding PhotoImage}"
+                               Stretch="Uniform"
+                               Margin="3"
+                               IsVisible="{Binding HasPhoto}" />
+                      </Panel>
+                    </Border>
+                    <StackPanel Grid.Column="1"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                Spacing="2">
+                      <TextBlock Text="{Binding Name}"
+                                 FontWeight="SemiBold"
+                                 FontSize="15"
+                                 Foreground="#F1F5F9" />
+                      <TextBlock Text="{Binding RoleLabel}"
+                                 Classes="tiny"
+                                 TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <StackPanel Spacing="7">
+            <TextBlock Classes="h3" Text="Contraseña" />
+            <TextBox Text="{Binding Password, Mode=TwoWay}"
+                     PasswordChar="●"
+                     PlaceholderText="Contraseña compartida del personal"
+                     FontSize="16" />
+            <TextBlock Text="El personal comparte una sola contraseña; el perfil elegido es lo que separa las cuentas."
+                       Classes="tiny"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+
+          <TextBlock Text="{Binding Message}"
+                     IsVisible="{Binding IsMessageVisible}"
+                     Foreground="{Binding MessageBrush}"
+                     TextWrapping="Wrap" />
+
+          <Button Content="Ingresar"
+                  Classes="primary"
+                  FontSize="15"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  Padding="14,12"
+                  Command="{Binding LoginCommand}"
+                  IsEnabled="{Binding !IsBusy}" />
+
+          
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Necesario en .NET 10 cuando una biblioteca usa FrameworkReference a ASP.NET Core. -->
+    <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
+  </PropertyGroup>
+</Project>
