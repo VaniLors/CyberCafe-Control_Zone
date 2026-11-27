@@ -20,18 +20,19 @@
     <!-- ENCABEZADO -->
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="44,34,44,0">
       <StackPanel Orientation="Horizontal" Spacing="14">
-        <Border Width="52" Height="52" CornerRadius="15" Background="#22D3EE">
+        <!-- Logo del encabezado: más grande y sin recuadro de fondo. -->
+        <Border Width="66" Height="66" CornerRadius="16" Background="Transparent">
           <Panel>
             <TextBlock Text="CC"
                        FontWeight="Bold"
-                       FontSize="19"
-                       Foreground="#04121A"
+                       FontSize="24"
+                       Foreground="#22D3EE"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        IsVisible="{Binding !HasLogo}" />
             <Image Source="{Binding LogoImage}"
                    Stretch="Uniform"
-                   Margin="5"
+                   Margin="2"
                    IsVisible="{Binding HasLogo}" />
           </Panel>
         </Border>
