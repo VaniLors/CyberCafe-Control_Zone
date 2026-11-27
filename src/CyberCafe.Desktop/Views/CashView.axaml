@@ -51,7 +51,7 @@
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
                   <TextBlock Text="Ventas de otros servicios"
-                             ToolTip.Tip="Impresiones, fotocopias y cobros sueltos. Se registran con «+ Otro servicio»." />
+                             ToolTip.Tip="Impresiones, fotocopias y cobros sueltos. Se registran en el módulo «Otros servicios»." />
                   <TextBlock Grid.Column="1" Text="{Binding OtherServicesSalesText}" />
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,7">
@@ -174,13 +174,6 @@
                       Padding="10,5"
                       IsEnabled="{Binding HasShift}"
                       Command="{Binding WithdrawalCommand}" />
-              <Button Content="+ Otro servicio"
-                      Classes="ghost"
-                      FontSize="11"
-                      Padding="10,5"
-                      ToolTip.Tip="Cobra impresiones, fotocopias u otros servicios sueltos."
-                      IsEnabled="{Binding HasShift}"
-                      Command="{Binding OtherServiceCommand}" />
               <Button Content="Actualizar"
                       Classes="ghost"
                       FontSize="11"

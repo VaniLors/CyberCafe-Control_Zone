@@ -316,16 +316,6 @@ public partial class CashViewModel : ObservableObject
     [RelayCommand]
     private Task WithdrawalAsync() => AddMovementAsync(CashMovementType.Withdrawal);
 
-    /// <summary>Cobra un servicio suelto (impresión, fotocopias, etc.).</summary>
-    [RelayCommand(CanExecute = nameof(HasShift))]
-    private async Task OtherServiceAsync()
-    {
-        if (await _ui.RegisterOtherServiceAsync())
-        {
-            await _refresh();
-        }
-    }
-
     private async Task AddMovementAsync(CashMovementType type)
     {
         if (Shift is null)

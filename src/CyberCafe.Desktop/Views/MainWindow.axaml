@@ -15,6 +15,9 @@
     <DataTemplate DataType="vm:ResourceModuleViewModel">
       <views:ResourceModuleView />
     </DataTemplate>
+    <DataTemplate DataType="vm:OtherServicesViewModel">
+      <views:OtherServicesView />
+    </DataTemplate>
     <DataTemplate DataType="vm:CashViewModel">
       <views:CashView />
     </DataTemplate>
@@ -88,6 +91,15 @@
             <StackPanel Orientation="Horizontal" Spacing="12">
               <TextBlock Text="▷" FontSize="16" Width="20" />
               <TextBlock Text="Consolas" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="nav"
+                  Classes.active="{Binding IsOtherServicesActive}"
+                  Command="{Binding ShowOtherServicesCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="✎" FontSize="16" Width="20" />
+              <TextBlock Text="Otros servicios" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
 

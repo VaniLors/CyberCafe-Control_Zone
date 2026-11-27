@@ -126,7 +126,9 @@ public sealed record ShiftActivityView(
     string Title,
     string Detail,
     decimal Amount,
-    string Kind);
+    string Kind,
+    ResourceType? ResourceType = null,
+    int? SessionId = null);
 
 /// <summary>Producto contado al abrir el turno (solo personal).</summary>
 public sealed record ProductCountLine(int ProductId, int Quantity);

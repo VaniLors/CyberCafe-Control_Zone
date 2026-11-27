@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CyberCafe.Desktop.Views.OtherServicesView">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="0,0,0,4">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,0,14">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Otros servicios"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="#F8FAFC" />
+        <TextBlock Text="Impresiones, fotocopias y cobros sueltos. Cada cobro entra al resumen de Caja y turnos y a su propio historial."
+                   Classes="muted"
+                   TextWrapping="Wrap" />
+        <TextBlock Text="{Binding ShiftText}" Classes="tiny" Foreground="#A5F3FC" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="1"
+                  Orientation="Horizontal"
+                  Spacing="10"
+                  VerticalAlignment="Center">
+        <Border Classes="soft" Padding="12,8" VerticalAlignment="Center">
+          <StackPanel Spacing="2">
+            <TextBlock Text="TOTAL DEL TURNO" Classes="tiny" />
+            <TextBlock Text="{Binding TotalText}" Classes="h3" Foreground="#A5F3FC" />
+          </StackPanel>
+        </Border>
+        <Button Content="+ Otro servicio"
+                Classes="primary"
+                Padding="14,8"
+                ToolTip.Tip="Cobra impresiones, fotocopias u otros servicios sueltos."
+                Command="{Binding AddServiceCommand}" />
+        <Button Content="Generar PDF"
+                Classes="ghost"
+                Padding="14,8"
+                ToolTip.Tip="Historial de Otros servicios del turno abierto; no incluye sesiones ni productos."
+                Command="{Binding GenerateReportCommand}" />
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Classes="card" Padding="0">
+      <Grid RowDefinitions="Auto,*">
+        <Border Background="#0E1727"
+                BorderBrush="#1F2F47"
+                BorderThickness="0,0,0,1"
+                Padding="14,10">
+          <Grid ColumnDefinitions="100,240,*,150" ColumnSpacing="10">
+            <TextBlock Text="Hora" Classes="tiny" FontWeight="Bold" />
+            <TextBlock Grid.Column="1" Text="Concepto" Classes="tiny" FontWeight="Bold" />
+            <TextBlock Grid.Column="2" Text="Detalle" Classes="tiny" FontWeight="Bold" />
+            <TextBlock Grid.Column="3" Text="Monto" Classes="tiny" FontWeight="Bold" TextAlignment="Right" />
+          </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <Border Classes="soft"
+                    Margin="14"
+                    Padding="18"
+                    IsVisible="{Binding IsEmpty}">
+              <TextBlock Text="Todavía no hay servicios cobrados en este turno. Usa «+ Otro servicio» para registrar el primero."
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Services}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="#1F2F47" BorderThickness="0,0,0,1" Padding="14,10">
+                    <Grid ColumnDefinitions="100,240,*,150" ColumnSpacing="10">
+                      <TextBlock Text="{Binding TimeText}" Classes="muted" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1"
+                                 Text="{Binding TitleText}"
+                                 FontWeight="Bold"
+                                 Foreground="#F8FAFC"
+                                 VerticalAlignment="Center"
+                                 TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="2"
+                                 Text="{Binding DetailText}"
+                                 Classes="muted"
+                                 VerticalAlignment="Center"
+                                 TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="3"
+                                 Text="{Binding AmountText}"
+                                 Foreground="{Binding AmountBrush}"
+                                 FontWeight="Bold"
+                                 VerticalAlignment="Center"
+                                 TextAlignment="Right" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <TextBlock Grid.Row="2"
+               Text="{Binding SummaryText}"
+               Classes="muted"
+               Margin="0,10,0,0" />
+  </Grid>
+</UserControl>

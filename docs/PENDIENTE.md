@@ -1,4 +1,4 @@
-# Estado / pendiente (2026-11-24)
+# Estado / pendiente (2026-11-27)
 
 ## Errores reportados por Lumy
 
@@ -19,6 +19,12 @@
    - Ahora el cierre avisa cuántas sesiones siguen activas y las deja vivas. Al abrir el siguiente turno, `OpenShiftAsync` traspasa esas sesiones (libres o prepagas) al nuevo turno y a la persona que lo abre, guardando en `Notes` quién las inició y añadiendo una auditoría `sesion-traspasada`.
    - Contabilidad: el prepago cobrado al iniciar sigue en el turno anterior; el total de la sesión libre o el extra del prepago se cobra en el turno que relevó.
 
+4. **«+ Otro servicio» fuera de Caja y turnos; PDF por módulo** — resuelto el 2026-11-27.
+   - El botón `+ Otro servicio` desapareció de Caja y turnos y pasó al nuevo módulo **Otros servicios**, ubicado debajo de Consolas en la navegación. El módulo muestra hora, concepto, detalle y monto de cada cobro suelto del turno, total y sus botones **+ Otro servicio** y **Generar PDF**.
+   - Los cuatro módulos (PC, Billar, Consolas y Otros servicios) tienen **Generar PDF**. Cada PDF es A4 con el historial **solo de ese módulo** del turno abierto; Caja y turnos mantiene su PDF del historial completo.
+   - Las ventas manuales llegan al detalle como `Kind = "Otro servicio"` y `ShiftActivityView` expone `ResourceType`/`SessionId` opcionales para filtrar sin mezclar módulos.
+   - Lumy pidió **no generar más ZIP**: el cierre será directamente con el instalador Inno Setup (`scripts\compilar-instalador.ps1` → `instalador\CyberCafe-Setup.exe`).
+
 ## `CashView.axaml`
 
 - El error que vio Lumy era en realidad la copia vieja (`2.txt`) que VS Code sobrescribió en disco el 23:36: tenía un `2` suelto, `FontWight` y `{Binding TotalSalesText}` (inexistente).
@@ -36,7 +42,7 @@
 ## Estado al guardar (2026-11-24)
 
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 69/69 (nuevas pruebas de almacén de sesión y traspaso de sesiones activas).
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 72/72 (nuevas pruebas de almacén de sesión, traspaso de sesiones activas y PDF por módulo).
 - Central activa, `/health` → 200.
 - Copias de seguridad:
   - `/tmp/opencode/cybercafe-codigo-20261123.tar.gz`
@@ -60,3 +66,5 @@
 - Probar el acceso: el panel izquierdo debe mostrar solo el logo grande, sin texto.
 - Probar una sesión libre en el agente: la miniventana debe mostrar el cronómetro avanzando y el tooltip del icono debe incluir el tiempo transcurrido.
 - Probar cerrar un turno con una sesión libre y otra prepaga activas, abrir el turno siguiente con otro perfil y verificar que ambas siguen en el salón a nombre del nuevo perfil; al finalizar, el cobro debe aparecer en el turno nuevo.
+- Probar que **Otros servicios** aparece debajo de Consolas, que ya no existe `+ Otro servicio` en Caja y turnos y que el cobro aparece en el historial de ambos sitios.
+- Probar **Generar PDF** en PC, Billar, Consolas y Otros servicios: cada archivo debe contener solo el historial de ese módulo; el PDF de Caja y turnos debe seguir mostrando el turno completo.

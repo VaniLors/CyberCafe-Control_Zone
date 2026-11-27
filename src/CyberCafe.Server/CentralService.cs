@@ -2781,7 +2781,21 @@ public sealed class CentralService
                             SaleKind.Manual => "Otro servicio",
                             _ => "Venta",
                         })} · {Pay(sale.PaymentMethod)}";
-                return new ShiftActivityView(sale.CreatedAt, title, detail, sale.Total, "Venta");
+                var kind = sale.Kind switch
+                {
+                    SaleKind.Manual => "Otro servicio",
+                    SaleKind.Product => "Producto",
+                    _ => "Venta",
+                };
+
+                return new ShiftActivityView(
+                    sale.CreatedAt,
+                    title,
+                    detail,
+                    sale.Total,
+                    kind,
+                    session?.Resource?.Type,
+                    sale.SessionId);
             })
             .Concat(shift.Movements.Select(m => new ShiftActivityView(
                 m.CreatedAt,

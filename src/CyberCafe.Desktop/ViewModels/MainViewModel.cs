@@ -27,6 +27,7 @@ public partial class MainViewModel : ObservableObject
         Pcs = new ResourceModuleViewModel(ResourceType.Pc, "PCs", services, ui, RefreshAsync);
         Billares = new ResourceModuleViewModel(ResourceType.Billar, "billares", services, ui, RefreshAsync);
         Consolas = new ResourceModuleViewModel(ResourceType.Ps5, "consolas", services, ui, RefreshAsync);
+        OtherServices = new OtherServicesViewModel(services, ui, RefreshAsync);
         Cash = new CashViewModel(services, ui, RefreshAsync);
         Products = new ProductsViewModel(services, RefreshAsync);
         Settings = new SettingsViewModel(services, RefreshSnapshotAsync);
@@ -48,6 +49,7 @@ public partial class MainViewModel : ObservableObject
     public ResourceModuleViewModel Pcs { get; }
     public ResourceModuleViewModel Billares { get; }
     public ResourceModuleViewModel Consolas { get; }
+    public OtherServicesViewModel OtherServices { get; }
     public CashViewModel Cash { get; }
     public ProductsViewModel Products { get; }
     public SettingsViewModel Settings { get; }
@@ -69,6 +71,9 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isConsolasActive;
+
+    [ObservableProperty]
+    private bool _isOtherServicesActive;
 
     [ObservableProperty]
     private bool _isCashActive;
@@ -279,6 +284,7 @@ public partial class MainViewModel : ObservableObject
         Pcs.ApplySnapshot(snapshot);
         Billares.ApplySnapshot(snapshot);
         Consolas.ApplySnapshot(snapshot);
+        OtherServices.ApplySnapshot(snapshot);
         Cash.ApplySnapshot(snapshot);
         Products.ApplySnapshot(snapshot);
     }
@@ -308,6 +314,14 @@ public partial class MainViewModel : ObservableObject
         PageTitle = "Consolas";
         SetActive(consolas: true);
         Consolas.Tick();
+    }
+
+    [RelayCommand]
+    private void ShowOtherServices()
+    {
+        CurrentPage = OtherServices;
+        PageTitle = "Otros servicios";
+        SetActive(others: true);
     }
 
     [RelayCommand]
@@ -349,6 +363,7 @@ public partial class MainViewModel : ObservableObject
         bool pcs = false,
         bool billar = false,
         bool consolas = false,
+        bool others = false,
         bool cash = false,
         bool products = false,
         bool settings = false)
@@ -356,6 +371,7 @@ public partial class MainViewModel : ObservableObject
         IsPcsActive = pcs;
         IsBillarActive = billar;
         IsConsolasActive = consolas;
+        IsOtherServicesActive = others;
         IsCashActive = cash;
         IsProductsActive = products;
         IsSettingsActive = settings;

@@ -19,8 +19,12 @@ public partial class ResourceModuleViewModel : ObservableObject
     private readonly UiService _ui;
     private readonly Func<Task> _refresh;
 
+    private readonly ShiftReportService _reports = new();
+
     private IReadOnlyList<ResourceView> _allResources = [];
     private IReadOnlyList<RatePlanView> _rates = [];
+    private ShiftSummaryView? _shift;
+    private ShiftDetailView? _detail;
 
     public ResourceModuleViewModel(
         ResourceType type,
@@ -38,7 +42,13 @@ public partial class ResourceModuleViewModel : ObservableObject
 
     public string PluralLabel { get; }
 
+    /// <summary>Nombre usado en el título y el archivo del PDF de este módulo.</summary>
+    public string ModuleName => char.ToUpperInvariant(PluralLabel[0]) + PluralLabel[1..];
+
     public bool IsPcModule => _type == ResourceType.Pc;
+
+    [ObservableProperty]
+    private bool _hasShift;
 
     public string InUseLabel => _type switch
     {
@@ -110,6 +120,9 @@ public partial class ResourceModuleViewModel : ObservableObject
     {
         _allResources = snapshot.Resources;
         _rates = snapshot.Rates;
+        _shift = snapshot.CurrentShift;
+        _detail = snapshot.CurrentShiftDetail;
+        HasShift = _shift is not null;
         IsOwner = snapshot.IsOwner;
 
         var incoming = snapshot.Resources
@@ -199,6 +212,37 @@ public partial class ResourceModuleViewModel : ObservableObject
         }
 
         IsDeleteMode = !IsDeleteMode;
+    }
+
+    /// <summary>Genera el PDF con el historial de este módulo dentro del turno abierto.</summary>
+    [RelayCommand(CanExecute = nameof(HasShift))]
+    private async Task GenerateReportAsync()
+    {
+        if (_shift is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var sessions = ShiftReportService.SessionsForModule(_detail, _type);
+            var path = _reports.GenerateModuleAndSave(
+                ModuleName,
+                _shift,
+                sessions,
+                Array.Empty<ShiftActivityView>());
+
+            await _ui.MessageAsync(
+                "Historial generado",
+                $"El historial de {ModuleName} del turno se guardó en Descargas:\n\n{path}\n\n" +
+                $"Incluye {sessions.Count} sesión(es) de este módulo, sin los demás equipos.");
+        }
+        catch (Exception ex)
+        {
+            await _ui.MessageAsync(
+                "No se pudo generar el historial",
+                $"Ocurrió un error al guardar el PDF:\n\n{ex.Message}");
+        }
     }
 
     private async Task DeleteResourceAsync(ResourceView view)

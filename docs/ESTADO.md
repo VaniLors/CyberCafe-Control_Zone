@@ -1,6 +1,6 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-11-24 · Estado: **beta desplegable (`0.9.1-beta`)**
+Última actualización: 2026-11-27 · Estado: **beta desplegable (`0.9.1-beta`)**
 
 ## Lo que ya está terminado
 
@@ -24,9 +24,9 @@
     El texto del resumen es breve: Caja inicial, Ventas de internet (PC), Ventas juegos
     de mesa (billar + consolas), Ventas de otros servicios, Venta de productos y Total
     ventas; debajo, Ventas en efectivo, Ventas QR (registradas pero no sumadas) y Total
-    VENTAS (sin QR). El botón **+ Otro servicio** registra impresiones y cobros sueltos
-    como venta manual (`SaleKind.Manual`), con concepto, monto y medio de pago; el
-    concepto aparece en el historial del turno.
+    VENTAS (sin QR). Las impresiones y cobros sueltos se registran como venta manual
+    (`SaleKind.Manual`) desde el módulo **Otros servicios**, con concepto, monto y medio
+    de pago; el concepto aparece en el historial del turno y en el de ese módulo.
     El botón **Generar PDF** (y el **PDF** de cada turno del historial) ya no imprime
     el resumen: genera el **historial del turno** en A4 con paginación automática,
     incluyendo resumen breve, productos dejados al abrir, sesiones y ventas/movimientos.
@@ -43,6 +43,13 @@
     desde el mismo
     módulo; la baja conserva el historial desactivando el recurso cuando ya tiene
     sesiones.
+    Cada módulo lleva su botón **Generar PDF**: genera un A4 con el historial **solo de
+    ese módulo** dentro del turno abierto (sesiones de PC, de billar o de consolas;
+    servicios sueltos en Otros servicios). Caja y turnos conserva su PDF del historial
+    completo del turno.
+  - **Otros servicios** como módulo propio debajo de Consolas: tabla con hora, concepto,
+    detalle y monto de cada cobro suelto, total del turno, botón **+ Otro servicio** y
+    su **Generar PDF**. Antes ese botón estaba en Caja y turnos; ahora solo está aquí.
   - Sesiones libres y prepagas, extensión y cobro. **Cancelar sesión** está disponible
     para todos los perfiles solo en sesiones libres y únicamente durante los primeros
     5 minutos: pasado ese tiempo el botón desaparece y la central rechaza el intento.
@@ -126,7 +133,7 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 69 pruebas correctas
+# 72 pruebas correctas
 ```
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un

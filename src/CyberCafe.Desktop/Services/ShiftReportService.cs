@@ -102,6 +102,131 @@ public sealed class ShiftReportService
         return report.Build();
     }
 
+    /// <summary>Sesiones del turno que pertenecen a un solo módulo.</summary>
+    public static IReadOnlyList<ShiftSessionView> SessionsForModule(
+        ShiftDetailView? detail,
+        ResourceType type)
+        => detail?.Sessions.Where(x => x.Type == type).ToList() ?? [];
+
+    /// <summary>Ventas sueltas (impresiones, fotocopias, etc.) del módulo Otros servicios.</summary>
+    public static IReadOnlyList<ShiftActivityView> OtherServicesForModule(ShiftDetailView? detail)
+        => detail?.Activities.Where(x => x.Kind == "Otro servicio").ToList() ?? [];
+
+    /// <summary>
+    /// Genera el PDF de un módulo (PCs, Billar, Consolas u Otros servicios) con solo
+    /// la historia de ese módulo dentro del turno indicado.
+    /// </summary>
+    public string GenerateModuleAndSave(
+        string moduleName,
+        ShiftSummaryView shift,
+        IReadOnlyList<ShiftSessionView> sessions,
+        IReadOnlyList<ShiftActivityView> activities)
+    {
+        ArgumentNullException.ThrowIfNull(shift);
+        ArgumentException.ThrowIfNullOrWhiteSpace(moduleName);
+
+        var directory = ResolveDownloadsDirectory();
+        Directory.CreateDirectory(directory);
+
+        var date = shift.OpenedAt.ToLocalTime().ToString("yyyy-MM-dd");
+        var baseName = $"{date}_{SanitizeFileName(moduleName)}_{shift.ShiftId}.pdf";
+        var path = Path.Combine(directory, baseName);
+
+        for (var i = 2; File.Exists(path); i++)
+        {
+            path = Path.Combine(
+                directory,
+                $"{Path.GetFileNameWithoutExtension(baseName)}_{i}.pdf");
+        }
+
+        File.WriteAllBytes(
+            path,
+            BuildModulePdf(moduleName, shift, sessions, activities, DateTimeOffset.Now));
+        return path;
+    }
+
+    /// <summary>Expone el PDF por módulo para poder probarlo sin escribir en disco.</summary>
+    public static byte[] BuildModulePdf(
+        string moduleName,
+        ShiftSummaryView shift,
+        IReadOnlyList<ShiftSessionView> sessions,
+        IReadOnlyList<ShiftActivityView> activities,
+        DateTimeOffset generatedAt = default)
+    {
+        var report = new PdfReport(
+            shift.ShiftId,
+            generatedAt == default ? DateTimeOffset.Now : generatedAt,
+            $"CyberCafe - Historial de {moduleName}",
+            $"Historial de {moduleName} · turno #{shift.ShiftId}");
+
+        DrawModuleReport(report, moduleName, shift, sessions, activities);
+        return report.Build();
+    }
+
+    private static void DrawModuleReport(
+        PdfReport canvas,
+        string moduleName,
+        ShiftSummaryView shift,
+        IReadOnlyList<ShiftSessionView> sessions,
+        IReadOnlyList<ShiftActivityView> activities)
+    {
+        canvas.Header(shift);
+
+        canvas.Section("MÓDULO Y TURNO");
+        canvas.Row("Módulo", moduleName);
+        canvas.Row("Empleado", shift.EmployeeName);
+        canvas.Row("Numero de turno", shift.ShiftId.ToString());
+        canvas.Row("Apertura", Fmt.Date(shift.OpenedAt));
+        canvas.Row("Estado", shift.Status == ShiftStatus.Open ? "Abierto" : "Cerrado");
+
+        canvas.Section("RESUMEN DEL MÓDULO");
+        canvas.Row("Sesiones", sessions.Count.ToString());
+        canvas.Row("Servicios sueltos", activities.Count.ToString());
+        canvas.Row(
+            "Total del módulo",
+            Fmt.Money(sessions.Sum(x => x.Amount) + activities.Sum(x => x.Amount)),
+            "#0E7490",
+            bold: true);
+
+        if (sessions.Count > 0)
+        {
+            canvas.Section($"SESIONES DE {moduleName.ToUpperInvariant()}");
+            foreach (var session in sessions)
+            {
+                var startEnd = session.EndedAt is null
+                    ? $"{Fmt.Time(session.StartedAt)} - en curso"
+                    : $"{Fmt.Time(session.StartedAt)} - {Fmt.Time(session.EndedAt)}";
+                canvas.Entry(
+                    Fmt.Time(session.StartedAt),
+                    session.ResourceName,
+                    $"{Options.TypeLabel(session.Type)} · {session.EmployeeName} · {startEnd} · {StatusText(session.Status)}",
+                    session.Amount > 0 ? Fmt.Money(session.Amount) : "-");
+            }
+        }
+
+        if (activities.Count > 0)
+        {
+            canvas.Section($"SERVICIOS DE {moduleName.ToUpperInvariant()}");
+            foreach (var activity in activities)
+            {
+                canvas.Entry(
+                    Fmt.Time(activity.At),
+                    activity.Title,
+                    activity.Detail,
+                    Fmt.Money(activity.Amount),
+                    activity.Amount < 0 ? "#B45309" : "#15803D");
+            }
+        }
+
+        if (sessions.Count == 0 && activities.Count == 0)
+        {
+            canvas.Section($"MOVIMIENTOS DE {moduleName.ToUpperInvariant()}");
+            canvas.Row($"Sin movimientos en {moduleName}", "-");
+        }
+
+        canvas.Footer();
+    }
+
     private static void DrawReport(
         PdfReport canvas,
         ShiftSummaryView shift,
@@ -203,12 +328,20 @@ public sealed class ShiftReportService
         private readonly List<StringBuilder> _pages = [new()];
         private readonly int _shiftId;
         private readonly DateTimeOffset _generatedAt;
+        private readonly string _reportTitle;
+        private readonly string _pageLabel;
         private int _rowIndex;
 
-        public PdfReport(int shiftId, DateTimeOffset generatedAt)
+        public PdfReport(
+            int shiftId,
+            DateTimeOffset generatedAt,
+            string? reportTitle = null,
+            string? pageLabel = null)
         {
             _shiftId = shiftId;
             _generatedAt = generatedAt;
+            _reportTitle = reportTitle ?? "CyberCafe - Historial del turno";
+            _pageLabel = pageLabel ?? $"Historial del turno #{shiftId}";
             Y = 112f;
         }
 
@@ -220,7 +353,7 @@ public sealed class ShiftReportService
         {
             FillRect(0, 0, PageWidth, 92, "#681AB6");
             Text(Margin, 40, "ZONA GAMER", F2, 21, "#FFFFFF");
-            Text(Margin, 64, "CyberCafe - Historial del turno", F1, 10, "#E9D5FF");
+            Text(Margin, 64, Trim(_reportTitle, 70), F1, 10, "#E9D5FF");
             Text(PageWidth - Margin, 40, $"Turno #{shift.ShiftId}", F2, 12, "#FFFFFF", right: true);
             Text(
                 PageWidth - Margin,
@@ -240,8 +373,8 @@ public sealed class ShiftReportService
                 var target = _pages[i];
                 target.Append(
                     $"BT 0.396 0.459 0.537 rg {F1} 8 Tf 1 0 0 1 {F(Margin)} " +
-                    $"{F(PageHeight - 34)} Tm (Generado el {Escape(Fmt.Date(_generatedAt))} - " +
-                    $"Pagina {page}/{_pages.Count}) Tj ET\n");
+                    $"{F(PageHeight - 34)} Tm ({Escape(_pageLabel)} - Generado el " +
+                    $"{Escape(Fmt.Date(_generatedAt))} - Pagina {page}/{_pages.Count}) Tj ET\n");
             }
         }
 
@@ -364,7 +497,7 @@ public sealed class ShiftReportService
             _rowIndex = 0;
             FillRect(0, 0, PageWidth, 50, "#F1F5F9");
             Text(Margin, 18, "ZONA GAMER", F2, 11, "#681AB6");
-            Text(PageWidth - Margin, 18, $"Historial del turno #{_shiftId}", F1, 9, "#475569", right: true);
+            Text(PageWidth - Margin, 18, Trim(_pageLabel, 55), F1, 9, "#475569", right: true);
             Line(Margin, 50, Margin + ContentWidth, 50, "#CBD5E1", 0.6f);
             Y = 62f;
         }

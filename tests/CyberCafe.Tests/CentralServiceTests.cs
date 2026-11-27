@@ -1242,7 +1242,10 @@ public class CentralServiceTests
         Assert.Equal(5m, shift.QrSales);
         Assert.Equal(112m, shift.ExpectedCash);
         Assert.Contains(snapshot.CurrentShiftDetail!.Activities, a =>
-            a.Title == "Impresión de documentos" && a.Detail.Contains("efectivo"));
+            a.Title == "Impresión de documentos"
+            && a.Kind == "Otro servicio"
+            && a.ResourceType is null
+            && a.Detail.Contains("efectivo"));
         Assert.Contains(snapshot.CurrentShiftDetail.Activities, a =>
             a.Title == "Fotocopias" && a.Detail.Contains("QR"));
     }

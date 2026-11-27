@@ -53,7 +53,15 @@ public class ShiftReportServiceTests
                 "Impresión de documentos",
                 "Otro servicio · efectivo",
                 12m,
-                "Venta"),
+                "Otro servicio"),
+            new ShiftActivityView(
+                new DateTimeOffset(2026, 11, 19, 8, 15, 0, TimeSpan.Zero),
+                "PC 01",
+                "Sesión · efectivo",
+                10m,
+                "Venta",
+                ResourceType.Pc,
+                11),
             new ShiftActivityView(
                 new DateTimeOffset(2026, 11, 19, 9, 0, 0, TimeSpan.Zero),
                 "Gasto",
@@ -158,6 +166,87 @@ public class ShiftReportServiceTests
         Assert.True(int.Parse(count.Groups[1].Value) > 1);
         Assert.Contains("Pagina 1/", text);
         Assert.Contains("Pagina 2/", text);
+    }
+
+    [Fact]
+    public void Los_filtros_de_modulo_separan_sesiones_y_otros_servicios()
+    {
+        var detail = SampleDetail() with
+        {
+            Sessions =
+            [
+                new ShiftSessionView(
+                    11, "PC 01", ResourceType.Pc,
+                    new DateTimeOffset(2026, 11, 19, 8, 15, 0, TimeSpan.Zero),
+                    null, SessionStatus.Active, 10m, "José"),
+                new ShiftSessionView(
+                    12, "Billar 1", ResourceType.Billar,
+                    new DateTimeOffset(2026, 11, 19, 9, 15, 0, TimeSpan.Zero),
+                    null, SessionStatus.Active, 0m, "Andrés"),
+            ],
+        };
+
+        var pcs = ShiftReportService.SessionsForModule(detail, ResourceType.Pc);
+        var billares = ShiftReportService.SessionsForModule(detail, ResourceType.Billar);
+        var consolas = ShiftReportService.SessionsForModule(detail, ResourceType.Ps5);
+        var manuales = ShiftReportService.OtherServicesForModule(detail);
+
+        Assert.Single(pcs);
+        Assert.Equal("PC 01", pcs[0].ResourceName);
+        Assert.Single(billares);
+        Assert.Equal("Billar 1", billares[0].ResourceName);
+        Assert.Empty(consolas);
+
+        Assert.Single(manuales);
+        Assert.Equal("Impresión de documentos", manuales[0].Title);
+        Assert.Equal("Otro servicio", manuales[0].Kind);
+        Assert.Null(manuales[0].ResourceType);
+    }
+
+    [Fact]
+    public void BuildModulePdf_OnlyIncludesThatModuleHistory()
+    {
+        var detail = SampleDetail();
+
+        var bytes = ShiftReportService.BuildModulePdf(
+            "PCs",
+            SampleShift(),
+            ShiftReportService.SessionsForModule(detail, ResourceType.Pc),
+            [],
+            new DateTimeOffset(2026, 11, 19, 17, 0, 0, TimeSpan.Zero));
+
+        var text = Encoding.Latin1.GetString(bytes);
+
+        Assert.StartsWith("%PDF-1.4", text);
+        Assert.Contains("CyberCafe - Historial de PCs", text);
+        Assert.Contains("Historial de PCs - turno #7", text);
+        Assert.Contains("SESIONES DE PCS", text);
+        Assert.Contains("PC 01", text);
+        Assert.Contains("Bs 10,00", text);
+        Assert.DoesNotContain("Impresión de documentos", text);
+        Assert.DoesNotContain("Papel", text);
+    }
+
+    [Fact]
+    public void BuildModulePdf_OtherServicesOnlyIncludesManualSales()
+    {
+        var detail = SampleDetail();
+
+        var bytes = ShiftReportService.BuildModulePdf(
+            "Otros servicios",
+            SampleShift(),
+            [],
+            ShiftReportService.OtherServicesForModule(detail),
+            new DateTimeOffset(2026, 11, 19, 17, 0, 0, TimeSpan.Zero));
+
+        var text = Encoding.Latin1.GetString(bytes);
+
+        Assert.Contains("CyberCafe - Historial de Otros servicios", text);
+        Assert.Contains("SERVICIOS DE OTROS SERVICIOS", text);
+        Assert.Contains("Impresión de documentos", text);
+        Assert.Contains("Bs 12,00", text);
+        Assert.DoesNotContain("PC 01", text);
+        Assert.DoesNotContain("Papel", text);
     }
 
     [Fact]
