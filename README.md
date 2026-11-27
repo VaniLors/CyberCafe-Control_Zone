@@ -23,7 +23,7 @@ para cada empleado.
 | Caja | Resumen sencillo: Caja inicial, Ventas del turno, Cobrado en efectivo, Cobrado con QR y Total en caja, con hora de entrada y hora de salida. Su **Generar PDF** muestra el **historial del turno** con todo lo que pidieron o compraron, de más nuevo a más viejo. Ingresos, gastos, retiros y cierre con conteo real. El personal anota las cantidades de productos recibidos al abrir turno (solo dueño lo omite) |
 | Productos | Tabla tipo Excel **Detalle \| Cantidad \| Precio \| Vendí**: hay una casilla por cada unidad anotada (5 galletas = 5 casillas); cada X es una venta al instante; destacharla pide un motivo y anula esa venta; al vender todo muestra «Agotado: producto»; sin imágenes en el módulo |
 | QR | Imagen de cobro configurable (URL o archivo local) que se muestra al cliente al elegir QR o transferencia |
-| Alarma | Sonido en bucle con aviso abajo a la derecha cuando un billar o una consola agota su tiempo prepago; audio personalizable |
+| Alarma | Sonido en bucle con aviso abajo a la derecha cuando un billar o una consola agota su tiempo prepago; ya trae **Bitter Sweet Symphony** incluida y se puede cambiar en Ajustes → Alarma |
 | Marca | Logo del negocio (PNG, JPG, WEBP, BMP o GIF) visible en el acceso y en la barra lateral; si no hay logo se muestra el monograma CC |
 | Personal | Perfiles de dueño y personal con clave compartida; el dueño crea, elimina y reactiva empleados desde Ajustes |
 | Seguridad | Clave de dueño independiente para mantenimiento, ajustes y perfiles |
@@ -117,17 +117,27 @@ Si quieres un `setup.exe` con una ventanita que pregunte **Servidor** o **Client
 .\scripts\compilar-instalador.ps1
 ```
 
-El script publica las dos aplicaciones y genera `instalador\CyberCafe-Setup.exe`.
-Durante la instalación se elige **Servidor (central)** o **Cliente (PC)**; el
-instalador copia solo los archivos de ese papel, crea el acceso directo y lo agrega
-al arranque de Windows. La opción Servidor también abre el puerto `5080` en el
-firewall privado.
+El script publica las dos aplicaciones y genera `instalador\CyberCafe-Setup.exe`,
+además de copiarlo a `Documentos\CyberCafe-Setup.exe`. Durante la instalación se elige
+**Servidor (central)** o **Cliente (PC)**; el instalador copia solo los archivos de ese
+papel, crea el acceso directo y lo agrega al arranque de Windows para todos los
+usuarios. La opción Servidor también abre el puerto `5080` en el firewall privado.
 
-Usa `-SelfContained` si alguna PC no va a tener .NET 10 instalado:
+El instalador final se compila con `-SelfContained`: **incluye el runtime de .NET 10**,
+así que no hay que instalarlo a mano en las PCs:
 
 ```powershell
 .\scripts\compilar-instalador.ps1 -SelfContained
 ```
+
+También quedan incluidos el logo, el QR de cobro y la canción de la alarma; no hay que
+copiar archivos a mano. Si un MP3 no suena por falta de codec, la alarma cae al timbre
+WAV de respaldo.
+
+Para evitar que los clientes instalen virus descargados, sigue
+[docs/PROTECCION_CLIENTES.md](docs/PROTECCION_CLIENTES.md): la cuenta de clientes debe
+ser **usuario estándar** y la clave de administrador la tiene solo el dueño; Windows
+será quien pida esa clave al intentar instalar algo.
 
 ### Icono de bandeja del agente
 
@@ -298,19 +308,19 @@ muestra un aviso abajo a la derecha con el nombre del equipo y reproduce un soni
 bucle hasta que alguien pulse **Detener alarma**. Las PCs no usan esta alarma porque
 su agente se bloquea solo.
 
-En **Ajustes → Alarma** el dueño puede elegir un audio propio (WAV o MP3, hasta
-20 MB), probarlo y guardarlo. El archivo se copia a la carpeta de datos, igual que
-las imágenes, para que la alarma siga funcionando aunque el original se mueva. Si no
-se elige ninguno, suena un timbre propio de la central.
+La instalación nueva ya trae **The Verve - Bitter Sweet Symphony** como alarma, junto
+con el logo y el QR de cobro. Esos archivos van dentro del `.exe` del instalador y se
+copian solos a la carpeta de datos la primera vez; no hay que buscarlos a mano. En
+**Ajustes → Alarma** el dueño puede elegir otro audio (WAV o MP3, hasta 20 MB), probarlo
+y guardarlo; esa elección se conserva y no se sobrescribe en futuros arranques.
 
 **Si en otra PC no suena:** la base y el audio viven en `C:\ProgramData\CyberCafe`
-(`cybercafe.db` y la carpeta `sounds\`), no junto al ejecutable. Copiar solo el ZIP o
-el `.exe` no lleva el audio configurado: en la PC nueva hay que abrir **Ajustes →
-Alarma**, elegir el archivo allí, pulsar **Probar sonido** y luego **Guardar audio**.
-Si la prueba muestra un error, léelo: los **MP3** necesitan el codec MPEG de Windows
-(las ediciones N requieren el *Paquete de funciones multimedia*), mientras que los
-**WAV** no dependen de codecs. Si no hay ningún aviso pero tampoco se oye, revisa el
-dispositivo de audio y el volumen de esa PC.
+(`cybercafe.db` y la carpeta `sounds\`), no junto al ejecutable. Con el instalador no
+hay que copiar nada: la primera vez se configura sola. Si se cambia el audio, hazlo en
+**Ajustes → Alarma**, pulsa **Probar sonido** y luego **Guardar audio**. Los **MP3**
+necesitan el codec MPEG de Windows (ediciones N: *Paquete de funciones multimedia*);
+si falla, CyberCafé avisa y usa el timbre WAV de respaldo para que el aviso no se
+pierda. Si no hay aviso pero tampoco se oye, revisa el dispositivo y el volumen.
 
 ---
 

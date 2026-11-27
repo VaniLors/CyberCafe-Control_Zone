@@ -20,6 +20,8 @@ Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
+SetupIconFile=..\src\CyberCafe.Desktop\Assets\zona-gamer.ico
+UninstallDisplayIcon={app}\CyberCafe.Desktop.exe
 
 [Languages]
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
@@ -35,8 +37,8 @@ Source: "..\dist\agente\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdir
 [Icons]
 Name: "{autoprograms}\CyberCafé Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
 Name: "{autoprograms}\CyberCafé Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
-Name: "{autostartup}\CyberCafé Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
-Name: "{autostartup}\CyberCafé Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
+Name: "{commonstartup}\CyberCafé Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
+Name: "{commonstartup}\CyberCafé Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
 
 [Run]
 ; Solo la central necesita abrir el puerto 5080 hacia la red local.

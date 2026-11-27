@@ -139,7 +139,7 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 76 pruebas correctas
+# 78 pruebas correctas
 ```
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
@@ -151,37 +151,36 @@ Sí se puede desplegar ya como beta de uso interno. La condición es **probarlo 
 las PCs reales**, porque aquí solo se puede verificar compilación, pruebas y el
 servidor HTTP; la interfaz de Windows y la bandeja no se pueden validar en Linux.
 
-### Paquete portátil ya generado
+### Instalador final
 
-Como Inno Setup solo corre en Windows, desde este entorno no se puede generar
-`CyberCafe-Setup.exe`. En su lugar se publicó directamente con `dotnet publish` y se
-dejó un ZIP listo para copiar:
+La entrega es un solo `CyberCafe-Setup.exe` (Inno Setup), compilado con
+`-SelfContained`: **trae el runtime .NET 10 dentro**, así que no hay que instalar nada
+más en ninguna PC. Se deja en `Documentos/CyberCafe-Setup.exe` y también en
+`instalador/CyberCafe-Setup.exe`. Ya no se generan ZIPs.
 
-```text
-~/Descargas/CyberCafe-Beta-0.9.1-Windows.zip   (81 MB)
-  Central\  -> PC del dueño  (CyberCafe.Desktop.exe)
-  Agente\   -> PCs cliente   (CyberCafe.Agent.exe)
-  LEEME.txt -> pasos de instalación y prueba
-```
+El instalador incluye, sin copias manuales:
 
-Es framework-dependent: cada PC necesita el **.NET 10 Desktop Runtime x64**. Los `.exe`
-son PE32+ x86-64 verificados y el ZIP pasó la prueba de integridad. Ese ZIP se generó
-el 2026-11-23 y **ya está desactualizado**: tenía 15 casillas «Vendí» y botón **+**;
-el código actual genera una casilla por unidad y marca «Agotado». Lumy pidió no
-regenerar ZIPs: la entrega final será el instalador Inno Setup.
+- logo `Logo_Zona-Gamer.png`,
+- fondo `fondobloq.jpg` de la pantalla de bloqueo,
+- QR de cobro `Qr_cobro_Banco_Fie (2).png`,
+- alarma `The Verve - Bitter Sweet Symphony [1lyu1KKwC74].mp3`.
+
+`DefaultAssetSeeder` los copia una sola vez a la carpeta de datos y deja configurados
+logo, QR y alarma en la instalación nueva. Si el dueño los cambia, no se sobrescriben.
 
 En Windows, en la PC del dueño:
 
-1. Instalar [.NET 10 Runtime (Desktop Runtime, x64)](https://dotnet.microsoft.com/download/dotnet/10.0).
-2. Instalar [Inno Setup 6](https://jrsoftware.org/isinfo.php) solo en la máquina donde
-   se genera el instalador.
-3. Ejecutar `.\scripts\compilar-instalador.ps1`. Genera `instalador\CyberCafe-Setup.exe`.
-4. Ejecutar el instalador eligiendo **Servidor**. Abre el puerto 5080 y crea los accesos.
-5. Entrar con dueño `admin` (o personal `1234`) y revisar Ajustes → Marca, Perfiles y
-   Pagos QR antes de abrir el primer turno.
+1. Ejecutar `CyberCafe-Setup.exe` eligiendo **Servidor**. Abre el puerto 5080, crea
+   los accesos y arranca la central automáticamente.
+2. Entrar con dueño `admin` (o personal `1234`) y revisar Ajustes → Marca, Perfiles y
+   Pagos QR antes de abrir el primer turno. Cambia la clave del dueño.
+3. En **Ajustes → Alarma** se puede probar y cambiar la canción incluida.
 
 En cada PC cliente: ejecutar el mismo `CyberCafe-Setup.exe` eligiendo **Cliente**,
-configurar IP de la central, puerto `5080`, código de PC y clave.
+configurar IP de la central, puerto `5080`, código de PC y clave. Para que los clientes
+no puedan instalar virus descargados, crear una cuenta **usuario estándar** y dejar la
+contraseña de administrador solo al dueño: Windows pedirá esa clave al intentar
+instalar algo. Pasos en [docs/PROTECCION_CLIENTES.md](PROTECCION_CLIENTES.md).
 
 ### Checklist antes de darlo por bueno
 
@@ -192,14 +191,19 @@ configurar IP de la central, puerto `5080`, código de PC y clave.
 4. Confirmar que la **X** oculta la central en la bandeja y que **Salir del programa...**
    cierra de verdad; comprobar que el icono de Zona Gamer aparece en la barra de tareas.
 5. Generar un PDF en **Caja y turnos** y verificar que cae en `Descargas` y se imprime bien.
-6. Escuchar la alarma en Windows con el timbre por defecto y con un MP3 propio, y
-   confirmar que **Detener alarma** corta el sonido.
+6. Confirmar que una instalación nueva arranca con logo, QR de Banco Fie y la canción
+   Bitter Sweet Symphony; cambiar la canción en **Ajustes → Alarma** y verificar que se
+   conserva. Si el MP3 no abre por codec, debe sonar el timbre de respaldo y avisar.
+7. Confirmar que **Detener alarma** corta el sonido.
+8. Crear la cuenta `Cliente` como **usuario estándar** y comprobar que un instalador
+   descargado pide la clave de administrador del dueño.
 
 ### NO incluido en esta beta
 
 - Impresión directa (solo PDF; el dueño lo imprime manualmente).
 - Integración real con pasarela QR (el QR se registra como medio de pago).
-- Bloqueo duro de Windows con cuenta restringida / Assigned Access.
+- Bloqueo duro dentro de la app (no se interceptan instaladores); se recomienda usar
+  cuenta estándar de Windows y UAC, explicado en `docs/PROTECCION_CLIENTES.md`.
 - Cuentas de clientes, tarjetas prepagas y crédito (“fiado”).
 - Cola local en el agente para operar sin central.
 - Migraciones de EF Core (la base se crea y se ajusta sola al arrancar).

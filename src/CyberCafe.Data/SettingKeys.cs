@@ -18,4 +18,7 @@ public static class SettingKeys
 
     /// <summary>Audio administrado que suena cuando un billar o una consola agota su tiempo.</summary>
     public const string AlarmSoundFile = "AlarmSoundFile";
+
+    /// <summary>Evita volver a copiar los recursos incluidos si el dueño los quitó a propósito.</summary>
+    public const string DefaultAssetsSeeded = "DefaultAssetsSeeded";
 }

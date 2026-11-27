@@ -50,5 +50,13 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Falló la compilación del instalador.'
 }
 
+$setup = Join-Path $root 'instalador\CyberCafe-Setup.exe'
+$documents = [Environment]::GetFolderPath('MyDocuments')
+if ($documents -and (Test-Path $setup)) {
+    $documentsSetup = Join-Path $documents 'CyberCafe-Setup.exe'
+    Copy-Item $setup $documentsSetup -Force
+    Write-Host "Copiado a: $documentsSetup" -ForegroundColor Green
+}
+
 Write-Host ''
 Write-Host 'Listo: instalador\CyberCafe-Setup.exe' -ForegroundColor Green

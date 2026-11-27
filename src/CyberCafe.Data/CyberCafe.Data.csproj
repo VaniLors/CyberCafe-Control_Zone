@@ -12,6 +12,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Recursos incluidos en el instalador: no hay que copiarlos a mano. -->
+    <EmbeddedResource Include="Assets\alarma-bitter-sweet-symphony.mp3"
+                      LogicalName="CyberCafe.Data.Assets.alarma-bitter-sweet-symphony.mp3" />
+    <EmbeddedResource Include="Assets\qr-banco-fie.png"
+                      LogicalName="CyberCafe.Data.Assets.qr-banco-fie.png" />
+    <EmbeddedResource Include="Assets\logo-zona-gamer.png"
+                      LogicalName="CyberCafe.Data.Assets.logo-zona-gamer.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\CyberCafe.Domain\CyberCafe.Domain.csproj" />
   </ItemGroup>
 

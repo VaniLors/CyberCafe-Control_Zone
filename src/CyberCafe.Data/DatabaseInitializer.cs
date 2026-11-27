@@ -13,13 +13,19 @@ public static class DatabaseInitializer
 
     public static async Task InitializeAsync(
         CafeDbContext db,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool seedDefaultAssets = true)
     {
         await db.Database.EnsureCreatedAsync(cancellationToken);
         await EnsureColumnAsync(db, "Products", "ImageSource", cancellationToken);
         await EnsureColumnAsync(db, "Employees", "PhotoSource", cancellationToken);
         await EnsureColumnAsync(db, "Shifts", "InitialProductCounts", cancellationToken);
         await SeedAsync(db, cancellationToken);
+
+        if (seedDefaultAssets)
+        {
+            await DefaultAssetSeeder.SeedAsync(db, cancellationToken: cancellationToken);
+        }
     }
 
     /// <summary>
@@ -98,6 +104,7 @@ public static class DatabaseInitializer
             [SettingKeys.OwnerPasswordHash] = PasswordHasher.Hash(DefaultOwnerPassword),
             [SettingKeys.QrPaymentImage] = string.Empty,
             [SettingKeys.LogoImage] = string.Empty,
+            [SettingKeys.DefaultAssetsSeeded] = "0",
         };
 
         var existing = await db.Settings

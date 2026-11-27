@@ -74,7 +74,7 @@ public class DatabaseSeedTests
 
         await using (var db = factory.CreateDbContext())
         {
-            await DatabaseInitializer.InitializeAsync(db);
+            await DatabaseInitializer.InitializeAsync(db, seedDefaultAssets: false);
         }
 
         await using (var db = factory.CreateDbContext())
@@ -100,7 +100,7 @@ public class DatabaseSeedTests
 
         await using (var db = factory.CreateDbContext())
         {
-            await DatabaseInitializer.InitializeAsync(db);
+            await DatabaseInitializer.InitializeAsync(db, seedDefaultAssets: false);
 
             var product = await db.Products.FirstAsync();
             product.ImageSource = "images/products/prueba.png";
@@ -135,7 +135,7 @@ public class DatabaseSeedTests
 
         await using (var db = factory.CreateDbContext())
         {
-            await DatabaseInitializer.InitializeAsync(db);
+            await DatabaseInitializer.InitializeAsync(db, seedDefaultAssets: false);
         }
 
         await using (var check = factory.CreateDbContext())

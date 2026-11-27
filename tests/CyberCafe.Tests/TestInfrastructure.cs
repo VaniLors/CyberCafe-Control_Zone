@@ -43,7 +43,7 @@ internal sealed class TestDbFactory : IDbContextFactory<CafeDbContext>, IAsyncDi
         var factory = new TestDbFactory(connection, options);
 
         await using var db = factory.CreateDbContext();
-        await DatabaseInitializer.InitializeAsync(db);
+        await DatabaseInitializer.InitializeAsync(db, seedDefaultAssets: false);
 
         return factory;
     }

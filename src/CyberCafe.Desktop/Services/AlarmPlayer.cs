@@ -60,8 +60,40 @@ public sealed class AlarmPlayer : IDisposable
             }
             catch (Exception ex)
             {
-                LastError = ex.Message;
+                // Un MP3 puede fallar si la PC no trae el codec MPEG. En ese caso
+                // se sigue avisando con el timbre WAV incluido, sin dejar de sonar.
+                var originalError = ex.Message;
                 StopCore();
+
+                var fallback = AlarmTone.EnsureDefaultSound();
+                if (!string.IsNullOrWhiteSpace(fallback) &&
+                    !string.Equals(
+                        Path.GetFullPath(fallback),
+                        Path.GetFullPath(path),
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    try
+                    {
+                        if (OperatingSystem.IsWindows())
+                        {
+                            StartWindows(fallback);
+                        }
+                        else
+                        {
+                            StartUnix(fallback);
+                        }
+
+                        IsPlaying = true;
+                        LastError = $"{originalError} Se usa el timbre de respaldo.";
+                        return;
+                    }
+                    catch
+                    {
+                        StopCore();
+                    }
+                }
+
+                LastError = originalError;
             }
         }
     }

@@ -29,6 +29,12 @@
    - El PDF general de Caja y turnos ahora muestra **hora de entrada y hora de salida**, un resumen sencillo y una sección **HISTORIAL DEL TURNO** con lo que pidieron o compraron **en orden descendente**. Se quitó la lista técnica de movimientos de ese historial; los títulos de ventas de productos muestran el producto (`2× Cerveza`).
    - En Productos se eliminó el botón **+** global: ahora hay **una casilla «Vendí» por unidad anotada** (`Stock + ventas vivas del turno`). Así, 5 galletas generan 5 casillas; vender una no las encoge. Al agotarse, la fila muestra **«Agotado: producto»** y el aviso lo confirma. Sin stock definido se mantienen 15 casillas.
 
+6. **Recursos incluidos y alarma lista** — resuelto el 2026-11-27.
+   - Se copiaron al repositorio, dentro de `CyberCafe.Data/Assets` y como recursos incrustados en el `.dll`, el logo `Logo_Zona-Gamer.png`, el QR `Qr_cobro_Banco_Fie (2).png` y el MP3 `The Verve - Bitter Sweet Symphony [1lyu1KKwC74].mp3`.
+   - `DefaultAssetSeeder` los copia una sola vez a `C:\ProgramData\CyberCafe` (o `~/.local/share/CyberCafe`) y deja configurados logo, QR de cobro y canción de la alarma en una instalación nueva. Un marcador evita sobrescribir lo que el dueño cambie o quite después.
+   - El agente ya trae `fondobloq.jpg` y el icono `zona-gamer.ico` incluidos; nada se copia a mano.
+   - Si el MP3 falla por codec MPEG, `AlarmPlayer` usa automáticamente el timbre WAV de respaldo y avisa en pantalla. En **Ajustes → Alarma** se puede probar, guardar y cambiar la canción cuando se quiera.
+
 ## `CashView.axaml`
 
 - El error que vio Lumy era en realidad la copia vieja (`2.txt`) que VS Code sobrescribió en disco el 23:36: tenía un `2` suelto, `FontWight` y `{Binding TotalSalesText}` (inexistente).
@@ -40,13 +46,13 @@
 - Repo creado y publicado por el agente: `https://github.com/VaniLors/CyberCafe-Control_Zone`, rama `main`, commit inicial `bb04b07`. Lumy pidió subir también estos últimos ajustes visuales.
 - ZIP nuevo generado el 2026-11-24: `/home/vanilors/Descargas/CyberCafe-Beta-0.9.1-Windows.zip` (81 MB: `central\`, `agente\` y `LEEME.txt`). Reemplaza al 0.9.0, que quedó desactualizado.
 - Release `v0.9.1` publicado con ese ZIP adjunto: https://github.com/VaniLors/CyberCafe-Control_Zone/releases/tag/v0.9.1
-- Publicación framework-dependent: requiere .NET 10 Desktop Runtime x64 en la central y en las PCs.
+- El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 
 ## Estado al guardar (2026-11-24)
 
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 76/76 (nuevas pruebas de almacén de sesión, traspaso, PDF por módulo y casillas/agotado de Productos).
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 78/78 (nuevas pruebas de almacén de sesión, traspaso, PDF por módulo, casillas/agotado de Productos y recursos incluidos).
 - Central activa, `/health` → 200.
 - Copias de seguridad:
   - `/tmp/opencode/cybercafe-codigo-20261123.tar.gz`
@@ -74,3 +80,5 @@
 - Probar **Generar PDF** en PC, Billar, Consolas y Otros servicios: cada archivo debe contener solo el historial de ese módulo; el PDF de Caja y turnos debe seguir mostrando el turno completo.
 - Probar el PDF de Caja y turnos: debe incluir hora de entrada y salida, resumen sencillo e historial de compras/sesiones de más nuevo a más viejo.
 - Probar que un producto con stock 5 genera 5 casillas, que al marcarlas no baja el número de casillas y que al marcar la última diga «Agotado: producto».
+- En una instalación nueva, verificar que aparecen el logo, el QR de Banco Fie y que suena Bitter Sweet Symphony al agotarse el tiempo de un billar/consola. Cambiar la canción en Ajustes → Alarma y comprobar que el cambio se conserva.
+- Seguir `docs/PROTECCION_CLIENTES.md` para crear la cuenta estándar de clientes y dejar la cuenta administradora del dueño con contraseña.

@@ -38,7 +38,7 @@ public class CentralHostIntegrationTests
 
             await using (var db = new CafeDbContext(options))
             {
-                await DatabaseInitializer.InitializeAsync(db);
+                await DatabaseInitializer.InitializeAsync(db, seedDefaultAssets: false);
 
                 var portSetting = await db.Settings.FirstAsync(x => x.Key == SettingKeys.Port);
                 portSetting.Value = port.ToString();
@@ -183,7 +183,7 @@ public class CentralHostIntegrationTests
 
             await using (var db = new CafeDbContext(options))
             {
-                await DatabaseInitializer.InitializeAsync(db);
+                await DatabaseInitializer.InitializeAsync(db, seedDefaultAssets: false);
                 var portSetting = await db.Settings.FirstAsync(x => x.Key == SettingKeys.Port);
                 portSetting.Value = port.ToString();
                 await db.SaveChangesAsync();
