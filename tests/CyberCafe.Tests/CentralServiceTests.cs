@@ -1275,6 +1275,101 @@ public class CentralServiceTests
     }
 
     [Fact]
+    public async Task Prepago_activo_se_traspasa_y_el_extra_se_cobra_en_el_turno_nuevo()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        var andres = await GetEmployeeIdAsync(fixture.Factory, "Andres");
+
+        await fixture.Service.OpenShiftAsync(new OpenShiftRequest(luis, 100m));
+        var agentKey = await GetAgentKeyAsync(fixture.Factory);
+        var pc = await GetResourceAsync(fixture.Factory, ResourceType.Pc);
+        var registration = await fixture.Service.RegisterAgentAsync(
+            new AgentRegistration("PC-01", agentKey, "TEST-PC", "192.168.1.101", "1.0.0", "Windows"),
+            "conn-prepago-traspaso",
+            "192.168.1.101");
+        Assert.True(registration.Success, registration.Message);
+
+        var started = await fixture.Service.StartSessionAsync(
+            new StartSessionRequest(pc, SessionMode.Prepaid, 60, PaymentMethod.Cash),
+            luis);
+        Assert.True(started.Success, started.Message);
+
+        var oldShiftId = (await fixture.Service.GetSnapshotAsync(luis)).CurrentShift!.ShiftId;
+        var closed = await fixture.Service.CloseShiftAsync(
+            new CloseShiftRequest(oldShiftId, 104m),
+            luis);
+        Assert.True(closed.Success, closed.Message);
+
+        var opened = await fixture.Service.OpenShiftAsync(new OpenShiftRequest(andres, 50m));
+        Assert.True(opened.Success, opened.Message);
+
+        fixture.Time.Advance(TimeSpan.FromMinutes(70));
+        var stopped = await fixture.Service.StopSessionAsync(
+            new StopSessionRequest(started.Id!.Value, PaymentMethod.Qr),
+            andres);
+        Assert.True(stopped.Success, stopped.Message);
+
+        var final = await fixture.Service.GetSnapshotAsync(andres);
+        Assert.NotNull(final.CurrentShift);
+        Assert.Equal(2m, final.CurrentShift!.QrSales);
+        Assert.Equal(0m, final.CurrentShift.CashSales);
+
+        var oldDetail = await fixture.Service.GetShiftDetailAsync(oldShiftId);
+        Assert.NotNull(oldDetail);
+        Assert.Contains(oldDetail!.Activities, a => a.Amount == 4m);
+    }
+
+    [Fact]
+    public async Task Cerrar_turno_con_sesion_activa_la_traspasa_al_siguiente_turno()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        var andres = await GetEmployeeIdAsync(fixture.Factory, "Andres");
+
+        await fixture.Service.OpenShiftAsync(new OpenShiftRequest(luis, 100m));
+        var billar = await GetResourceAsync(fixture.Factory, ResourceType.Billar);
+        var started = await fixture.Service.StartSessionAsync(
+            new StartSessionRequest(billar, SessionMode.Open, null, PaymentMethod.Cash),
+            luis);
+        Assert.True(started.Success, started.Message);
+
+        var oldShiftId = (await fixture.Service.GetSnapshotAsync(luis)).CurrentShift!.ShiftId;
+        var closed = await fixture.Service.CloseShiftAsync(
+            new CloseShiftRequest(oldShiftId, 100m),
+            luis);
+        Assert.True(closed.Success, closed.Message);
+        Assert.Contains("sesión sigue activa", closed.Message);
+
+        var afterClose = await fixture.Service.GetSnapshotAsync(andres);
+        var resourceAfterClose = afterClose.Resources.Single(x => x.Id == billar);
+        Assert.Equal(started.Id, resourceAfterClose.SessionId);
+        Assert.Equal("Luis", resourceAfterClose.EmployeeName);
+
+        var opened = await fixture.Service.OpenShiftAsync(new OpenShiftRequest(andres, 50m));
+        Assert.True(opened.Success, opened.Message);
+        Assert.Contains("Se traspasó 1 sesión activa", opened.Message);
+
+        var afterOpen = await fixture.Service.GetSnapshotAsync(andres);
+        Assert.Equal("Andres", afterOpen.Resources.Single(x => x.Id == billar).EmployeeName);
+
+        fixture.Time.Advance(TimeSpan.FromMinutes(30));
+        var stopped = await fixture.Service.StopSessionAsync(
+            new StopSessionRequest(started.Id!.Value, PaymentMethod.Cash),
+            andres);
+        Assert.True(stopped.Success, stopped.Message);
+
+        var final = await fixture.Service.GetSnapshotAsync(andres);
+        Assert.NotNull(final.CurrentShift);
+        Assert.Equal(andres, final.CurrentShift!.EmployeeId);
+        Assert.True(final.CurrentShift.SessionSales > 0m);
+    }
+
+    [Fact]
     public async Task El_historial_de_un_turno_cerrado_se_puede_consultar_para_el_pdf()
     {
         var fixture = await CreateFixtureAsync();

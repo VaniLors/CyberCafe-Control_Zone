@@ -31,6 +31,11 @@
     el resumen: genera el **historial del turno** en A4 con paginación automática,
     incluyendo resumen breve, productos dejados al abrir, sesiones y ventas/movimientos.
     Los turnos cerrados cargan su historial con `GetShiftDetailAsync`.
+    **Cerrar turno ya no exige terminar las sesiones:** las sesiones libres o prepagas
+    activas se quedan vivas y, al abrir el siguiente turno, se traspasan a esa persona
+    y a ese turno (`sesion-traspasada`). El cobro pendiente (total en libre, extra en
+    prepago) se contabiliza en el turno que relevó; el prepago cobrado al inicio sigue
+    en el turno anterior. El nombre de quien inició la sesión se conserva en `Notes`.
   - Módulos independientes de PCs, Billar y Consolas, con contadores y resumen propios.
     Las tarjetas usan color puro: verde `#33DE4F` (libre/sin uso) y celeste `#33D8DE`
     (en uso), con texto oscuro legible; sin conexión y mantenimiento conservan sus
@@ -121,7 +126,7 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 67 pruebas correctas
+# 69 pruebas correctas
 ```
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un

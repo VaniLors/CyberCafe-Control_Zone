@@ -185,9 +185,52 @@ public sealed class CentralService
 
             AddAudit(db, employee.Id, "turno-abierto", audit);
             await db.SaveChangesAsync(cancellationToken);
+
+            // Relevo de turno: las sesiones que quedaron activas en turnos cerrados
+            // pasan al turno nuevo y a la persona que lo abre, para que pueda cobrarlas.
+            var carriedOver = await db.Sessions
+                .Include(x => x.Employee)
+                .Include(x => x.Shift)
+                .Where(x => x.Status == SessionStatus.Active
+                            && x.ShiftId != shift.Id
+                            && x.Shift != null
+                            && x.Shift.Status == ShiftStatus.Closed)
+                .ToListAsync(cancellationToken);
+
+            foreach (var carried in carriedOver)
+            {
+                var previousOwner = carried.Employee?.DisplayName ?? "otro empleado";
+                var transferNote = $"Iniciada por {previousOwner}; traspasada a {employee.DisplayName} el {Now.ToLocalTime():dd/MM HH:mm}.";
+                carried.Notes = string.IsNullOrWhiteSpace(carried.Notes)
+                    ? transferNote
+                    : $"{carried.Notes} {transferNote}";
+                carried.EmployeeId = employee.Id;
+                carried.ShiftId = shift.Id;
+
+                AddAudit(
+                    db,
+                    employee.Id,
+                    "sesion-traspasada",
+                    transferNote,
+                    carried.ResourceId,
+                    carried.Id);
+            }
+
+            if (carriedOver.Count > 0)
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+
             changed = true;
 
-            return OperationResult.Ok($"Turno abierto para {employee.DisplayName}.", shift.Id);
+            var carriedText = carriedOver.Count switch
+            {
+                0 => string.Empty,
+                1 => " Se traspasó 1 sesión activa del turno anterior.",
+                _ => $" Se traspasaron {carriedOver.Count} sesiones activas del turno anterior.",
+            };
+
+            return OperationResult.Ok($"Turno abierto para {employee.DisplayName}.{carriedText}", shift.Id);
         }
         finally
         {
@@ -233,14 +276,11 @@ public sealed class CentralService
                 return OperationResult.Fail("Solo puedes cerrar tu propio turno.");
             }
 
+            // Las sesiones activas no se cortan al cerrar caja: se dejan vivas y se
+            // traspasan al siguiente turno que se abra (ver OpenShiftAsync).
             var activeSessions = await db.Sessions.CountAsync(
                 x => x.ShiftId == shift.Id && x.Status == SessionStatus.Active,
                 cancellationToken);
-            if (activeSessions > 0)
-            {
-                return OperationResult.Fail(
-                    $"Hay {activeSessions} sesión(es) activa(s) en este turno. Finalízalas antes de cerrar caja.");
-            }
 
             var summary = BuildSummary(shift);
             shift.CountedCash = request.CountedCash;
@@ -255,15 +295,30 @@ public sealed class CentralService
 
             AddAudit(db, current.Id, "turno-cerrado",
                 $"Total vendido: {Money(summary.TotalSales)} Bs; esperado: {Money(summary.ExpectedCash)} Bs; contado: {Money(request.CountedCash)} Bs; diferencia: {Money(shift.Difference.Value)} Bs.");
+            if (activeSessions > 0)
+            {
+                AddAudit(
+                    db,
+                    current.Id,
+                    "turno-cerrado-con-sesiones",
+                    $"Quedan {activeSessions} sesión(es) activas. Se traspasarán al siguiente turno que se abra.");
+            }
+
             await db.SaveChangesAsync(cancellationToken);
             changed = true;
 
             var differenceText = shift.Difference == 0
                 ? "cuadra perfecto"
                 : $"diferencia {Money(shift.Difference.Value)} Bs";
+            var handoffText = activeSessions switch
+            {
+                0 => string.Empty,
+                1 => " · 1 sesión sigue activa y pasará al siguiente turno",
+                _ => $" · {activeSessions} sesiones siguen activas y pasarán al siguiente turno",
+            };
 
             return OperationResult.Ok(
-                $"Turno cerrado. Total vendido {Money(summary.TotalSales)} Bs · Esperado en caja {Money(summary.ExpectedCash)} Bs · {differenceText}.",
+                $"Turno cerrado. Total vendido {Money(summary.TotalSales)} Bs · Esperado en caja {Money(summary.ExpectedCash)} Bs · {differenceText}{handoffText}.",
                 shift.Id);
         }
         finally

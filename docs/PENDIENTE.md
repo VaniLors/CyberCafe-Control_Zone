@@ -14,6 +14,11 @@
    - Efecto: la X sigue ocultando a la bandeja; el icono reabre la misma ventana con los datos vivos; turnos, agentes y alarmas siguen activos mientras está oculta.
    - Además, la central recuerda el último perfil en `central.session.json` (`DesktopSessionStore`) y lo restaura al reabrir, sin pedir clave otra vez. **Cerrar sesión** sí borra el archivo; salir desde la bandeja no.
 
+3. **No se podía cerrar el turno con sesiones activas** — resuelto el 2026-11-27.
+   - Antes, `CloseShiftAsync` rechazaba el cierre si había sesiones activas del turno («Finalízalas antes de cerrar caja»).
+   - Ahora el cierre avisa cuántas sesiones siguen activas y las deja vivas. Al abrir el siguiente turno, `OpenShiftAsync` traspasa esas sesiones (libres o prepagas) al nuevo turno y a la persona que lo abre, guardando en `Notes` quién las inició y añadiendo una auditoría `sesion-traspasada`.
+   - Contabilidad: el prepago cobrado al iniciar sigue en el turno anterior; el total de la sesión libre o el extra del prepago se cobra en el turno que relevó.
+
 ## `CashView.axaml`
 
 - El error que vio Lumy era en realidad la copia vieja (`2.txt`) que VS Code sobrescribió en disco el 23:36: tenía un `2` suelto, `FontWight` y `{Binding TotalSalesText}` (inexistente).
@@ -31,7 +36,7 @@
 ## Estado al guardar (2026-11-24)
 
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 67/67 (nueva prueba del almacén de sesión).
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 69/69 (nuevas pruebas de almacén de sesión y traspaso de sesiones activas).
 - Central activa, `/health` → 200.
 - Copias de seguridad:
   - `/tmp/opencode/cybercafe-codigo-20261123.tar.gz`
@@ -54,3 +59,4 @@
 - Probar **Cerrar sesión** y volver a abrir: debe pedir perfil y clave otra vez.
 - Probar el acceso: el panel izquierdo debe mostrar solo el logo grande, sin texto.
 - Probar una sesión libre en el agente: la miniventana debe mostrar el cronómetro avanzando y el tooltip del icono debe incluir el tiempo transcurrido.
+- Probar cerrar un turno con una sesión libre y otra prepaga activas, abrir el turno siguiente con otro perfil y verificar que ambas siguen en el salón a nombre del nuevo perfil; al finalizar, el cobro debe aparecer en el turno nuevo.
