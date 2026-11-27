@@ -153,10 +153,14 @@ servidor HTTP; la interfaz de Windows y la bandeja no se pueden validar en Linux
 
 ### Instalador final
 
-La entrega es un solo `CyberCafe-Setup.exe` (Inno Setup), compilado con
+La entrega es un solo `CyberCafe-Setup.exe` (Inno Setup 6.7.4), compilado con
 `-SelfContained`: **trae el runtime .NET 10 dentro**, así que no hay que instalar nada
-más en ninguna PC. Se deja en `Documentos/CyberCafe-Setup.exe` y también en
-`instalador/CyberCafe-Setup.exe`. Ya no se generan ZIPs.
+más en ninguna PC. Generado el 2026-11-27 en
+`/home/vanilors/Documentos/CyberCafe-Setup.exe` (116 MB) y también en
+`instalador/CyberCafe-Setup.exe`. SHA256:
+`0e2601095ad43705bc89ade2605db2cb6e15d600359413834260379ff55231cd`. Ya no se generan
+ZIPs. Probado en modo silencioso con los componentes **Servidor** y **Cliente**: extrae
+los `.exe`, crea los accesos y el arranque automático para todos los usuarios.
 
 El instalador incluye, sin copias manuales:
 

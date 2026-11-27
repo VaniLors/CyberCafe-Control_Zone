@@ -49,6 +49,15 @@
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 
+## Entrega final (2026-11-27)
+
+- `CyberCafe-Setup.exe` generado con Inno Setup 6.7.4 y `-SelfContained` (116 MB).
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Setup.exe`.
+- SHA256: `0e2601095ad43705bc89ade2605db2cb6e15d600359413834260379ff55231cd`.
+- Instalación silenciosa probada para Servidor y Cliente; el cliente crea el acceso en
+  `ProgramData\...\StartUp`, así que arranca para cualquier usuario de la PC.
+- Últimos commits en `main`: `77831e5` (PDF y productos) y `8bdff4c` (recursos y guía).
+
 ## Estado al guardar (2026-11-24)
 
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
