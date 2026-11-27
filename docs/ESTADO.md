@@ -27,10 +27,13 @@
     VENTAS (sin QR). Las impresiones y cobros sueltos se registran como venta manual
     (`SaleKind.Manual`) desde el módulo **Otros servicios**, con concepto, monto y medio
     de pago; el concepto aparece en el historial del turno y en el de ese módulo.
-    El botón **Generar PDF** (y el **PDF** de cada turno del historial) ya no imprime
-    el resumen: genera el **historial del turno** en A4 con paginación automática,
-    incluyendo resumen breve, productos dejados al abrir, sesiones y ventas/movimientos.
-    Los turnos cerrados cargan su historial con `GetShiftDetailAsync`.
+    El botón **Generar PDF** (y el **PDF** de cada turno del historial) genera en A4 un
+    **historial sencillo**: datos del turno con **hora de entrada y hora de salida**,
+    resumen breve (caja inicial, ventas, efectivo, QR y total en caja), productos
+    dejados al abrir y una sección **HISTORIAL DEL TURNO** con lo que pidieron o
+    compraron, **en orden descendente** (más reciente primero). Ya no aparece la lista
+    técnica de ingresos/gastos/retiros en ese historial. Los turnos cerrados cargan su
+    historial con `GetShiftDetailAsync`.
     **Cerrar turno ya no exige terminar las sesiones:** las sesiones libres o prepagas
     activas se quedan vivas y, al abrir el siguiente turno, se traspasan a esa persona
     y a ese turno (`sesion-traspasada`). El cobro pendiente (total en libre, extra en
@@ -54,15 +57,18 @@
     para todos los perfiles solo en sesiones libres y únicamente durante los primeros
     5 minutos: pasado ese tiempo el botón desaparece y la central rechaza el intento.
     Las sesiones prepago no se pueden cancelar.
-  - **Productos y ventas** como tabla tipo Excel: **Detalle | Precio | Vendí × 15**.
-    Cada casilla «Vendí» se marca con una **X** (= una unidad vendida) y se cobra al
-    instante en efectivo; queda vacía si no se vendió. Tocar una X abre la ventana de
-    motivo (ej. «estaba vencido»), anula esa venta concreta, devuelve el stock y deja
-    constancia en el historial. El **+** junto al último «Vendí» agrega otra casilla a
-    todas las filas; la columna **Total** suma cada fila y la fila final **Total-Ventas**
-    suma todas las ventas del turno. **+ Nuevo producto** crea una fila abajo; el botón
-    **⋮** abre categoría y stock. Sin imágenes ni botones Elegir/Quitar en este módulo,
-    y Ajustes ya no tiene pestaña de productos.
+  - **Productos y ventas** como tabla tipo Excel: **Detalle | Cantidad | Precio | Vendí…**.
+    Hay **una casilla por unidad anotada**: si el dueño pone 5 galletas, la fila genera
+    solo **5 casillas**. Cada casilla «Vendí» se marca con una **X** (= una unidad
+    vendida) y se cobra al instante en efectivo; queda vacía si no se vendió. Tocar una
+    X abre la ventana de motivo (ej. «estaba vencido»), anula esa venta concreta,
+    devuelve el stock y deja constancia en el historial. Al vender la última unidad la
+    fila muestra **«Agotado: producto»** en rojo y el aviso dice cuál se agotó. Los
+    productos sin stock definido conservan 15 casillas y nunca marcan agotado. La
+    columna **Total** suma cada fila y la fila final **Total-Ventas** suma todas las
+    ventas del turno. **+ Nuevo producto** crea una fila abajo; el botón **⋮** abre
+    categoría y stock. Sin imágenes ni botones Elegir/Quitar en este módulo, y Ajustes
+    ya no tiene pestaña de productos.
   - Imagen por producto desde URL o archivo local, copiada a la carpeta de datos para
     que siga funcionando sin internet. La interfaz de Productos ya no muestra imágenes
     ni botones Elegir/Quitar; las fotos antiguas se conservan en la base.
@@ -133,7 +139,7 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 72 pruebas correctas
+# 76 pruebas correctas
 ```
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
@@ -159,10 +165,10 @@ dejó un ZIP listo para copiar:
 ```
 
 Es framework-dependent: cada PC necesita el **.NET 10 Desktop Runtime x64**. Los `.exe`
-son PE32+ x86-64 verificados y el ZIP pasó la prueba de integridad. **Regenerado el
-2026-11-23** con la tabla de Productos de 15 casillas «Vendí» con X, botón **+** para
-agregar columnas, **Total** por fila, fila **Total-Ventas**, anulación con motivo y sin
-imágenes en el módulo; si ya habías copiado el ZIP anterior, reemplázalo por este.
+son PE32+ x86-64 verificados y el ZIP pasó la prueba de integridad. Ese ZIP se generó
+el 2026-11-23 y **ya está desactualizado**: tenía 15 casillas «Vendí» y botón **+**;
+el código actual genera una casilla por unidad y marca «Agotado». Lumy pidió no
+regenerar ZIPs: la entrega final será el instalador Inno Setup.
 
 En Windows, en la PC del dueño:
 

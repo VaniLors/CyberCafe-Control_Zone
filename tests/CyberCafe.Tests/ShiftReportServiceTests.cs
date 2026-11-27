@@ -115,9 +115,10 @@ public class ShiftReportServiceTests
         Assert.Contains("Bs 250,75", text);
         Assert.Contains("Bs 100,75", text);
         Assert.Contains("Bs 50,00", text);
-        Assert.Contains("RESUMEN DEL TURNO", text);
-        Assert.Contains("SESIONES DEL TURNO", text);
-        Assert.Contains("VENTAS Y MOVIMIENTOS", text);
+        Assert.Contains("Hora de entrada", text);
+        Assert.Contains("Hora de salida", text);
+        Assert.Contains("RESUMEN SENCILLO", text);
+        Assert.Contains("HISTORIAL DEL TURNO", text);
     }
 
     [Fact]
@@ -132,14 +133,52 @@ public class ShiftReportServiceTests
 
         Assert.Contains("PRODUCTOS DEJADOS AL ABRIR", text);
         Assert.Contains("Cerveza", text);
+        Assert.Contains("Hora de entrada", text);
+        Assert.Contains("Hora de salida", text);
+        Assert.Contains("HISTORIAL DEL TURNO", text);
         Assert.Contains("PC 01", text);
         Assert.Contains("finalizada", text);
         Assert.Contains("Impresión de documentos", text);
         Assert.Contains("Otro servicio - efectivo", text);
-        Assert.Contains("Gasto", text);
-        Assert.Contains("3,00", text);
-        Assert.Contains("Ventas de internet", text);
-        Assert.Contains("Ventas juegos de mesa", text);
+        Assert.Contains("Bs 12,00", text);
+    }
+
+    [Fact]
+    public void BuildPdf_ShowsPurchasesInDescendingOrder()
+    {
+        var detail = SampleDetail() with
+        {
+            Activities =
+            [
+                new ShiftActivityView(
+                    new DateTimeOffset(2026, 11, 19, 9, 0, 0, TimeSpan.Zero),
+                    "Fotocopias",
+                    "Otro servicio · QR",
+                    5m,
+                    "Otro servicio"),
+                new ShiftActivityView(
+                    new DateTimeOffset(2026, 11, 19, 8, 30, 0, TimeSpan.Zero),
+                    "2x Cerveza",
+                    "Producto · efectivo",
+                    10m,
+                    "Producto"),
+            ],
+        };
+
+        var bytes = ShiftReportService.BuildPdf(
+            SampleShift(),
+            detail,
+            new DateTimeOffset(2026, 11, 19, 17, 0, 0, TimeSpan.Zero));
+
+        var text = Encoding.Latin1.GetString(bytes);
+        var fotocopias = text.IndexOf("Fotocopias", StringComparison.Ordinal);
+        var cerveza = text.IndexOf("2x Cerveza", StringComparison.Ordinal);
+        var pc = text.IndexOf("PC 01", StringComparison.Ordinal);
+
+        Assert.True(fotocopias >= 0 && cerveza >= 0 && pc >= 0);
+        Assert.True(fotocopias < cerveza);
+        Assert.True(cerveza < pc);
+        Assert.DoesNotContain("MOVIMIENTOS", text);
     }
 
     [Fact]

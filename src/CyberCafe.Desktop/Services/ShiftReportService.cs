@@ -234,33 +234,21 @@ public sealed class ShiftReportService
     {
         canvas.Header(shift);
 
-        canvas.Section("EMPLEADO Y TURNO");
+        canvas.Section("EL TURNO");
         canvas.Row("Empleado", shift.EmployeeName);
         canvas.Row("Numero de turno", shift.ShiftId.ToString());
-        canvas.Row("Apertura", Fmt.Date(shift.OpenedAt));
-        canvas.Row("Cierre", Fmt.Date(shift.ClosedAt));
+        canvas.Row("Hora de entrada", Fmt.Date(shift.OpenedAt));
+        canvas.Row(
+            "Hora de salida",
+            shift.ClosedAt is null ? "Turno abierto" : Fmt.Date(shift.ClosedAt));
         canvas.Row("Estado", shift.Status == ShiftStatus.Open ? "Abierto" : "Cerrado");
 
-        canvas.Section("RESUMEN DEL TURNO");
+        canvas.Section("RESUMEN SENCILLO");
         canvas.Row("Caja inicial", Fmt.Money(shift.OpeningCash));
-        if (detail is null)
-        {
-            canvas.Row("Ventas de sesiones", Fmt.Money(shift.SessionSales));
-        }
-        else
-        {
-            canvas.Row("Ventas de internet (PC)", Fmt.Money(detail.SessionSalesPc));
-            canvas.Row(
-                "Ventas juegos de mesa",
-                Fmt.Money(detail.SessionSalesBillar + detail.SessionSalesConsolas));
-        }
-
-        canvas.Row("Ventas de otros servicios", Fmt.Money(shift.ManualSales));
-        canvas.Row("Venta de productos", Fmt.Money(shift.ProductSales));
-        canvas.Row("Total ventas", Fmt.Money(shift.TotalSales), "#0E7490", bold: true);
-        canvas.Row("Ventas en efectivo", Fmt.Money(shift.CashSales), "#15803D");
-        canvas.Row("Ventas QR (no se suman)", Fmt.Money(shift.QrSales), "#681AB6");
-        canvas.Row("Total VENTAS (sin QR)", Fmt.Money(shift.ExpectedCash), "#0E7490", bold: true);
+        canvas.Row("Ventas del turno", Fmt.Money(shift.TotalSales));
+        canvas.Row("Cobrado en efectivo", Fmt.Money(shift.CashSales), "#15803D");
+        canvas.Row("Cobrado con QR", Fmt.Money(shift.QrSales), "#681AB6");
+        canvas.Row("Total en caja", Fmt.Money(shift.ExpectedCash), "#0E7490", bold: true);
 
         if (detail?.InitialProductCounts.Count > 0)
         {
@@ -271,46 +259,72 @@ public sealed class ShiftReportService
             }
         }
 
-        canvas.Section("SESIONES DEL TURNO");
-        if (detail is null || detail.Sessions.Count == 0)
+        canvas.Section("HISTORIAL DEL TURNO");
+        var history = BuildShiftHistory(detail);
+        if (history.Count == 0)
         {
-            canvas.Row("Sin sesiones", "-");
+            canvas.Row("Sin ventas ni sesiones en este turno", "-");
         }
         else
         {
-            foreach (var session in detail.Sessions)
-            {
-                var startEnd = session.EndedAt is null
-                    ? $"{Fmt.Time(session.StartedAt)} - en curso"
-                    : $"{Fmt.Time(session.StartedAt)} - {Fmt.Time(session.EndedAt)}";
-                var info = $"{Options.TypeLabel(session.Type)} · {session.EmployeeName} · {startEnd}";
-                canvas.Entry(
-                    Fmt.Time(session.StartedAt),
-                    session.ResourceName,
-                    $"{info} · {StatusText(session.Status)}",
-                    session.Amount > 0 ? Fmt.Money(session.Amount) : "-");
-            }
-        }
-
-        canvas.Section("VENTAS Y MOVIMIENTOS");
-        if (detail is null || detail.Activities.Count == 0)
-        {
-            canvas.Row("Sin ventas ni movimientos", "-");
-        }
-        else
-        {
-            foreach (var activity in detail.Activities)
+            foreach (var line in history)
             {
                 canvas.Entry(
-                    Fmt.Time(activity.At),
-                    activity.Title,
-                    activity.Detail,
-                    Fmt.Money(activity.Amount),
-                    activity.Amount < 0 ? "#B45309" : "#15803D");
+                    Fmt.Time(line.At),
+                    line.Title,
+                    line.Detail,
+                    line.Amount,
+                    line.Color);
             }
         }
 
         canvas.Footer();
+    }
+
+    /// <summary>Una línea del historial: lo que pidieron o compraron, de más nuevo a más viejo.</summary>
+    private sealed record HistoryLine(
+        DateTimeOffset At,
+        string Title,
+        string Detail,
+        string Amount,
+        string Color = "#0F172A");
+
+    private static IReadOnlyList<HistoryLine> BuildShiftHistory(ShiftDetailView? detail)
+    {
+        if (detail is null)
+        {
+            return [];
+        }
+
+        var sessions = detail.Sessions.Select(session =>
+        {
+            var startEnd = session.EndedAt is null
+                ? $"{Fmt.Time(session.StartedAt)} - en curso"
+                : $"{Fmt.Time(session.StartedAt)} - {Fmt.Time(session.EndedAt)}";
+            var info = $"{Options.TypeLabel(session.Type)} · {session.EmployeeName} · {startEnd} · {StatusText(session.Status)}";
+
+            return new HistoryLine(
+                session.StartedAt,
+                session.ResourceName,
+                info,
+                session.Amount > 0 ? Fmt.Money(session.Amount) : "-");
+        });
+
+        // Las ventas de una sesión ya están resumidas en su línea; aquí solo van las
+        // compras sueltas (productos y otros servicios).
+        var purchases = detail.Activities
+            .Where(x => x.Kind != "Movimiento" && x.SessionId is null)
+            .Select(x => new HistoryLine(
+                x.At,
+                x.Title,
+                x.Detail,
+                Fmt.Money(x.Amount),
+                x.Amount < 0 ? "#B45309" : "#15803D"));
+
+        return sessions
+            .Concat(purchases)
+            .OrderByDescending(x => x.At)
+            .ToList();
     }
 
     private static string StatusText(SessionStatus status) => status switch

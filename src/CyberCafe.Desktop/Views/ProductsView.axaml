@@ -5,7 +5,7 @@
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,0,14">
       <StackPanel Spacing="3">
         <TextBlock Text="Productos y ventas" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
-        <TextBlock Text="Una X por producto vendido. Cada casilla «Vendí» que se marca se cobra al instante; tocar una X pide el motivo y anula esa venta. El + agrega más casillas y el Total suma cada fila."
+        <TextBlock Text="Una casilla «Vendí» por cada unidad anotada (5 galletas = 5 casillas). Cada X se cobra al instante; tocar una X pide el motivo y anula esa venta. Si se venden todas, el producto marca «Agotado»."
                    Classes="muted"
                    TextWrapping="Wrap" />
         <TextBlock Text="{Binding ShiftText}" Classes="tiny" Foreground="#A5F3FC" TextWrapping="Wrap" />
@@ -35,37 +35,10 @@
               <TextBlock Grid.Column="1" Text="Cantidad" Classes="tiny" FontWeight="Bold" TextAlignment="Center" />
               <TextBlock Grid.Column="2" Text="Precio" Classes="tiny" FontWeight="Bold" />
 
-              <ItemsControl Grid.Column="3" ItemsSource="{Binding VendiColumns}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Border Width="46" Margin="0,0,2,0">
-                      <TextBlock Text="Vendí"
-                                 Classes="tiny"
-                                 FontWeight="Bold"
-                                 TextAlignment="Center"
-                                 HorizontalAlignment="Center" />
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-
-              <Button Grid.Column="4"
-                      Content="+"
-                      Width="34"
-                      Height="30"
-                      Padding="0"
-                      FontSize="16"
-                      FontWeight="Bold"
-                      HorizontalContentAlignment="Center"
-                      VerticalContentAlignment="Center"
-                      Classes="ghost"
-                      ToolTip.Tip="Agregar otra casilla «Vendí» a todos los productos"
-                      Command="{Binding $parent[UserControl].DataContext.AddVendiColumnCommand}" />
+              <TextBlock Grid.Column="3"
+                         Text="Vendí (una X por unidad)"
+                         Classes="tiny"
+                         FontWeight="Bold" />
 
               <TextBlock Grid.Column="5"
                          Text="Total"
@@ -83,10 +56,16 @@
                         Padding="14,8">
                   <StackPanel Spacing="8">
                     <Grid ColumnDefinitions="230,80,85,*,44,110,155" ColumnSpacing="10">
-                      <TextBox Text="{Binding Name, Mode=TwoWay}"
-                               PlaceholderText="Nombre del producto"
-                               VerticalAlignment="Center"
-                               IsEnabled="{Binding $parent[UserControl].DataContext.CanManage}" />
+                      <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBox Text="{Binding Name, Mode=TwoWay}"
+                                 PlaceholderText="Nombre del producto"
+                                 IsEnabled="{Binding $parent[UserControl].DataContext.CanManage}" />
+                        <TextBlock Text="{Binding SoldOutText}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="#F87171"
+                                   IsVisible="{Binding IsSoldOut}" />
+                      </StackPanel>
 
                       <TextBlock Grid.Column="1"
                                  Text="{Binding QuantityText}"

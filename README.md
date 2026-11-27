@@ -20,8 +20,8 @@ para cada empleado.
 | Consolas | Módulo independiente con solo las PS5 y su propio resumen; el dueño puede añadir o eliminar consolas |
 | Sesiones | Inicio libre o prepago, cobro al finalizar, extensión de tiempo; «Cancelar sesión» visible para todos los perfiles solo en sesiones libres durante los primeros 5 minutos |
 | Tarifas | Precio por hora, mínimo, bloque de cobro y minutos de cortesía, editables por el dueño |
-| Caja | Resumen breve: Caja inicial, ventas de internet (PC), juegos de mesa (billar + consolas), otros servicios (impresión, etc.), venta de productos, Total ventas y, aparte, ventas en efectivo, ventas QR y Total VENTAS (sin QR). 8 tarjetitas, ingresos, gastos, retiros, historial detallado y cierre con conteo real. **+ Otro servicio** cobra servicios sueltos con concepto y medio de pago. El personal anota las cantidades de productos recibidos al abrir turno (solo dueño lo omite) |
-| Productos | Tabla tipo Excel **Detalle \| Cantidad \| Precio \| Vendí × 15**: la Cantidad cuenta las X de cada fila; cada X es una venta al instante; destacharla pide un motivo y anula esa venta; sin imágenes en el módulo |
+| Caja | Resumen sencillo: Caja inicial, Ventas del turno, Cobrado en efectivo, Cobrado con QR y Total en caja, con hora de entrada y hora de salida. Su **Generar PDF** muestra el **historial del turno** con todo lo que pidieron o compraron, de más nuevo a más viejo. Ingresos, gastos, retiros y cierre con conteo real. El personal anota las cantidades de productos recibidos al abrir turno (solo dueño lo omite) |
+| Productos | Tabla tipo Excel **Detalle \| Cantidad \| Precio \| Vendí**: hay una casilla por cada unidad anotada (5 galletas = 5 casillas); cada X es una venta al instante; destacharla pide un motivo y anula esa venta; al vender todo muestra «Agotado: producto»; sin imágenes en el módulo |
 | QR | Imagen de cobro configurable (URL o archivo local) que se muestra al cliente al elegir QR o transferencia |
 | Alarma | Sonido en bucle con aviso abajo a la derecha cuando un billar o una consola agota su tiempo prepago; audio personalizable |
 | Marca | Logo del negocio (PNG, JPG, WEBP, BMP o GIF) visible en el acceso y en la barra lateral; si no hay logo se muestra el monograma CC |
@@ -248,15 +248,16 @@ En **Ajustes → Perfiles** el dueño administra quién puede entrar al sistema:
 
 ### Tabla de productos y ventas
 
-**Productos** es una tabla con columnas **Detalle | Precio | Vendí | Vendí | … | + | Total**
-(15 casillas «Vendí» por producto al inicio). Cada producto es una fila y las casillas se
-dejan vacías cuando no se ha vendido nada.
+**Productos** es una tabla con columnas **Detalle | Cantidad | Precio | Vendí… | Total**.
+Cada producto es una fila y las casillas «Vendí» se generan según las unidades anotadas
+en su stock: si el dueño pone **5 galletas**, la fila muestra **5 casillas**. Cada casilla
+se deja vacía mientras no se venda esa unidad.
 
 - Cada casilla que se marca con una **X** registra una unidad vendida y la suma a la
   caja del turno **al instante**, en efectivo.
-- El botón **+** que está junto al último «Vendí» agrega una casilla nueva a **todas**
-  las filas, por si se acaban las columnas durante el día. Se puede pulsar las veces
-  que haga falta.
+- Al venderse la última unidad, el producto muestra **«Agotado: nombre del producto»**
+  en rojo y el aviso confirma cuál se agotó. Si no hay stock definido, se mantienen 15
+  casillas y el producto nunca marca agotado.
 - La columna **Total** muestra lo vendido en cada fila. La última fila de la tabla,
   **Total-Ventas**, suma todos los totales. Ejemplo: 2 refrescos a Bs 4,00 = **Bs 8,00**
   en esa fila, 1 chocolate a Bs 3,00 = **Bs 3,00** en otra y **Total-Ventas = Bs 11,00**.

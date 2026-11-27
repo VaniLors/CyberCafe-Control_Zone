@@ -9,9 +9,10 @@ using CyberCafe.Domain;
 namespace CyberCafe.Desktop.ViewModels;
 
 /// <summary>
-/// Tabla de productos tipo Excel: una fila por producto y 15 casillas «Vendí».
-/// Cada X es una unidad vendida y se cobra al instante; destacharla pide el motivo
-/// y anula esa venta concreta.
+/// Tabla de productos tipo Excel: una fila por producto y una casilla «Vendí» por
+/// unidad anotada en el stock (5 galletas = 5 casillas). Cada X es una unidad
+/// vendida y se cobra al instante; destacharla pide el motivo y anula esa venta.
+/// Cuando se venden todas, el producto se muestra como «Agotado».
 /// </summary>
 public partial class ProductsViewModel : ObservableObject
 {
@@ -35,13 +36,9 @@ public partial class ProductsViewModel : ObservableObject
     /// <summary>Filas de la tabla. Las nuevas (sin guardar) quedan al final.</summary>
     public ObservableCollection<ProductEditorViewModel> Rows { get; } = [];
 
-    /// <summary>Encabezados repetidos «Vendí» de la tabla (crece con el botón +).</summary>
-    public ObservableCollection<int> VendiColumns { get; } =
-        new(Enumerable.Range(1, ProductEditorViewModel.DefaultVendiColumnCount));
-
     private ProductEditorViewModel AddRow(ProductView? view, int index)
     {
-        var row = new ProductEditorViewModel(view, MarkCellAsync, UnmarkCellAsync, VendiColumns.Count);
+        var row = new ProductEditorViewModel(view, MarkCellAsync, UnmarkCellAsync);
         row.TotalsChanged += OnTotalsChanged;
         Rows.Insert(index, row);
         return row;
@@ -151,21 +148,6 @@ public partial class ProductsViewModel : ObservableObject
         OnPropertyChanged(nameof(RowCountText));
     }
 
-    /// <summary>El + de la cabecera agrega una casilla «Vendí» para todas las filas.</summary>
-    [RelayCommand]
-    private void AddVendiColumn()
-    {
-        var index = VendiColumns.Count;
-        VendiColumns.Add(index + 1);
-        foreach (var row in Rows)
-        {
-            row.AddVendiCell(index);
-        }
-
-        Feedback = $"Agregada la casilla «Vendí» {index + 1} a todos los productos.";
-        IsError = false;
-    }
-
     [RelayCommand]
     private void CancelNew(ProductEditorViewModel? row)
     {
@@ -250,9 +232,11 @@ public partial class ProductsViewModel : ObservableObject
             }
 
             cell.SetMarked(result.Id, row.UnitPrice);
-            Feedback = $"{row.Name}: una unidad vendida. {result.Message}";
-            IsError = false;
             await _refresh();
+            Feedback = row.IsSoldOut
+                ? $"Agotado: {row.Name}. {result.Message}"
+                : $"{row.Name}: una unidad vendida. {result.Message}";
+            IsError = false;
         }
         finally
         {

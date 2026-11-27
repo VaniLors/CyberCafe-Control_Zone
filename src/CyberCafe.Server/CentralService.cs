@@ -2765,7 +2765,8 @@ public sealed class CentralService
                     ? s
                     : null;
                 var title = session?.Resource?.Name
-                    ?? (sale.Kind == SaleKind.Manual && !string.IsNullOrWhiteSpace(sale.Description)
+                    ?? ((sale.Kind is SaleKind.Manual or SaleKind.Product)
+                        && !string.IsNullOrWhiteSpace(sale.Description)
                         ? sale.Description
                         : sale.Kind switch
                         {

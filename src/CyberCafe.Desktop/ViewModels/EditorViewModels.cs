@@ -255,6 +255,8 @@ public partial class ProductEditorViewModel : ObservableObject
     private decimal _unitPrice;
     private decimal _rowTotal;
     private int _quantity;
+    private int _stock = -1; // -1 = sin límite de unidades
+    private int _defaultVendiColumnCount;
 
     public ProductEditorViewModel(
         ProductView? view,
@@ -264,8 +266,10 @@ public partial class ProductEditorViewModel : ObservableObject
     {
         _markCell = markCell;
         _unmarkCell = unmarkCell;
+        _defaultVendiColumnCount = vendiColumnCount;
         Id = view?.Id;
         _unitPrice = view?.Price ?? 0;
+        _stock = view?.Stock ?? -1;
 
         if (view is null)
         {
@@ -288,7 +292,11 @@ public partial class ProductEditorViewModel : ObservableObject
         }
 
         VendiCells = [];
-        for (var i = 0; i < vendiColumnCount; i++)
+        var salesInShift = view?.SalesInShift?.Count ?? 0;
+        var boxCount = view?.Stock is int stock
+            ? Math.Max(stock + salesInShift, salesInShift)
+            : Math.Max(vendiColumnCount, salesInShift);
+        for (var i = 0; i < boxCount; i++)
         {
             AddVendiCell(i);
         }
@@ -319,12 +327,40 @@ public partial class ProductEditorViewModel : ObservableObject
 
     public string QuantityText => Quantity.ToString();
 
-    /// <summary>Agrega una casilla al final de la fila (la pide el botón + de la tabla).</summary>
+    /// <summary>El producto tiene un número de unidades definido por el dueño.</summary>
+    public bool HasDefinedStock => _stock >= 0;
+
+    /// <summary>Se vendieron todas las unidades disponibles.</summary>
+    public bool IsSoldOut => HasDefinedStock && _stock <= 0;
+
+    /// <summary>Aviso que se muestra al lado del producto cuando ya no quedan unidades.</summary>
+    public string SoldOutText => IsSoldOut ? $"Agotado: {Name}" : string.Empty;
+
+    /// <summary>Cuántas casillas «Vendí» tiene esta fila (una por unidad anotada).</summary>
+    public int BoxCount => VendiCells.Count;
+
+    /// <summary>Agrega una casilla al final de la fila.</summary>
     public void AddVendiCell(int index)
     {
         var cell = new VendiCellViewModel(this, index);
         cell.Changed += OnCellChanged;
         VendiCells.Insert(index, cell);
+    }
+
+    /// <summary>Ajusta las casillas a las unidades anotadas, sin borrar ventas vivas.</summary>
+    private void SyncVendiCells(int target)
+    {
+        while (VendiCells.Count > target && !VendiCells[^1].IsMarked)
+        {
+            var cell = VendiCells[^1];
+            cell.Changed -= OnCellChanged;
+            VendiCells.RemoveAt(VendiCells.Count - 1);
+        }
+
+        while (VendiCells.Count < target)
+        {
+            AddVendiCell(VendiCells.Count);
+        }
     }
 
     private void OnCellChanged()
@@ -427,6 +463,18 @@ public partial class ProductEditorViewModel : ObservableObject
             IsDirty = false;
         }
 
+        _stock = view.Stock ?? -1;
+        var salesInShift = view.SalesInShift?.Count ?? 0;
+        var boxCount = view.Stock is int stock
+            ? Math.Max(stock + salesInShift, salesInShift)
+            : Math.Max(_defaultVendiColumnCount, salesInShift);
+        SyncVendiCells(boxCount);
+
+        OnPropertyChanged(nameof(HasDefinedStock));
+        OnPropertyChanged(nameof(IsSoldOut));
+        OnPropertyChanged(nameof(SoldOutText));
+        OnPropertyChanged(nameof(BoxCount));
+
         ApplySales(view);
         RecalculateTotal();
     }
@@ -483,7 +531,11 @@ public partial class ProductEditorViewModel : ObservableObject
 
     partial void OnImageSourceChanged(string value) => MarkDirty();
 
-    partial void OnNameChanged(string value) => MarkDirty();
+    partial void OnNameChanged(string value)
+    {
+        MarkDirty();
+        OnPropertyChanged(nameof(SoldOutText));
+    }
 
     partial void OnPriceTextChanged(string value)
     {

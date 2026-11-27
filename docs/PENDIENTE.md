@@ -25,6 +25,10 @@
    - Las ventas manuales llegan al detalle como `Kind = "Otro servicio"` y `ShiftActivityView` expone `ResourceType`/`SessionId` opcionales para filtrar sin mezclar módulos.
    - Lumy pidió **no generar más ZIP**: el cierre será directamente con el instalador Inno Setup (`scripts\compilar-instalador.ps1` → `instalador\CyberCafe-Setup.exe`).
 
+5. **PDF de Caja más claro y casillas de Productos por stock** — resuelto el 2026-11-27.
+   - El PDF general de Caja y turnos ahora muestra **hora de entrada y hora de salida**, un resumen sencillo y una sección **HISTORIAL DEL TURNO** con lo que pidieron o compraron **en orden descendente**. Se quitó la lista técnica de movimientos de ese historial; los títulos de ventas de productos muestran el producto (`2× Cerveza`).
+   - En Productos se eliminó el botón **+** global: ahora hay **una casilla «Vendí» por unidad anotada** (`Stock + ventas vivas del turno`). Así, 5 galletas generan 5 casillas; vender una no las encoge. Al agotarse, la fila muestra **«Agotado: producto»** y el aviso lo confirma. Sin stock definido se mantienen 15 casillas.
+
 ## `CashView.axaml`
 
 - El error que vio Lumy era en realidad la copia vieja (`2.txt`) que VS Code sobrescribió en disco el 23:36: tenía un `2` suelto, `FontWight` y `{Binding TotalSalesText}` (inexistente).
@@ -42,7 +46,7 @@
 ## Estado al guardar (2026-11-24)
 
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 72/72 (nuevas pruebas de almacén de sesión, traspaso de sesiones activas y PDF por módulo).
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 76/76 (nuevas pruebas de almacén de sesión, traspaso, PDF por módulo y casillas/agotado de Productos).
 - Central activa, `/health` → 200.
 - Copias de seguridad:
   - `/tmp/opencode/cybercafe-codigo-20261123.tar.gz`
@@ -68,3 +72,5 @@
 - Probar cerrar un turno con una sesión libre y otra prepaga activas, abrir el turno siguiente con otro perfil y verificar que ambas siguen en el salón a nombre del nuevo perfil; al finalizar, el cobro debe aparecer en el turno nuevo.
 - Probar que **Otros servicios** aparece debajo de Consolas, que ya no existe `+ Otro servicio` en Caja y turnos y que el cobro aparece en el historial de ambos sitios.
 - Probar **Generar PDF** en PC, Billar, Consolas y Otros servicios: cada archivo debe contener solo el historial de ese módulo; el PDF de Caja y turnos debe seguir mostrando el turno completo.
+- Probar el PDF de Caja y turnos: debe incluir hora de entrada y salida, resumen sencillo e historial de compras/sesiones de más nuevo a más viejo.
+- Probar que un producto con stock 5 genera 5 casillas, que al marcarlas no baja el número de casillas y que al marcar la última diga «Agotado: producto».
