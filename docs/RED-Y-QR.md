@@ -131,11 +131,12 @@ vuelve a abrir la pantalla de bloqueo y se reconecta solo. Durante una sesión a
 la pantalla se oculta y el agente queda en la bandeja; al hacer clic en el icono se
 abre una miniventana con tiempo restante, hora de inicio y monto.
 
-La pantalla de bloqueo muestra el logo configurado en **Ajustes → Marca** centrado y
-más grande, sobre un degradado azul → lila (`#681ab6`). El agente lo descarga de
+La pantalla de bloqueo muestra el logo **Zona Gamer** centrado y más grande, sobre
+`fondobloq.jpg`. El agente lo descarga de
 `http://IP_DE_LA_CENTRAL:5080/branding/logo` al iniciar y lo actualiza cada minuto;
-también conserva una copia en su carpeta de datos para mostrarlo sin red. Si se quita
-el logo en la central, el agente vuelve al monograma **CC** en su próxima consulta.
+también conserva una copia en su carpeta de datos para mostrarlo sin red. Además lleva
+el mismo PNG incrustado en su `.exe`: si no hay caché o la central no responde, usa ese
+recurso y nunca aparece el monograma **CC**. Ya no hay opción para quitar el logo.
 
 ### Cambiar la configuración
 

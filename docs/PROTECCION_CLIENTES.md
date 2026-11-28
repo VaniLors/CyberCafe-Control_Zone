@@ -23,8 +23,9 @@ la tiene el dueño, el cliente no puede instalar.
 3. Crea una cuenta, por ejemplo `Cliente`, y elige el tipo **Usuario estándar**
    (**no** administrador).
 4. Ponle una contraseña que sepas tú. Esa cuenta es la que usarán los clientes.
-5. Instala CyberCafé eligiendo **Cliente**. El acceso directo se crea para todos los
-   usuarios y el agente arranca automáticamente al iniciar sesión.
+5. Instala `CyberCafe-Control v1.0.0.exe` eligiendo **Cliente**. El acceso
+   `CyberCafe-Control Agente` se crea para todos los usuarios y arranca al iniciar
+   sesión.
 6. Configura la IP de la central dentro del agente con esa cuenta estándar.
 7. Cierra la sesión del administrador y deja la PC entrando como `Cliente`.
 
@@ -62,5 +63,17 @@ protección básica y suficiente para el problema de los virus instalados.
 
 - Sí se puede lograr lo que pediste, y Windows es quien debe pedir la clave.
 - No hace falta parchear CyberCafé para eso; baja los clientes a **usuario estándar**.
-- Yo dejé el instalador con el agente en el arranque de **todos los usuarios** para
-  que esto funcione sin que nadie tenga que iniciar sesión como administrador.
+- Yo dejé el instalador con `CyberCafe-Control Agente` en el arranque de **todos los
+  usuarios** para que esto funcione sin que nadie tenga que iniciar sesión como
+  administrador.
+
+## Sobre desactivar el arranque
+
+El acceso está en la carpeta de inicio común de Windows, así que un **usuario estándar**
+no puede quitarlo para las demás cuentas. Si la cuenta `Cliente` intenta desactivarlo en
+**Administrador de tareas → Inicio**, Windows le pide la clave del administrador.
+
+Un **administrador** sí puede desactivarlo, borrar el acceso o cerrar el proceso. Ningún
+programa de usuario puede impedirlo de forma fiable: el administrador manda en Windows.
+Por eso no se promete que sea «a prueba de administrador»; la protección real está en
+que el dueño es el único que tiene esa clave.

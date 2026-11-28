@@ -1933,9 +1933,7 @@ public sealed class CentralService
             setting.Value = image.ImageSource ?? string.Empty;
 
             AddAudit(db, owner.Id, "logo-actualizado",
-                string.IsNullOrWhiteSpace(setting.Value)
-                    ? "Logo del negocio quitado."
-                    : "Logo del negocio actualizado.",
+                "Cambio de logo solicitado; el logo fijo Zona Gamer se reaplica al iniciar.",
                 null,
                 null);
 
@@ -1947,9 +1945,8 @@ public sealed class CentralService
                 _images.DeleteManaged(previous);
             }
 
-            return OperationResult.Ok(string.IsNullOrWhiteSpace(setting.Value)
-                ? "Logo quitado. Se volverá a mostrar el monograma CC."
-                : "Logo guardado. Se mostrará en el acceso y en la barra lateral.");
+            return OperationResult.Ok(
+                "Cambio registrado, pero el logo Zona Gamer es fijo y se aplica solo en el próximo arranque.");
         }
         finally
         {

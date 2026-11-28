@@ -22,6 +22,9 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\zona-gamer.ico" />
     <AvaloniaResource Include="Assets\fondobloq.jpg" />
+    <!-- Logo fijo de respaldo: evita el monograma CC si no hay central o caché. -->
+    <EmbeddedResource Include="Assets\logo-zona-gamer.png"
+                      LogicalName="CyberCafe.Agent.Assets.logo-zona-gamer.png" />
   </ItemGroup>
 
   <ItemGroup>

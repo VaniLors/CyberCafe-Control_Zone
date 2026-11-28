@@ -17,6 +17,13 @@ namespace CyberCafe.Agent.Services;
 public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
 {
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("es-BO");
+    private const string DefaultLogoResource = "CyberCafe.Agent.Assets.logo-zona-gamer.png";
+
+    /// <summary>
+    /// Logo Zona Gamer incluido en el propio agente. Se usa si no hay logo cacheado
+    /// o si la central no responde, para que nunca aparezca el monograma CC.
+    /// </summary>
+    private static readonly Lazy<AgentLogoData> FallbackLogo = new(LoadFallbackLogo);
 
     private readonly AgentConfigStore _store;
     private readonly AgentLogoStore _logos;
@@ -55,7 +62,8 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
         _logos = logoStore ?? new AgentLogoStore(store);
 
         RestoreState();
-        SetLogo(_logos.GetCached());
+        var cached = _logos.GetCached();
+        SetLogo(cached.Bytes is { Length: > 0 } ? cached : FallbackLogo.Value);
 
         _timer = new DispatcherTimer
         {
@@ -74,10 +82,10 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
     public string ServerText => $"{_config.ServerHost}:{_config.ServerPort}";
     public string ConfigSummary => $"{_config.ResourceCode} · {ServerText}";
 
-    /// <summary>Logo del dueño, descargado de la central. Null si no hay logo.</summary>
+    /// <summary>Logo Zona Gamer: el de la central o el incluido en el agente.</summary>
     public Bitmap? LogoImage => _logo;
 
-    /// <summary>True cuando hay logo; si no, la pantalla muestra el monograma CC.</summary>
+    /// <summary>True cuando hay logo; siempre es true porque hay un logo fijo incluido.</summary>
     public bool HasLogo => _logo is not null;
 
     public AgentRuntimeState State => _state;
@@ -312,7 +320,7 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
         _store.SaveConfig(config);
         _store.ClearState();
         _logos.Clear();
-        SetLogo(AgentLogoData.None);
+        SetLogo(FallbackLogo.Value);
 
         _isOnline = false;
         SetLocked("Equipo bloqueado. Pide al encargado que habilite tu tiempo.");
@@ -625,7 +633,7 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
         try
         {
             var logo = await _logos.RefreshAsync(_config, token);
-            Post(() => SetLogo(logo));
+            Post(() => SetLogo(logo.Bytes is { Length: > 0 } ? logo : FallbackLogo.Value));
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -633,7 +641,33 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
         }
         catch
         {
-            // Si la central no responde se conserva el logo ya descargado.
+            // Si la central no responde se conserva el logo ya descargado; si no
+            // hay ninguno, queda el logo fijo incluido en el agente.
+            if (_logo is null)
+            {
+                Post(() => SetLogo(FallbackLogo.Value));
+            }
+        }
+    }
+
+    private static AgentLogoData LoadFallbackLogo()
+    {
+        try
+        {
+            using var stream = typeof(AgentRuntime).Assembly
+                .GetManifestResourceStream(DefaultLogoResource);
+            if (stream is null)
+            {
+                return AgentLogoData.None;
+            }
+
+            using var memory = new MemoryStream();
+            stream.CopyTo(memory);
+            return new AgentLogoData("recurso:logo-zona-gamer.png", memory.ToArray());
+        }
+        catch
+        {
+            return AgentLogoData.None;
         }
     }
 

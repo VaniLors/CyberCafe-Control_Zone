@@ -164,7 +164,7 @@ public class CentralHostIntegrationTests
     }
 
     [Fact]
-    public async Task El_logo_configurado_por_el_dueno_se_entrega_a_los_agentes()
+    public async Task El_logo_zona_gamer_fijo_se_entrega_a_los_agentes()
     {
         var previousDataDir = Environment.GetEnvironmentVariable("CYBERCAFE_DATA_DIR");
         var dataDir = Path.Combine(
@@ -189,20 +189,6 @@ public class CentralHostIntegrationTests
                 await db.SaveChangesAsync();
             }
 
-            var png = Convert.FromBase64String(
-                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==");
-            var imagesDir = Path.Combine(dataDir, "images", "products");
-            Directory.CreateDirectory(imagesDir);
-            var logoPath = Path.Combine(imagesDir, "logo-prueba.png");
-            await File.WriteAllBytesAsync(logoPath, png);
-
-            await using (var db = new CafeDbContext(options))
-            {
-                var setting = await db.Settings.FirstAsync(x => x.Key == SettingKeys.LogoImage);
-                setting.Value = $"images/products/{Path.GetFileName(logoPath)}";
-                await db.SaveChangesAsync();
-            }
-
             await using var host = new CentralHost();
             await host.StartAsync();
 
@@ -215,17 +201,13 @@ public class CentralHostIntegrationTests
             response.EnsureSuccessStatusCode();
             Assert.Equal("image/png", response.Content.Headers.ContentType?.MediaType);
             Assert.NotNull(response.Headers.ETag);
-            Assert.Equal(png, await response.Content.ReadAsByteArrayAsync());
 
-            await using (var db = new CafeDbContext(options))
-            {
-                var setting = await db.Settings.FirstAsync(x => x.Key == SettingKeys.LogoImage);
-                setting.Value = string.Empty;
-                await db.SaveChangesAsync();
-            }
-
-            var withoutLogo = await http.GetAsync(AgentRoutes.Logo);
-            Assert.Equal(HttpStatusCode.NotFound, withoutLogo.StatusCode);
+            await using var expectedStream = typeof(DefaultAssetSeeder).Assembly
+                .GetManifestResourceStream("CyberCafe.Data.Assets.logo-zona-gamer.png");
+            Assert.NotNull(expectedStream);
+            using var expected = new MemoryStream();
+            await expectedStream.CopyToAsync(expected);
+            Assert.Equal(expected.ToArray(), await response.Content.ReadAsByteArrayAsync());
         }
         finally
         {

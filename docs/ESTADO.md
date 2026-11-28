@@ -1,6 +1,6 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-11-27 · Estado: **beta desplegable (`0.9.1-beta`)**
+Última actualización: 2026-11-27 · Estado: **versión final (`1.0.0`)**
 
 ## Lo que ya está terminado
 
@@ -74,11 +74,12 @@
     ni botones Elegir/Quitar; las fotos antiguas se conservan en la base.
   - Imagen del QR de cobro configurable en Ajustes → Pagos QR, visible en la ventana
     de sesión y en el punto de venta al elegir QR / transferencia.
-  - Logo del negocio configurable en Ajustes → Marca, visible en la barra lateral y
-    centrado y ampliado en la pantalla de bloqueo del agente, ahora
-    sobre la imagen `Assets/fondobloq.jpg` a pantalla completa; si no hay logo se
-    muestra el monograma CC. El recuadro del reloj se oculta cuando el equipo está
-    bloqueado y vuelve a aparecer durante sesiones o mantenimiento.
+  - Logo **Zona Gamer** fijo: ya no hay pestaña de Marca en Ajustes. Se ve en el acceso
+    y en la barra lateral de la central, y centrado y ampliado en la pantalla de bloqueo
+    del agente sobre `Assets/fondobloq.jpg`. El agente lleva el mismo logo incrustado,
+    así que nunca sale el monograma CC aunque falte la central o la caché. El recuadro
+    del reloj se oculta cuando el equipo está bloqueado y vuelve a aparecer durante
+    sesiones o mantenimiento.
   - Alarma de fin de tiempo para billares y consolas: aviso abajo a la derecha,
     sonido en bucle con botón **Detener alarma** y audio personalizable en
     Ajustes → Alarma. El aviso muestra el motivo si el audio no se pudo reproducir;
@@ -129,7 +130,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `0.9.1-beta`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.0.0`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -139,52 +140,60 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 78 pruebas correctas
+# 79 pruebas correctas
 ```
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue beta (0.9.1-beta)
+## Despliegue 1.0.0
 
-Sí se puede desplegar ya como beta de uso interno. La condición es **probarlo antes en
-las PCs reales**, porque aquí solo se puede verificar compilación, pruebas y el
-servidor HTTP; la interfaz de Windows y la bandeja no se pueden validar en Linux.
+Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
+porque aquí solo se puede verificar compilación, pruebas y el servidor HTTP; la interfaz
+de Windows y la bandeja no se pueden validar en Linux.
 
 ### Instalador final
 
-La entrega es un solo `CyberCafe-Setup.exe` (Inno Setup 6.7.4), compilado con
+La entrega es un solo `CyberCafe-Control v1.0.0.exe` (Inno Setup 6.7.4), compilado con
 `-SelfContained`: **trae el runtime .NET 10 dentro**, así que no hay que instalar nada
-más en ninguna PC. Generado el 2026-11-27 en
-`/home/vanilors/Documentos/CyberCafe-Setup.exe` (116 MB) y también en
-`instalador/CyberCafe-Setup.exe`. SHA256:
-`0e2601095ad43705bc89ade2605db2cb6e15d600359413834260379ff55231cd`. Ya no se generan
-ZIPs. Probado en modo silencioso con los componentes **Servidor** y **Cliente**: extrae
-los `.exe`, crea los accesos y el arranque automático para todos los usuarios.
+más en ninguna PC. Se deja en `/home/vanilors/Documentos/CyberCafe-Control v1.0.0.exe`
+y en `instalador/CyberCafe-Control v1.0.0.exe`. SHA256:
+`057e16fe4cd41a3f5c4f7570146537f9297ef231267dae937beec03115411963`. El instalador
+anterior `CyberCafe-Setup.exe` se borró. Ya no se generan ZIPs. Probado en modo
+silencioso con los componentes **Servidor** y **Cliente**: extrae los `.exe`, crea los
+accesos `CyberCafe-Control Servidor` / `CyberCafe-Control Agente` y el arranque
+automático para todos los usuarios.
 
 El instalador incluye, sin copias manuales:
 
-- logo `Logo_Zona-Gamer.png`,
+- logo `Logo_Zona-Gamer.png`, también incrustado en el agente como respaldo,
 - fondo `fondobloq.jpg` de la pantalla de bloqueo,
 - QR de cobro `Qr_cobro_Banco_Fie (2).png`,
 - alarma `The Verve - Bitter Sweet Symphony [1lyu1KKwC74].mp3`.
 
-`DefaultAssetSeeder` los copia una sola vez a la carpeta de datos y deja configurados
-logo, QR y alarma en la instalación nueva. Si el dueño los cambia, no se sobrescriben.
+`DefaultAssetSeeder` deja configurados logo, QR y alarma en la carpeta de datos. El
+logo se repone en cada arranque para que nunca aparezca **CC**; el QR y la canción se
+copian solo la primera vez, para no sobrescribir lo que el dueño cambie o quite.
 
 En Windows, en la PC del dueño:
 
-1. Ejecutar `CyberCafe-Setup.exe` eligiendo **Servidor**. Abre el puerto 5080, crea
-   los accesos y arranca la central automáticamente.
-2. Entrar con dueño `admin` (o personal `1234`) y revisar Ajustes → Marca, Perfiles y
-   Pagos QR antes de abrir el primer turno. Cambia la clave del dueño.
+1. Ejecutar `CyberCafe-Control v1.0.0.exe` eligiendo **Servidor**. Abre el puerto 5080,
+   crea los accesos y arranca la central automáticamente.
+2. Entrar con dueño `admin` (o personal `1234`) y revisar Perfiles y Pagos QR antes de
+   abrir el primer turno. Cambia la clave del dueño.
 3. En **Ajustes → Alarma** se puede probar y cambiar la canción incluida.
 
-En cada PC cliente: ejecutar el mismo `CyberCafe-Setup.exe` eligiendo **Cliente**,
-configurar IP de la central, puerto `5080`, código de PC y clave. Para que los clientes
-no puedan instalar virus descargados, crear una cuenta **usuario estándar** y dejar la
-contraseña de administrador solo al dueño: Windows pedirá esa clave al intentar
-instalar algo. Pasos en [docs/PROTECCION_CLIENTES.md](PROTECCION_CLIENTES.md).
+En cada PC cliente: ejecutar el mismo instalador eligiendo **Cliente**, configurar IP
+de la central, puerto `5080`, código de PC y clave. Para que los clientes no puedan
+instalar virus descargados, crear una cuenta **usuario estándar** y dejar la contraseña
+de administrador solo al dueño: Windows pedirá esa clave al intentar instalar algo.
+Pasos en [docs/PROTECCION_CLIENTES.md](PROTECCION_CLIENTES.md).
+
+Sobre «que no se pueda apagar en aplicaciones de inicio ni con el Administrador de
+tareas»: el arranque queda en la carpeta **StartUp common** de Windows, así que un
+usuario estándar no lo desactiva para todos. No se puede impedir que un
+**administrador** lo desactive o cierre el proceso; Windows siempre permite a un
+administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
 
 ### Checklist antes de darlo por bueno
 
@@ -195,14 +204,17 @@ instalar algo. Pasos en [docs/PROTECCION_CLIENTES.md](PROTECCION_CLIENTES.md).
 4. Confirmar que la **X** oculta la central en la bandeja y que **Salir del programa...**
    cierra de verdad; comprobar que el icono de Zona Gamer aparece en la barra de tareas.
 5. Generar un PDF en **Caja y turnos** y verificar que cae en `Descargas` y se imprime bien.
-6. Confirmar que una instalación nueva arranca con logo, QR de Banco Fie y la canción
-   Bitter Sweet Symphony; cambiar la canción en **Ajustes → Alarma** y verificar que se
-   conserva. Si el MP3 no abre por codec, debe sonar el timbre de respaldo y avisar.
+6. Confirmar que una instalación nueva arranca con el logo Zona Gamer fijo (sin **CC**
+   ni pestaña de Marca), QR de Banco Fie y la canción Bitter Sweet Symphony; cambiar la
+   canción en **Ajustes → Alarma** y verificar que se conserva. Si el MP3 no abre por
+   codec, debe sonar el timbre de respaldo y avisar.
 7. Confirmar que **Detener alarma** corta el sonido.
 8. Crear la cuenta `Cliente` como **usuario estándar** y comprobar que un instalador
    descargado pide la clave de administrador del dueño.
+9. Probar que el agente aparece como `CyberCafe-Control Agente` en el arranque y que un
+   usuario estándar no puede desactivarlo para todos.
 
-### NO incluido en esta beta
+### NO incluido en 1.0.0
 
 - Impresión directa (solo PDF; el dueño lo imprime manualmente).
 - Integración real con pasarela QR (el QR se registra como medio de pago).

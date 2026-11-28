@@ -73,9 +73,6 @@ public partial class SettingsViewModel : ObservableObject
     private string _qrImageSource = string.Empty;
 
     [ObservableProperty]
-    private string _logoImageSource = string.Empty;
-
-    [ObservableProperty]
     private string _newEmployeeName = string.Empty;
 
     [ObservableProperty]
@@ -159,27 +156,6 @@ public partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(QrImageStatus));
     }
 
-    public Bitmap? LogoImage => ProductImageCache.Load(LogoImageSource);
-
-    public bool HasLogo => LogoImage is not null;
-
-    public string LogoImageStatus => string.IsNullOrWhiteSpace(LogoImageSource)
-        ? "Sin logo. Se muestra el monograma CC por defecto."
-        : IsLogoWebUrl
-            ? "La imagen se descargará y guardará localmente al guardar."
-            : "La imagen se copiará a la carpeta del sistema al guardar.";
-
-    private bool IsLogoWebUrl =>
-        LogoImageSource.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-        LogoImageSource.Trim().StartsWith("https://", StringComparison.OrdinalIgnoreCase);
-
-    partial void OnLogoImageSourceChanged(string value)
-    {
-        OnPropertyChanged(nameof(LogoImage));
-        OnPropertyChanged(nameof(HasLogo));
-        OnPropertyChanged(nameof(LogoImageStatus));
-    }
-
     public IBrush FeedbackBrush => IsError ? Palette.Danger : Palette.Success;
 
     public bool IsFeedbackVisible => !string.IsNullOrWhiteSpace(Feedback);
@@ -200,7 +176,6 @@ public partial class SettingsViewModel : ObservableObject
         ConnectionText =
             $"{snapshot.Network.ConnectedAgents} de {snapshot.ClientAgentsConfigured} PCs conectadas";
         QrImageSource = snapshot.QrPaymentImage ?? string.Empty;
-        LogoImageSource = snapshot.LogoImage ?? string.Empty;
         AlarmSoundSource = snapshot.AlarmSound ?? string.Empty;
 
         _rates = snapshot.Rates.ToList();
@@ -407,47 +382,6 @@ public partial class SettingsViewModel : ObservableObject
 
         var result = await _services.Central.UpdateQrPaymentImageAsync(
             QrImageSource,
-            _services.Session.EmployeeId.Value);
-
-        SetFeedback(result.Message, !result.Success);
-        if (result.Success)
-        {
-            await RefreshAsync();
-        }
-    }
-
-    [RelayCommand]
-    private async Task PickLogoImageAsync()
-    {
-        var path = await _services.Ui.PickImageFileAsync("Elegir logo del negocio");
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return;
-        }
-
-        LogoImageSource = path;
-        SetFeedback("Logo elegido. Guárdalo para aplicarlo en el acceso y en la barra lateral.", false);
-    }
-
-    [RelayCommand]
-    private void ClearLogoImage()
-    {
-        LogoImageSource = string.Empty;
-        SetFeedback("Logo quitado. Guarda el cambio para volver al monograma CC.", false);
-    }
-
-    [RelayCommand]
-    private async Task SaveLogoImageAsync()
-    {
-        if (_services.Session.EmployeeId is null)
-        {
-            return;
-        }
-
-        SetFeedback("Guardando logo...", false);
-
-        var result = await _services.Central.UpdateLogoImageAsync(
-            LogoImageSource,
             _services.Session.EmployeeId.Value);
 
         SetFeedback(result.Message, !result.Success);

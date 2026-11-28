@@ -2,20 +2,20 @@
 ; Requiere Inno Setup 6 (https://jrsoftware.org/isinfo.php).
 ; Antes de compilarlo hay que ejecutar publicar.ps1 para llenar dist\central y dist\agente.
 
-#define MyAppName "CyberCafé"
-#define MyAppVersion "0.9.1-beta"
-#define MyAppPublisher "CyberCafé"
+#define MyAppName "CyberCafe-Control"
+#define MyAppVersion "1.0.0"
+#define MyAppPublisher "CyberCafe-Control"
 
 [Setup]
 AppId={{8B4A2E3C-9D41-4C7B-9A2E-6F1D5B0C7E11}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\CyberCafe
+DefaultDirName={autopf}\CyberCafe-Control
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 OutputDir=..\instalador
-OutputBaseFilename=CyberCafe-Setup
+OutputBaseFilename=CyberCafe-Control v1.0.0
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -35,10 +35,10 @@ Source: "..\dist\central\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdi
 Source: "..\dist\agente\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: client
 
 [Icons]
-Name: "{autoprograms}\CyberCafé Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
-Name: "{autoprograms}\CyberCafé Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
-Name: "{commonstartup}\CyberCafé Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
-Name: "{commonstartup}\CyberCafé Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
+Name: "{autoprograms}\CyberCafe-Control Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
+Name: "{autoprograms}\CyberCafe-Control Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
+Name: "{commonstartup}\CyberCafe-Control Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
+Name: "{commonstartup}\CyberCafe-Control Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
 
 [Run]
 ; Solo la central necesita abrir el puerto 5080 hacia la red local.

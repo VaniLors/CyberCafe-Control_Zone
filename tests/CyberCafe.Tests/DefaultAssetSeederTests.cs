@@ -40,6 +40,36 @@ public class DefaultAssetSeederTests
     }
 
     [Fact]
+    public async Task El_logo_zona_gamer_siempre_vuelve_a_series_fijado()
+    {
+        var temp = Path.Combine(Path.GetTempPath(), $"cybercafe-assets-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(temp);
+
+        try
+        {
+            await using var factory = await TestDbFactory.CreateAsync();
+            await using var db = factory.CreateDbContext();
+            var images = new ProductImageStore(temp);
+            var sounds = new SoundFileStore(temp);
+
+            await DefaultAssetSeeder.SeedAsync(db, images, sounds);
+
+            var logo = await db.Settings.SingleAsync(x => x.Key == SettingKeys.LogoImage);
+            logo.Value = string.Empty;
+            await db.SaveChangesAsync();
+
+            await DefaultAssetSeeder.SeedAsync(db, images, sounds);
+
+            Assert.Equal("images/products/logo-zona-gamer.png", logo.Value);
+            Assert.True(File.Exists(images.ResolveManagedPath(logo.Value)));
+        }
+        finally
+        {
+            Directory.Delete(temp, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task No_pisar_la_cancion_elegida_por_el_dueno()
     {
         var temp = Path.Combine(Path.GetTempPath(), $"cybercafe-assets-{Guid.NewGuid():N}");

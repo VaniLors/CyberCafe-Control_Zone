@@ -85,7 +85,7 @@
                      HorizontalAlignment="Center" />
         </StackPanel>
 
-        <!-- Logo grande del negocio, centrado. Si no hay logo se ve el monograma. -->
+        <!-- Logo Zona Gamer centrado; el CC queda solo como último recurso técnico. -->
         <Border Width="340"
                 Height="190"
                 Background="#151C45"

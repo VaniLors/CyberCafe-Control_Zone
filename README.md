@@ -24,7 +24,7 @@ para cada empleado.
 | Productos | Tabla tipo Excel **Detalle \| Cantidad \| Precio \| Vendí**: hay una casilla por cada unidad anotada (5 galletas = 5 casillas); cada X es una venta al instante; destacharla pide un motivo y anula esa venta; al vender todo muestra «Agotado: producto»; sin imágenes en el módulo |
 | QR | Imagen de cobro configurable (URL o archivo local) que se muestra al cliente al elegir QR o transferencia |
 | Alarma | Sonido en bucle con aviso abajo a la derecha cuando un billar o una consola agota su tiempo prepago; ya trae **Bitter Sweet Symphony** incluida y se puede cambiar en Ajustes → Alarma |
-| Marca | Logo del negocio (PNG, JPG, WEBP, BMP o GIF) visible en el acceso y en la barra lateral; si no hay logo se muestra el monograma CC |
+| Marca | Logo **Zona Gamer** fijo en el acceso, la barra lateral y la pantalla de bloqueo de los clientes; no se puede quitar ni cambiar desde Ajustes |
 | Personal | Perfiles de dueño y personal con clave compartida; el dueño crea, elimina y reactiva empleados desde Ajustes |
 | Seguridad | Clave de dueño independiente para mantenimiento, ajustes y perfiles |
 | Agentes | Bloqueo de pantalla, conteo local del tiempo y reconexión automática |
@@ -117,11 +117,13 @@ Si quieres un `setup.exe` con una ventanita que pregunte **Servidor** o **Client
 .\scripts\compilar-instalador.ps1
 ```
 
-El script publica las dos aplicaciones y genera `instalador\CyberCafe-Setup.exe`,
-además de copiarlo a `Documentos\CyberCafe-Setup.exe`. Durante la instalación se elige
+El script publica las dos aplicaciones y genera
+`instalador\CyberCafe-Control v1.0.0.exe`, además de copiarlo a
+`Documentos\CyberCafe-Control v1.0.0.exe`. Durante la instalación se elige
 **Servidor (central)** o **Cliente (PC)**; el instalador copia solo los archivos de ese
-papel, crea el acceso directo y lo agrega al arranque de Windows para todos los
-usuarios. La opción Servidor también abre el puerto `5080` en el firewall privado.
+papel, crea el acceso directo `CyberCafe-Control Servidor` / `CyberCafe-Control Agente`
+y lo agrega al arranque de Windows para todos los usuarios. La opción Servidor también
+abre el puerto `5080` en el firewall privado.
 
 El instalador final se compila con `-SelfContained`: **incluye el runtime de .NET 10**,
 así que no hay que instalarlo a mano en las PCs:
@@ -157,7 +159,8 @@ recuperar la PC.
 El icono de bandeja y de ventana (barra de tareas) usa el logo «Zona Gamer». Para
 cambiarlo, reemplaza `src/CyberCafe.Desktop/Assets/zona-gamer.ico` para la central y
 `src/CyberCafe.Agent/Assets/zona-gamer.ico` para el agente, y vuelve a compilar o
-publicar. El logo de Ajustes → Marca es independiente.
+publicar. El logo de las pantallas es fijo: `Assets/logo.png` en la central y el
+recurso incluido en el agente.
 
 ---
 
@@ -293,13 +296,13 @@ de productos de la tabla se registran en efectivo; el QR se sigue usando para se
 
 ### Logo del negocio
 
-En **Ajustes → Marca** el dueño puede elegir un logo (PNG, JPG, WEBP, BMP o GIF de
-hasta 8 MB) desde un archivo o una URL. Al guardar se copia a la carpeta de datos y se
-muestra en la pantalla de acceso, en la barra lateral de la central y, centrado y más
-grande, en la pantalla de bloqueo de las PCs clientes sobre un degradado azul → lila
-(`#681ab6`). El agente descarga el logo desde la central (`/branding/logo`) y lo guarda
-en su carpeta de datos, así que sigue viéndose aunque falte la red. Si no hay logo
-configurado, se muestra el monograma **CC**.
+El logo **Zona Gamer** (`Logo_Zona-Gamer.png`) viene fijo en el instalador y ya no
+tiene opción en **Ajustes**: se ve en el acceso, en la barra lateral de la central y,
+centrado y más grande, en la pantalla de bloqueo de las PCs clientes sobre
+`fondobloq.jpg`. La central lo deja configurado en su carpeta de datos en cada arranque.
+El agente también lo lleva incluido dentro de su propio `.exe`: primero usa el que
+descarga de la central y, si no hay caché o la central no responde, usa ese recurso
+embebido. Por eso nunca aparece el monograma **CC**.
 
 ### Alarma de fin de tiempo en billares y consolas
 
@@ -546,8 +549,8 @@ Cubren, entre otras cosas:
 
 ## 13. Estado y siguientes pasos
 
-Esta es una **beta funcional (`0.9.1-beta`)**, apta para uso interno en el local
-después de probarla en las PCs reales. Siguientes iteraciones naturales:
+Esta es la **versión 1.0.0**, apta para uso en el local después de probarla en las PCs
+reales. Siguientes iteraciones naturales:
 
 - Cuentas de clientes, tarjetas prepagas y crédito (“fiado”).
 - Integración automática con una pasarela QR (hoy el QR se registra como medio de pago).

@@ -23,7 +23,7 @@
    - El botón `+ Otro servicio` desapareció de Caja y turnos y pasó al nuevo módulo **Otros servicios**, ubicado debajo de Consolas en la navegación. El módulo muestra hora, concepto, detalle y monto de cada cobro suelto del turno, total y sus botones **+ Otro servicio** y **Generar PDF**.
    - Los cuatro módulos (PC, Billar, Consolas y Otros servicios) tienen **Generar PDF**. Cada PDF es A4 con el historial **solo de ese módulo** del turno abierto; Caja y turnos mantiene su PDF del historial completo.
    - Las ventas manuales llegan al detalle como `Kind = "Otro servicio"` y `ShiftActivityView` expone `ResourceType`/`SessionId` opcionales para filtrar sin mezclar módulos.
-   - Lumy pidió **no generar más ZIP**: el cierre será directamente con el instalador Inno Setup (`scripts\compilar-instalador.ps1` → `instalador\CyberCafe-Setup.exe`).
+   - Lumy pidió **no generar más ZIP**: el cierre será directamente con el instalador Inno Setup (`scripts\compilar-instalador.ps1` → `instalador\CyberCafe-Control v1.0.0.exe`).
 
 5. **PDF de Caja más claro y casillas de Productos por stock** — resuelto el 2026-11-27.
    - El PDF general de Caja y turnos ahora muestra **hora de entrada y hora de salida**, un resumen sencillo y una sección **HISTORIAL DEL TURNO** con lo que pidieron o compraron **en orden descendente**. Se quitó la lista técnica de movimientos de ese historial; los títulos de ventas de productos muestran el producto (`2× Cerveza`).
@@ -31,9 +31,15 @@
 
 6. **Recursos incluidos y alarma lista** — resuelto el 2026-11-27.
    - Se copiaron al repositorio, dentro de `CyberCafe.Data/Assets` y como recursos incrustados en el `.dll`, el logo `Logo_Zona-Gamer.png`, el QR `Qr_cobro_Banco_Fie (2).png` y el MP3 `The Verve - Bitter Sweet Symphony [1lyu1KKwC74].mp3`.
-   - `DefaultAssetSeeder` los copia una sola vez a `C:\ProgramData\CyberCafe` (o `~/.local/share/CyberCafe`) y deja configurados logo, QR de cobro y canción de la alarma en una instalación nueva. Un marcador evita sobrescribir lo que el dueño cambie o quite después.
+   - `DefaultAssetSeeder` deja configurados logo, QR de cobro y canción de la alarma en `C:\ProgramData\CyberCafe` (o `~/.local/share/CyberCafe`). El QR y la canción se copian una sola vez; el logo se repone siempre.
    - El agente ya trae `fondobloq.jpg` y el icono `zona-gamer.ico` incluidos; nada se copia a mano.
    - Si el MP3 falla por codec MPEG, `AlarmPlayer` usa automáticamente el timbre WAV de respaldo y avisa en pantalla. En **Ajustes → Alarma** se puede probar, guardar y cambiar la canción cuando se quiera.
+
+7. **Logo fijo y nombre del instalador** — resuelto el 2026-11-27.
+   - Se quitó la pestaña **Marca** de Ajustes y sus comandos de elegir/quitar/guardar logo. El logo `Logo_Zona-Gamer.png` queda fijo en central y cliente.
+   - El agente lleva el mismo PNG como `EmbeddedResource`; si no hay caché o la central no responde, usa ese recurso y nunca dibuja el monograma **CC**. Tampoco vuelve a CC al cambiar la configuración del agente.
+   - El instalador se llama `CyberCafe-Control v1.0.0.exe` y el nombre mostrado al instalar es `CyberCafe-Control` versión `1.0.0`. Se borró `CyberCafe-Setup.exe`.
+   - El arranque sigue en `commonstartup` para todos los usuarios. No se puede garantizar que un administrador de Windows no lo desactive; se documentó la limitación en `docs/ESTADO.md` y `docs/PROTECCION_CLIENTES.md`.
 
 ## `CashView.axaml`
 
@@ -51,17 +57,20 @@
 
 ## Entrega final (2026-11-27)
 
-- `CyberCafe-Setup.exe` generado con Inno Setup 6.7.4 y `-SelfContained` (116 MB).
-- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Setup.exe`.
-- SHA256: `0e2601095ad43705bc89ade2605db2cb6e15d600359413834260379ff55231cd`.
-- Instalación silenciosa probada para Servidor y Cliente; el cliente crea el acceso en
-  `ProgramData\...\StartUp`, así que arranca para cualquier usuario de la PC.
-- Últimos commits en `main`: `77831e5` (PDF y productos) y `8bdff4c` (recursos y guía).
+- `CyberCafe-Control v1.0.0.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.0.exe`.
+- El instalador anterior `CyberCafe-Setup.exe` se borró de Documentos y de `instalador/`.
+- SHA256: `057e16fe4cd41a3f5c4f7570146537f9297ef231267dae937beec03115411963`.
+- Instalación silenciosa probada para Servidor y Cliente; el cliente crea el acceso
+  `CyberCafe-Control Agente` en `ProgramData\...\StartUp`, así que arranca para
+  cualquier usuario de la PC. Un usuario estándar no puede desactivarlo para todos;
+  un administrador de Windows sí, y eso no se puede impedir de forma fiable.
+- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
 
 ## Estado al guardar (2026-11-24)
 
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 78/78 (nuevas pruebas de almacén de sesión, traspaso, PDF por módulo, casillas/agotado de Productos y recursos incluidos).
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 79/79 (nuevas pruebas de almacén de sesión, traspaso, PDF por módulo, casillas/agotado de Productos, recursos incluidos y logo fijo).
 - Central activa, `/health` → 200.
 - Copias de seguridad:
   - `/tmp/opencode/cybercafe-codigo-20261123.tar.gz`
@@ -89,5 +98,5 @@
 - Probar **Generar PDF** en PC, Billar, Consolas y Otros servicios: cada archivo debe contener solo el historial de ese módulo; el PDF de Caja y turnos debe seguir mostrando el turno completo.
 - Probar el PDF de Caja y turnos: debe incluir hora de entrada y salida, resumen sencillo e historial de compras/sesiones de más nuevo a más viejo.
 - Probar que un producto con stock 5 genera 5 casillas, que al marcarlas no baja el número de casillas y que al marcar la última diga «Agotado: producto».
-- En una instalación nueva, verificar que aparecen el logo, el QR de Banco Fie y que suena Bitter Sweet Symphony al agotarse el tiempo de un billar/consola. Cambiar la canción en Ajustes → Alarma y comprobar que el cambio se conserva.
+- En una instalación nueva, verificar que aparecen el logo Zona Gamer fijo (sin **CC** y sin pestaña Marca), el QR de Banco Fie y que suena Bitter Sweet Symphony al agotarse el tiempo de un billar/consola. Cambiar la canción en Ajustes → Alarma y comprobar que el cambio se conserva.
 - Seguir `docs/PROTECCION_CLIENTES.md` para crear la cuenta estándar de clientes y dejar la cuenta administradora del dueño con contraseña.

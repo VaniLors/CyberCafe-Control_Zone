@@ -4,10 +4,10 @@ using Microsoft.EntityFrameworkCore;
 namespace CyberCafe.Data;
 
 /// <summary>
-/// Copia una sola vez los recursos que ya vienen dentro del instalador: logo, QR de
-/// cobro y canción de la alarma. Así una instalación nueva arranca con todo listo y
-/// sin pedirle a Lumy que busque archivos a mano. Si el dueño los cambia o quita,
-/// el marcador evita que se sobrescriban en el próximo arranque.
+/// Deja listos los recursos que vienen dentro del instalador. El logo Zona Gamer
+/// se fuerza siempre en todas las instalaciones para que nunca aparezca el
+/// monograma CC. El QR y la canción se copian solo la primera vez, para no
+/// sobrescribir lo que el dueño cambie o quita después.
 /// </summary>
 public static class DefaultAssetSeeder
 {
@@ -28,59 +28,58 @@ public static class DefaultAssetSeeder
             .Where(x => x.Key == SettingKeys.DefaultAssetsSeeded)
             .Select(x => x.Value)
             .FirstOrDefaultAsync(cancellationToken);
-
-        if (string.Equals(alreadySeeded, "1", StringComparison.Ordinal))
-        {
-            return;
-        }
+        var firstRun = !string.Equals(alreadySeeded, "1", StringComparison.Ordinal);
 
         images ??= new ProductImageStore();
         sounds ??= new SoundFileStore();
 
         var changed = false;
 
-        changed |= await EnsureAssetAsync(
-            db,
-            SettingKeys.AlarmSoundFile,
-            AlarmResource,
-            "alarma-bitter-sweet-symphony.mp3",
-            sounds.SoundsDirectory,
-            SoundFileStore.RelativeFolder,
-            cancellationToken);
+        if (firstRun)
+        {
+            changed |= await EnsureAssetAsync(
+                db,
+                SettingKeys.AlarmSoundFile,
+                AlarmResource,
+                "alarma-bitter-sweet-symphony.mp3",
+                sounds.SoundsDirectory,
+                SoundFileStore.RelativeFolder,
+                cancellationToken);
 
-        changed |= await EnsureAssetAsync(
-            db,
-            SettingKeys.QrPaymentImage,
-            QrResource,
-            "qr-banco-fie.png",
-            images.ImagesDirectory,
-            ProductImageStore.RelativeFolder,
-            cancellationToken);
+            changed |= await EnsureAssetAsync(
+                db,
+                SettingKeys.QrPaymentImage,
+                QrResource,
+                "qr-banco-fie.png",
+                images.ImagesDirectory,
+                ProductImageStore.RelativeFolder,
+                cancellationToken);
+        }
 
-        changed |= await EnsureAssetAsync(
+        // El logo no es configurable: se repone en cada arranque aunque una
+        // instalación anterior tuviera otra imagen o ninguna.
+        changed |= await EnsureDefaultLogoAsync(
             db,
-            SettingKeys.LogoImage,
+            images,
             LogoResource,
             "logo-zona-gamer.png",
             images.ImagesDirectory,
             ProductImageStore.RelativeFolder,
             cancellationToken);
 
-        var marker = await db.Settings
-            .FirstOrDefaultAsync(x => x.Key == SettingKeys.DefaultAssetsSeeded, cancellationToken);
-        if (marker is null)
+        if (firstRun || changed)
         {
-            db.Settings.Add(new AppSetting { Key = SettingKeys.DefaultAssetsSeeded, Value = "1" });
-        }
-        else
-        {
-            marker.Value = "1";
-        }
+            var marker = await db.Settings
+                .FirstOrDefaultAsync(x => x.Key == SettingKeys.DefaultAssetsSeeded, cancellationToken);
+            if (marker is null)
+            {
+                db.Settings.Add(new AppSetting { Key = SettingKeys.DefaultAssetsSeeded, Value = "1" });
+            }
+            else
+            {
+                marker.Value = "1";
+            }
 
-        changed = true;
-
-        if (changed)
-        {
             await db.SaveChangesAsync(cancellationToken);
         }
     }
@@ -109,12 +108,8 @@ public static class DefaultAssetSeeder
             return false;
         }
 
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, fileName);
-        if (!File.Exists(path) || new FileInfo(path).Length != bytes.Length)
-        {
-            await File.WriteAllBytesAsync(path, bytes, cancellationToken);
-        }
+        var changed = await WriteFileIfNeededAsync(
+            directory, fileName, bytes, cancellationToken);
 
         if (setting is null)
         {
@@ -123,6 +118,70 @@ public static class DefaultAssetSeeder
         }
 
         setting.Value = $"{relativeFolder}/{fileName}";
+        return true;
+    }
+
+    private static async Task<bool> EnsureDefaultLogoAsync(
+        CafeDbContext db,
+        ProductImageStore images,
+        string resourceName,
+        string fileName,
+        string directory,
+        string relativeFolder,
+        CancellationToken cancellationToken)
+    {
+        var bytes = await ReadEmbeddedAsync(resourceName, cancellationToken);
+        if (bytes is null)
+        {
+            return false;
+        }
+
+        // El logo se reescribe siempre: es pequeño y debe ser exactamente el fijo.
+        await WriteFileIfNeededAsync(
+            directory, fileName, bytes, cancellationToken, force: true);
+        var changed = true;
+
+        var value = $"{relativeFolder}/{fileName}";
+        var setting = await db.Settings
+            .FirstOrDefaultAsync(x => x.Key == SettingKeys.LogoImage, cancellationToken);
+        var previous = setting?.Value;
+
+        if (setting is null)
+        {
+            setting = new AppSetting { Key = SettingKeys.LogoImage, Value = value };
+            db.Settings.Add(setting);
+            changed = true;
+        }
+        else if (!string.Equals(setting.Value, value, StringComparison.OrdinalIgnoreCase))
+        {
+            setting.Value = value;
+            changed = true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(previous) &&
+            !string.Equals(previous, value, StringComparison.OrdinalIgnoreCase))
+        {
+            images.DeleteManaged(previous);
+        }
+
+        return changed;
+    }
+
+    private static async Task<bool> WriteFileIfNeededAsync(
+        string directory,
+        string fileName,
+        byte[] bytes,
+        CancellationToken cancellationToken,
+        bool force = false)
+    {
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, fileName);
+        if (!force && File.Exists(path) && new FileInfo(path).Length == bytes.Length)
+        {
+            return false;
+        }
+
+        await File.WriteAllBytesAsync(path, bytes, cancellationToken);
         return true;
     }
 
