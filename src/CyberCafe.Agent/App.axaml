@@ -22,6 +22,10 @@
           <NativeMenu>
             <NativeMenuItem Header="Ver sesión" Command="{Binding OpenMiniCommand}" />
             <NativeMenuItem Header="Mostrar pantalla de bloqueo" Command="{Binding ShowLockCommand}" />
+            <NativeMenuItemSeparator />
+            <NativeMenuItem Header="Terminar mantenimiento"
+                            Command="{Binding EndMaintenanceCommand}"
+                            IsVisible="{Binding IsMaintenance}" />
           </NativeMenu>
         </TrayIcon.Menu>
       </TrayIcon>

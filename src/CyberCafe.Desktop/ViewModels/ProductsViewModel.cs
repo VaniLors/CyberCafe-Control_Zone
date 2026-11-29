@@ -215,13 +215,19 @@ public partial class ProductsViewModel : ObservableObject
             return;
         }
 
+        var payment = await _services.Ui.AskPaymentMethodAsync(row.Name);
+        if (payment is null)
+        {
+            return;
+        }
+
         _busy = true;
         try
         {
             var result = await _services.Central.SellProductsAsync(
                 new ProductSaleRequest(
                     [new ProductSaleLine(row.Id!.Value, 1)],
-                    PaymentMethod.Cash),
+                    payment.Value),
                 _services.Session.EmployeeId.Value);
 
             if (!result.Success)

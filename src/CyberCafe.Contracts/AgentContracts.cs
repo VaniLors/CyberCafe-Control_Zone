@@ -66,6 +66,8 @@ public sealed record AgentCommand(
 
 public sealed record MaintenanceUnlockRequest(string ResourceCode, string Password);
 
+public sealed record MaintenanceLockRequest(string ResourceCode, string Password);
+
 public sealed record OwnerPasswordCheck(string Password);
 
 public sealed record MaintenanceUnlockResponse(bool Success, string Message, int? MaintenanceMinutes = null);
@@ -106,6 +108,7 @@ public static class AgentHubMethods
     public const string Heartbeat = nameof(Heartbeat);
     public const string ReportEvent = nameof(ReportEvent);
     public const string RequestMaintenanceUnlock = nameof(RequestMaintenanceUnlock);
+    public const string RequestMaintenanceLock = nameof(RequestMaintenanceLock);
     public const string VerifyOwnerPassword = nameof(VerifyOwnerPassword);
     public const string ReceiveCommand = nameof(ReceiveCommand);
 }

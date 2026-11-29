@@ -85,7 +85,8 @@ public sealed record ResourceView(
     int MinimumMinutes,
     int BillingIncrementMinutes,
     DateTimeOffset? LastSeenAt,
-    string? Notes);
+    string? Notes,
+    int ControllerCount = 1);
 
 public sealed record ShiftSummaryView(
     int ShiftId,
@@ -118,7 +119,8 @@ public sealed record ShiftSessionView(
     DateTimeOffset? EndedAt,
     SessionStatus Status,
     decimal Amount,
-    string EmployeeName);
+    string EmployeeName,
+    int ControllerCount = 1);
 
 /// <summary>Una venta o movimiento de efectivo ocurrido durante el turno.</summary>
 public sealed record ShiftActivityView(
@@ -206,7 +208,8 @@ public sealed record StartSessionRequest(
     SessionMode Mode,
     int? PlannedMinutes,
     PaymentMethod PaymentMethod,
-    string? Notes = null);
+    string? Notes = null,
+    int ControllerCount = 1);
 
 public sealed record StopSessionRequest(
     int SessionId,

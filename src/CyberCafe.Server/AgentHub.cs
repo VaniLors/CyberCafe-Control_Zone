@@ -47,6 +47,9 @@ public sealed class AgentHub : Hub
     public Task<MaintenanceUnlockResponse> RequestMaintenanceUnlock(MaintenanceUnlockRequest request)
         => _central.RequestMaintenanceUnlockAsync(request, Context.ConnectionId);
 
+    public Task<OperationResult> RequestMaintenanceLock(MaintenanceLockRequest request)
+        => _central.RequestMaintenanceLockAsync(request, Context.ConnectionId);
+
     public Task<OperationResult> VerifyOwnerPassword(OwnerPasswordCheck request)
         => _central.VerifyOwnerPasswordAsync(request.Password);
 

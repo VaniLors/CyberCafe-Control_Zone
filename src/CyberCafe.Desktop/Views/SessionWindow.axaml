@@ -75,6 +75,13 @@
                          Classes="muted"
                          TextWrapping="Wrap" />
               <TextBlock Text="{Binding RateExamplesText}" Classes="tiny" />
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left" IsVisible="{Binding CanSelectControllers}">
+                <TextBlock Text="Mandos" Classes="muted" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding ControllerOptions}"
+                          SelectedItem="{Binding SelectedControllerCount}"
+                          MinWidth="90" />
+                <TextBlock Text="{Binding ControllerRateText}" Classes="tiny" VerticalAlignment="Center" />
+              </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
                 <TextBlock Text="Forma de pago" Classes="muted" VerticalAlignment="Center" />
                 <ComboBox ItemsSource="{Binding PaymentOptionsProxy}"
@@ -154,6 +161,13 @@
                            VerticalAlignment="Center" />
               </Grid>
 
+              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left" IsVisible="{Binding CanSelectControllers}">
+                <TextBlock Text="Mandos" Classes="muted" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding ControllerOptions}"
+                          SelectedItem="{Binding SelectedControllerCount}"
+                          MinWidth="90" />
+                <TextBlock Text="{Binding ControllerRateText}" Classes="tiny" VerticalAlignment="Center" />
+              </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
                 <TextBlock Text="Forma de pago" Classes="muted" VerticalAlignment="Center" />
                 <ComboBox ItemsSource="{Binding PaymentOptionsProxy}"
@@ -240,6 +254,7 @@
                 <TextBlock Text="Detalle del prepago" Classes="h3" />
                 <TextBlock Text="{Binding StartedText, StringFormat='Inició: {0}'}" Classes="tiny" />
                 <TextBlock Text="{Binding PlannedText, StringFormat='Fin previsto: {0}'}" Classes="tiny" />
+                <TextBlock Text="{Binding ControllerText, StringFormat='Mandos: {0}'}" Classes="tiny" IsVisible="{Binding HasControllers}" />
               </StackPanel>
               <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Right">
                 <TextBlock Text="Extra a cobrar" Classes="tiny" HorizontalAlignment="Right" />
@@ -250,6 +265,12 @@
                            HorizontalAlignment="Right" />
               </StackPanel>
             </Grid>
+          </Border>
+
+          <Border Classes="soft" IsVisible="{Binding HasControllers}">
+            <TextBlock Text="{Binding ControllerText, StringFormat='Sesión con {0} en uso.'}"
+                       Classes="muted"
+                       IsVisible="{Binding !ShowPrepaidDetails}" />
           </Border>
 
           <Border Classes="soft" IsVisible="{Binding IsMaintenance}">

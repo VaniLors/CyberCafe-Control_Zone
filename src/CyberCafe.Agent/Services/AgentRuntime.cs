@@ -359,6 +359,26 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
         }
     }
 
+    public async Task<OperationResult> EndMaintenanceAsync(string password)
+    {
+        var connection = _connection;
+        if (connection is null || connection.State != HubConnectionState.Connected)
+        {
+            return OperationResult.Fail("Sin conexión con la central. No se puede terminar el mantenimiento ahora.");
+        }
+
+        try
+        {
+            return await connection.InvokeAsync<OperationResult>(
+                AgentHubMethods.RequestMaintenanceLock,
+                new MaintenanceLockRequest(_config.ResourceCode, password));
+        }
+        catch (Exception ex)
+        {
+            return OperationResult.Fail($"No se pudo hablar con la central: {ex.Message}");
+        }
+    }
+
     public async Task<OperationResult> VerifyOwnerAsync(string password)
     {
         var connection = _connection;

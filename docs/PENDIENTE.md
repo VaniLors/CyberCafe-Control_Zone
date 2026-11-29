@@ -107,7 +107,19 @@
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 
-## Entrega final (2026-11-29)
+## Entrega final (2026-11-29, v1.0.2)
+
+- `CyberCafe-Control v1.0.2.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.2.exe`.
+- Copia en repo: `instalador/CyberCafe-Control v1.0.2.exe`.
+- Tamaño: `121009847` bytes.
+- SHA256: `a7923b2a9daf70199cbea457d7d111d6e8b22bab3ec8308cb9c80af3e195d536`.
+- `CyberCafe-Control v1.0.1.exe` se conserva en Documentos, como pidió Lumy.
+- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 88/88.
+- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
+
+## Entrega final (2026-11-29, v1.0.1)
 
 - `CyberCafe-Control v1.0.1.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
 - Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.1.exe`.
@@ -119,7 +131,6 @@
   acceso `CyberCafe-Control Agente` en `ProgramData\...\StartUp`, así que arranca para
   cualquier usuario de la PC. Un usuario estándar no puede desactivarlo para todos;
   un administrador de Windows sí, y eso no se puede impedir de forma fiable.
-- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
 
 ## Estado al guardar (2026-11-24)
 
@@ -131,7 +142,20 @@
   - `/tmp/opencode/comparativas/CashView.axaml.base-20261123`
   - `/home/vanilors/Descargas/CashView-CORRECTO.axaml`
 
-## Estado al guardar (2026-11-29)
+## Estado al guardar (2026-11-29, v1.0.2)
+
+- Cambios pedidos por Lumy: confirmación al añadir tiempo en PCs/billares/consolas; medio
+  de pago Efectivo/QR al marcar “Vendí” en Productos; selector de 1-4 mandos para consolas
+  PS5 con cobro `tarifa × mandos × tiempo`; terminar mantenimiento desde bandeja/pantalla
+  del agente con clave de dueño.
+- `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 88/88.
+- Instalador `CyberCafe-Control v1.0.2.exe` generado y copiado a Documentos.
+  Tamaño: `121009847` bytes. SHA256:
+  `a7923b2a9daf70199cbea457d7d111d6e8b22bab3ec8308cb9c80af3e195d536`.
+- Se conserva `CyberCafe-Control v1.0.1.exe` en Documentos.
+
+## Estado al guardar (2026-11-29, v1.0.1)
 
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
 - `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 88/88 (incluye las pruebas nuevas de `mciSendStringW`, cambio de máquina, monitoreo de pantalla y dos regresiones de `SQLITE_READONLY`, una con la base física abierta en modo solo lectura).

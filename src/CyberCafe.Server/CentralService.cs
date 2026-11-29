@@ -458,7 +458,24 @@ public sealed class CentralService
 
             var now = Now;
             var plan = resource.RatePlan;
-            var snapshot = plan.ToSnapshot();
+            var controllerCount = request.ControllerCount < 1 ? 1 : request.ControllerCount;
+            var supportsControllers = resource.Type == ResourceType.Ps5;
+            if (controllerCount > 1 && !supportsControllers)
+            {
+                return OperationResult.Fail("Los mandos extra solo están disponibles para consolas PS5.");
+            }
+
+            if (controllerCount > 4)
+            {
+                return OperationResult.Fail("Solo se permiten hasta 4 mandos.");
+            }
+
+            var effectivePricePerHour = plan.PricePerHour * controllerCount;
+            var snapshot = new BillingSnapshot(
+                effectivePricePerHour,
+                plan.MinimumMinutes,
+                plan.BillingIncrementMinutes,
+                plan.GraceMinutes);
 
             int? plannedMinutes = null;
             DateTimeOffset? plannedEnd = null;
@@ -489,9 +506,10 @@ public sealed class CentralService
                 PlannedMinutes = plannedMinutes,
                 PlannedEndAt = plannedEnd,
                 PrepaidAmount = prepaidAmount,
+                ControllerCount = controllerCount,
                 RatePlanId = plan.Id,
                 RatePlanName = plan.Name,
-                PricePerHour = plan.PricePerHour,
+                PricePerHour = effectivePricePerHour,
                 MinimumMinutes = plan.MinimumMinutes,
                 BillingIncrementMinutes = plan.BillingIncrementMinutes,
                 GraceMinutes = plan.GraceMinutes,
@@ -500,6 +518,8 @@ public sealed class CentralService
                 CreatedAt = now,
             };
 
+            var controllerText = controllerCount > 1 ? $" · {controllerCount} mandos" : string.Empty;
+
             if (prepaidAmount > 0)
             {
                 session.Sales.Add(new Sale
@@ -507,7 +527,7 @@ public sealed class CentralService
                     ShiftId = shift.Id,
                     EmployeeId = employee.Id,
                     Kind = SaleKind.Session,
-                    Description = $"{resource.Name} · {plannedMinutes} min prepago",
+                    Description = $"{resource.Name} · {plannedMinutes} min prepago{controllerText}",
                     Quantity = 1,
                     UnitPrice = prepaidAmount,
                     Total = prepaidAmount,
@@ -561,7 +581,7 @@ public sealed class CentralService
             }
 
             AddAudit(db, employee.Id, "sesion-iniciada",
-                $"{resource.Name} · {(request.Mode == SessionMode.Prepaid ? $"{plannedMinutes} min prepago" : "tiempo libre")} · {Money(prepaidAmount)} Bs.",
+                $"{resource.Name} · {(request.Mode == SessionMode.Prepaid ? $"{plannedMinutes} min prepago" : "tiempo libre")}{controllerText} · {Money(prepaidAmount)} Bs.",
                 resource.Id, session.Id);
 
             await db.SaveChangesAsync(cancellationToken);
@@ -2858,7 +2878,8 @@ public sealed class CentralService
                 session?.MinimumMinutes ?? resource.RatePlan?.MinimumMinutes ?? 30,
                 session?.BillingIncrementMinutes ?? resource.RatePlan?.BillingIncrementMinutes ?? 30,
                 _agents.Get(resource.Id)?.LastSeenAt ?? resource.LastSeenAt,
-                resource.Notes));
+                resource.Notes,
+                session?.ControllerCount ?? 1));
         }
 
         var port = int.TryParse(settings.GetValueOrDefault(SettingKeys.Port), out var parsedPort)
@@ -3036,7 +3057,8 @@ public sealed class CentralService
                 s.EndedAt,
                 s.Status,
                 liveSales.Where(x => x.SessionId == s.Id).Sum(x => x.Total),
-                s.Employee?.DisplayName ?? string.Empty))
+                s.Employee?.DisplayName ?? string.Empty,
+                s.ControllerCount))
             .ToList();
 
         var initialCounts = new List<ProductCountView>();
@@ -3351,6 +3373,48 @@ public sealed class CentralService
             true,
             $"Equipo desbloqueado por {AgentDefaults.MaintenanceMinutes} minutos. Al reiniciar vuelve a quedar bloqueado.",
             AgentDefaults.MaintenanceMinutes);
+    }
+
+    public async Task<OperationResult> RequestMaintenanceLockAsync(
+        MaintenanceLockRequest request,
+        string connectionId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var resource = await db.Resources
+            .FirstOrDefaultAsync(
+                x => x.Code == request.ResourceCode && x.IsActive && x.Type == ResourceType.Pc,
+                cancellationToken);
+        if (resource is null)
+        {
+            return OperationResult.Fail("Equipo no registrado.");
+        }
+
+        var ownerHash = await db.Settings
+            .Where(x => x.Key == SettingKeys.OwnerPasswordHash)
+            .Select(x => x.Value)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (!PasswordHasher.Verify(request.Password, ownerHash))
+        {
+            return OperationResult.Fail("Contraseña de dueño incorrecta.");
+        }
+
+        _maintenance.TryRemove(resource.Id, out _);
+
+        await _hub.Clients.Client(connectionId)
+            .SendAsync(
+                AgentHubMethods.ReceiveCommand,
+                new AgentCommand(AgentCommandType.Lock, "Mantenimiento finalizado desde el agente."),
+                cancellationToken);
+
+        AddAudit(db, null, "mantenimiento-bloqueado-agente",
+            $"{resource.Code}: mantenimiento finalizado desde el agente.", resource.Id);
+        await db.SaveChangesAsync(cancellationToken);
+        NotifyChanged();
+
+        return OperationResult.Ok($"{resource.Name} bloqueada de nuevo.");
     }
 
     /// <summary>

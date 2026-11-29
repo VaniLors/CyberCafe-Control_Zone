@@ -77,6 +77,29 @@ public partial class SessionViewModel : ObservableObject
                 : "Cambiar equipo";
 
     public IReadOnlyList<PaymentOption> PaymentOptionsProxy => Options.Payments;
+    public IReadOnlyList<int> ControllerOptions { get; } = [1, 2, 3, 4];
+    public bool CanSelectControllers => IsConsolas && !IsInUse;
+    public bool HasControllers => ControllerCount > 1;
+    public string ControllerText => HasControllers ? $"{ControllerCount} mandos" : "1 mando";
+    public string ControllerRateText => CanSelectControllers
+        ? $"{Fmt.Money(_resource.PricePerHour * SelectedControllerCount)} por hora ({SelectedControllerCount} mando(s))"
+        : RateText;
+
+    [ObservableProperty]
+    private int _selectedControllerCount = 1;
+
+    public int ControllerCount => _resource.ControllerCount < 1 ? 1 : _resource.ControllerCount;
+
+    private BillingSnapshot CurrentRate => CanSelectControllers
+        ? _rate with { PricePerHour = _rate.PricePerHour * SelectedControllerCount }
+        : _rate;
+
+    partial void OnSelectedControllerCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(ControllerRateText));
+        UpdateRateExamples();
+        OnStartMinutesChanged(StartMinutes);
+    }
 
     public bool IsQrSelected => SelectedPayment.Value == PaymentMethod.Qr;
 
@@ -224,7 +247,7 @@ public partial class SessionViewModel : ObservableObject
 
     partial void OnStartMinutesChanged(int value)
     {
-        var amount = BillingCalculator.CalculateForMinutes(value, _rate).Amount;
+        var amount = BillingCalculator.CalculateForMinutes(value, CurrentRate).Amount;
         PrepaidPreviewText = value <= 0
             ? "Escribe cuántos minutos."
             : $"{Fmt.Duration(value)} por {Fmt.Money(amount)}";
@@ -232,9 +255,10 @@ public partial class SessionViewModel : ObservableObject
 
     private void UpdateRateExamples()
     {
-        var half = BillingCalculator.CalculateForMinutes(30, _rate);
-        var hour = BillingCalculator.CalculateForMinutes(60, _rate);
-        var ninety = BillingCalculator.CalculateForMinutes(90, _rate);
+        var rate = CurrentRate;
+        var half = BillingCalculator.CalculateForMinutes(30, rate);
+        var hour = BillingCalculator.CalculateForMinutes(60, rate);
+        var ninety = BillingCalculator.CalculateForMinutes(90, rate);
         RateExamplesText =
             $"30 min {Fmt.Money(half.Amount)} · 1 h {Fmt.Money(hour.Amount)} · 1 h 30 {Fmt.Money(ninety.Amount)}";
     }
@@ -315,7 +339,8 @@ public partial class SessionViewModel : ObservableObject
                 _resource.Id,
                 SessionMode.Open,
                 null,
-                SelectedPayment.Value),
+                SelectedPayment.Value,
+                ControllerCount: CanSelectControllers ? SelectedControllerCount : 1),
             _services.Session.EmployeeId.Value);
 
         if (!result.Success)
@@ -359,7 +384,8 @@ public partial class SessionViewModel : ObservableObject
                 _resource.Id,
                 SessionMode.Prepaid,
                 StartMinutes,
-                SelectedPayment.Value),
+                SelectedPayment.Value,
+                ControllerCount: CanSelectControllers ? SelectedControllerCount : 1),
             _services.Session.EmployeeId.Value);
 
         if (!result.Success)
@@ -417,6 +443,15 @@ public partial class SessionViewModel : ObservableObject
 
         var additional = Fmt.ParseInt(minutes);
         if (additional <= 0)
+        {
+            return;
+        }
+
+        var confirmed = await _ui.ConfirmAsync(
+            "Añadir tiempo",
+            $"¿Agregar {additional} min a {Name}?\n\nSe cobrará el tiempo adicional según la tarifa.",
+            "Sí, confirmar");
+        if (!confirmed)
         {
             return;
         }

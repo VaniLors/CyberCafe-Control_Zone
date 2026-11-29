@@ -193,6 +193,12 @@
                 Padding="14,7"
                 FontSize="12"
                 Click="OnConfigure" />
+        <Button Content="Terminar mantenimiento"
+                Classes="ghost"
+                Padding="14,7"
+                FontSize="12"
+                IsVisible="{Binding IsMaintenance}"
+                Click="OnEndMaintenance" />
         <Button Content="Desbloquear para mantenimiento"
                 Classes="primary"
                 Padding="16,8"

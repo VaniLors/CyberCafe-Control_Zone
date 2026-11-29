@@ -69,6 +69,20 @@ public sealed class UiService
         return await dialog.ShowDialog<string?>(Owner);
     }
 
+    /// <summary>Pide el medio de pago antes de registrar una venta de producto.</summary>
+    public async Task<PaymentMethod?> AskPaymentMethodAsync(string productName)
+    {
+        if (Owner is null)
+        {
+            return null;
+        }
+
+        var dialog = new PaymentMethodPickDialog(
+            "Forma de pago",
+            $"¿Cómo se pagó «{productName}»?\n\nElige el medio de pago para registrar la venta.");
+        return await dialog.ShowDialog<PaymentMethod?>(Owner);
+    }
+
     public async Task<EmployeeProfileUpdateRequest?> EditEmployeeProfileAsync(
         EmployeeView employee,
         bool canEditName)

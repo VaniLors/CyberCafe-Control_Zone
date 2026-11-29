@@ -22,7 +22,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            _tray = new AgentTrayController(OpenMiniWindow, ShowLockWindow);
+            _tray = new AgentTrayController(OpenMiniWindow, ShowLockWindow, EndMaintenanceFromTray);
             DataContext = _tray;
 
             var store = new AgentConfigStore();
@@ -83,5 +83,31 @@ public partial class App : Application
         }
 
         _lockWindow.ForceShow();
+    }
+
+    private async void EndMaintenanceFromTray()
+    {
+        if (_runtime is null || _lockWindow is null || !_runtime.IsMaintenance)
+        {
+            return;
+        }
+
+        var password = await new PasswordPromptWindow(
+                "Terminar mantenimiento",
+                "Ingresa la clave del dueño para terminar el mantenimiento y bloquear la PC.",
+                "Terminar mantenimiento")
+            .ShowDialog<string?>(_lockWindow);
+
+        if (string.IsNullOrEmpty(password))
+        {
+            return;
+        }
+
+        var result = await _runtime.EndMaintenanceAsync(password);
+        if (!result.Success)
+        {
+            await new MessageWindow("No se pudo terminar el mantenimiento", result.Message)
+                .ShowDialog(_lockWindow);
+        }
     }
 }

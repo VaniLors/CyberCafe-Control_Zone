@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.PaymentMethodPickDialog"
+        Width="500"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Border Background="#111C2E"
+          BorderBrush="#1F2F47"
+          BorderThickness="1"
+          CornerRadius="16"
+          Padding="26"
+          Margin="14">
+    <StackPanel Spacing="16">
+      <TextBlock x:Name="TitleText"
+                 Classes="h2"
+                 Text="Forma de pago" />
+      <TextBlock x:Name="MessageText"
+                 TextWrapping="Wrap"
+                 Foreground="#CBD5E1"
+                 FontSize="14"
+                 LineHeight="21" />
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="10">
+        <Button Content="Cancelar"
+                Classes="ghost"
+                MinWidth="110"
+                Click="OnCancel" />
+        <Button Content="QR"
+                Classes="ghost"
+                MinWidth="110"
+                Click="OnQr" />
+        <Button Content="Efectivo"
+                Classes="primary"
+                MinWidth="130"
+                Click="OnCash" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

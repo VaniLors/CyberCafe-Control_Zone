@@ -1,9 +1,9 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-11-29 · Estado: **versión final (`1.0.1`)**
+Última actualización: 2026-11-29 · Estado: **versión final (`1.0.2`)**
 
-> Lumy dio la orden de despliegue y la v1.0.1 ya está publicada en Documentos.
-> El repo, el instalador y la documentación quedan alineados en esa versión.
+> Lumy pidió nuevos ajustes y la v1.0.2 se despliega en Documentos. Se conserva
+> `CyberCafe-Control v1.0.1.exe` por si hace falta volver.
 
 ## Lo que ya está terminado
 
@@ -133,7 +133,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `1.0.1`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.0.2`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -146,28 +146,41 @@ dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
 # 88 pruebas correctas
 ```
 
+Verificado en este cierre de v1.0.2 (2026-11-29): build 0/0 y tests 88/88.
+
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue 1.0.1
+## Despliegue 1.0.2
 
 Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
 porque aquí solo se puede verificar compilación, pruebas, el servidor HTTP y la
 instalación silenciosa bajo Wine; la interfaz de Windows, el sonido MCI real, la captura
-GDI real y las ACL NTFS no se pueden validar en Linux.
+GDI real, las ACL NTFS y el icono real de barra de tareas no se pueden validar en Linux.
+
+### Cambios incluidos en 1.0.2
+
+- **Añadir tiempo (PCs, billares y consolas)**: antes de aplicar la extensión, se pide
+  confirmación con **Sí, confirmar / No, cancelar**.
+- **Productos**: al marcar una casilla **Vendí**, se elige medio de pago **Efectivo** o **QR**.
+- **Consolas PS5**: se puede elegir **1 a 4 mandos** al iniciar sesión; el cobro es
+  `tarifa base × mandos × tiempo`. La cantidad de mandos se guarda en la sesión y se muestra
+  en el cobro, historial y PDF.
+- **Agente en mantenimiento**: desde el icono de bandeja y desde la pantalla de bloqueo se
+  puede **Terminar mantenimiento** con clave de dueño, sincronizando el bloqueo con la central.
 
 ### Instalador final
 
-La entrega es un solo `CyberCafe-Control v1.0.1.exe` (Inno Setup 6.7.4), compilado con
+La entrega es un solo `CyberCafe-Control v1.0.2.exe` (Inno Setup 6.7.4), compilado con
 `-SelfContained`: **trae el runtime .NET 10 dentro**, así que no hay que instalar nada
-más en ninguna PC. Se deja en `/home/vanilors/Documentos/CyberCafe-Control v1.0.1.exe`
-y en `instalador/CyberCafe-Control v1.0.1.exe`. Tamaño: `121006440` bytes. SHA256:
-`b75a2b91a56d679465bc6584c1e76b3bb051c801143fcdbc61d38a6c276f168c`. El instalador
-anterior `CyberCafe-Control v1.0.0.exe` se movió a `/tmp/opencode/respaldos`. Ya no se
-generan ZIPs. Probado en modo silencioso bajo Wine con los componentes **Servidor** y
-**Cliente**: extrae los `.exe`, crea los accesos `CyberCafe-Control Servidor` /
-`CyberCafe-Control Agente` y el arranque automático para todos los usuarios; el rol
-Servidor ejecuta `netsh` e `icacls` con exit 0.
+más en ninguna PC.
+
+- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.2.exe`
+- Copia: `instalador/CyberCafe-Control v1.0.2.exe`
+- Tamaño: `121009847` bytes
+- SHA256: `a7923b2a9daf70199cbea457d7d111d6e8b22bab3ec8308cb9c80af3e195d536`
+- El instalador anterior `CyberCafe-Control v1.0.1.exe` se conserva en Documentos, como pidió Lumy.
+- Ya no se generan ZIPs.
 
 El instalador incluye, sin copias manuales:
 
@@ -182,7 +195,7 @@ copian solo la primera vez, para no sobrescribir lo que el dueño cambie o quite
 
 En Windows, en la PC del dueño:
 
-1. Ejecutar `CyberCafe-Control v1.0.1.exe` eligiendo **Servidor**. Abre el puerto 5080,
+1. Ejecutar `CyberCafe-Control v1.0.2.exe` eligiendo **Servidor**. Abre el puerto 5080,
    crea los accesos y arranca la central automáticamente.
 2. Entrar con dueño `admin` (o personal `1234`) y revisar Perfiles y Pagos QR antes de
    abrir el primer turno. Cambia la clave del dueño.
@@ -230,7 +243,7 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
     `SQLite Error 8`. Ejecutar `Reparar permisos.ps1` como Administrador y verificar que el
     turno sigue abierto y que ahora sí cierra.
 
-### NO incluido en 1.0.1
+### NO incluido en 1.0.2
 
 - Impresión directa (solo PDF; el dueño lo imprime manualmente).
 - Integración real con pasarela QR (el QR se registra como medio de pago).

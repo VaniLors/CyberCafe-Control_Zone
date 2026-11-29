@@ -20,6 +20,7 @@ public static class DatabaseInitializer
         await EnsureColumnAsync(db, "Products", "ImageSource", cancellationToken);
         await EnsureColumnAsync(db, "Employees", "PhotoSource", cancellationToken);
         await EnsureColumnAsync(db, "Shifts", "InitialProductCounts", cancellationToken);
+        await EnsureColumnAsync(db, "Sessions", "ControllerCount", cancellationToken, "INTEGER", "1");
         await SeedAsync(db, cancellationToken);
 
         if (seedDefaultAssets)
@@ -36,7 +37,9 @@ public static class DatabaseInitializer
         CafeDbContext db,
         string table,
         string column,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string columnType = "TEXT",
+        string defaultSql = "NULL")
     {
         var connection = db.Database.GetDbConnection();
         var shouldClose = connection.State != ConnectionState.Open;
@@ -67,7 +70,7 @@ public static class DatabaseInitializer
             if (!hasColumn)
             {
                 await using var alter = connection.CreateCommand();
-                alter.CommandText = $"ALTER TABLE {table} ADD COLUMN {column} TEXT NULL;";
+                alter.CommandText = $"ALTER TABLE {table} ADD COLUMN {column} {columnType} DEFAULT {defaultSql};";
                 await alter.ExecuteNonQueryAsync(cancellationToken);
             }
         }

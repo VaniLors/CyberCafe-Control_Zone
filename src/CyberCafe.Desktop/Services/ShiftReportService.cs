@@ -196,10 +196,11 @@ public sealed class ShiftReportService
                 var startEnd = session.EndedAt is null
                     ? $"{Fmt.Time(session.StartedAt)} - en curso"
                     : $"{Fmt.Time(session.StartedAt)} - {Fmt.Time(session.EndedAt)}";
+                var controllers = session.ControllerCount > 1 ? $" · {session.ControllerCount} mandos" : string.Empty;
                 canvas.Entry(
                     Fmt.Time(session.StartedAt),
                     session.ResourceName,
-                    $"{Options.TypeLabel(session.Type)} · {session.EmployeeName} · {startEnd} · {StatusText(session.Status)}",
+                    $"{Options.TypeLabel(session.Type)} · {session.EmployeeName} · {startEnd} · {StatusText(session.Status)}{controllers}",
                     session.Amount > 0 ? Fmt.Money(session.Amount) : "-");
             }
         }
@@ -301,7 +302,8 @@ public sealed class ShiftReportService
             var startEnd = session.EndedAt is null
                 ? $"{Fmt.Time(session.StartedAt)} - en curso"
                 : $"{Fmt.Time(session.StartedAt)} - {Fmt.Time(session.EndedAt)}";
-            var info = $"{Options.TypeLabel(session.Type)} · {session.EmployeeName} · {startEnd} · {StatusText(session.Status)}";
+            var controllers = session.ControllerCount > 1 ? $" · {session.ControllerCount} mandos" : string.Empty;
+            var info = $"{Options.TypeLabel(session.Type)} · {session.EmployeeName} · {startEnd} · {StatusText(session.Status)}{controllers}";
 
             return new HistoryLine(
                 session.StartedAt,

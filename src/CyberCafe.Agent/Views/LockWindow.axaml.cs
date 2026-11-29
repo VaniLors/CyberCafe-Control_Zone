@@ -133,6 +133,26 @@ public partial class LockWindow : Window
         }
     }
 
+    private async void OnEndMaintenance(object? sender, RoutedEventArgs e)
+    {
+        var password = await new PasswordPromptWindow(
+                "Terminar mantenimiento",
+                "Ingresa la clave del dueño para terminar el mantenimiento y bloquear la PC.",
+                "Terminar mantenimiento")
+            .ShowDialog<string?>(this);
+
+        if (string.IsNullOrEmpty(password))
+        {
+            return;
+        }
+
+        var result = await _runtime.EndMaintenanceAsync(password);
+        if (!result.Success)
+        {
+            await ShowMessage("No se pudo terminar el mantenimiento", result.Message);
+        }
+    }
+
     private async void OnConfigure(object? sender, RoutedEventArgs e)
     {
         if (_runtime.IsOnline)

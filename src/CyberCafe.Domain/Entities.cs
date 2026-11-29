@@ -101,6 +101,9 @@ public class CafeSession
 
     public decimal PrepaidAmount { get; set; }
 
+    /// <summary>Cantidad de mandos usados (solo consolas PS5). 1 por defecto.</summary>
+    public int ControllerCount { get; set; } = 1;
+
     // Copia de la tarifa al iniciar: si el dueño cambia precios, el historial no cambia.
     public int RatePlanId { get; set; }
     public string RatePlanName { get; set; } = string.Empty;
