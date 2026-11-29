@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using CyberCafe.Desktop.Services;
 using CyberCafe.Desktop.Views;
 
@@ -14,6 +15,8 @@ public partial class App : Application
     private CentralTrayController? _tray;
     private bool _disposeStarted;
     private bool _shuttingDown;
+
+    internal static DesktopSingleInstance? SingleInstance { get; set; }
 
     public override void Initialize()
     {
@@ -30,6 +33,9 @@ public partial class App : Application
                 ShowMainWindow,
                 ExitAsync);
             DataContext = _tray;
+
+            SingleInstance?.SetActivateHandler(
+                () => Dispatcher.UIThread.Post(ShowMainWindow));
 
             desktop.MainWindow = new LoginWindow(_services);
             desktop.ShutdownRequested += OnShutdownRequested;
@@ -128,6 +134,7 @@ public partial class App : Application
 
         e.Cancel = true;
         await DisposeServicesAsync();
+        SingleInstance?.Dispose();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

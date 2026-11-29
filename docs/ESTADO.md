@@ -2,6 +2,10 @@
 
 Última actualización: 2026-11-27 · Estado: **versión final (`1.0.0`)**
 
+> El repo ya contiene el arreglo de **instancia única de la central** (detalle 8 de
+> `docs/PENDIENTE.md`), pero el instalador entregado sigue siendo `v1.0.0`. Lumy pidió
+> esperar su orden para publicar `v1.0.1`; no se regeneró ni reemplazó el `.exe`.
+
 ## Lo que ya está terminado
 
 - Solución .NET 10 con proyectos `Contracts`, `Domain`, `Data`, `Server`, `Desktop`, `Agent` y pruebas.

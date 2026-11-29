@@ -41,6 +41,15 @@
    - El instalador se llama `CyberCafe-Control v1.0.0.exe` y el nombre mostrado al instalar es `CyberCafe-Control` versión `1.0.0`. Se borró `CyberCafe-Setup.exe`.
    - El arranque sigue en `commonstartup` para todos los usuarios. No se puede garantizar que un administrador de Windows no lo desactive; se documentó la limitación en `docs/ESTADO.md` y `docs/PROTECCION_CLIENTES.md`.
 
+8. **Múltiples instancias de la central** — corregido en el código el 2026-11-28, **pendiente de desplegar en v1.0.1**.
+   - Lumy abrió la central y otra persona la abrió otra vez; aparecía una ventana nueva sin los perfiles de la sesión ya iniciada, solo con la contraseña.
+   - Causa: cada proceso creaba su propio `AppServices`, bandeja y `LoginWindow`, sin saber que ya existía otra central.
+   - Fix: `Program.Main` toma un mutex global de Windows antes de crear la aplicación. Si ya hay una central, la segunda apertura avisa mediante un evento global, muestra/activa la ventana existente y termina sin crear servicios, bandeja ni ventanas.
+   - La señal se atiende en el hilo de la interfaz con `ShowMainWindow()`, la misma ruta del icono de bandeja. Si la ventana estaba oculta, reaparece con la sesión, perfiles y turno de la instancia original.
+   - El guard es de equipo (`Global`), no de usuario ni de sesión, así que también funciona si abre otra persona con otro usuario de Windows. El agente no se tocó: cada usuario de la PC necesita su propio proceso.
+   - En Linux/macOS se mantiene el comportamiento anterior para no dejar ventanas atrapadas.
+   - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+
 ## `CashView.axaml`
 
 - El error que vio Lumy era en realidad la copia vieja (`2.txt`) que VS Code sobrescribió en disco el 23:36: tenía un `2` suelto, `FontWight` y `{Binding TotalSalesText}` (inexistente).
@@ -100,3 +109,5 @@
 - Probar que un producto con stock 5 genera 5 casillas, que al marcarlas no baja el número de casillas y que al marcar la última diga «Agotado: producto».
 - En una instalación nueva, verificar que aparecen el logo Zona Gamer fijo (sin **CC** y sin pestaña Marca), el QR de Banco Fie y que suena Bitter Sweet Symphony al agotarse el tiempo de un billar/consola. Cambiar la canción en Ajustes → Alarma y comprobar que el cambio se conserva.
 - Seguir `docs/PROTECCION_CLIENTES.md` para crear la cuenta estándar de clientes y dejar la cuenta administradora del dueño con contraseña.
+- Con la central abierta e iniciada sesión, abrir el acceso **CyberCafe-Control Servidor** dos o más veces: debe aparecer siempre la misma ventana con los perfiles y el turno ya cargados; no debe aparecer un login nuevo ni un segundo proceso en el Administrador de tareas.
+- Probar lo mismo desde otro usuario de Windows: la segunda apertura debe traer al frente la central de la sesión original.
