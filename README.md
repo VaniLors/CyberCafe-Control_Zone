@@ -118,8 +118,8 @@ Si quieres un `setup.exe` con una ventanita que pregunte **Servidor** o **Client
 ```
 
 El script publica las dos aplicaciones y genera
-`instalador\CyberCafe-Control v1.0.0.exe`, además de copiarlo a
-`Documentos\CyberCafe-Control v1.0.0.exe`. Durante la instalación se elige
+`instalador\CyberCafe-Control v1.0.1.exe`, además de copiarlo a
+`Documentos\CyberCafe-Control v1.0.1.exe`. Durante la instalación se elige
 **Servidor (central)** o **Cliente (PC)**; el instalador copia solo los archivos de ese
 papel, crea el acceso directo `CyberCafe-Control Servidor` / `CyberCafe-Control Agente`
 y lo agrega al arranque de Windows para todos los usuarios. La opción Servidor también
@@ -549,7 +549,7 @@ Cubren, entre otras cosas:
 
 ## 13. Estado y siguientes pasos
 
-Esta es la **versión 1.0.0**, apta para uso en el local después de probarla en las PCs
+Esta es la **versión 1.0.1**, apta para uso en el local después de probarla en las PCs
 reales. Siguientes iteraciones naturales:
 
 - Cuentas de clientes, tarjetas prepagas y crédito (“fiado”).

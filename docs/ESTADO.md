@@ -1,10 +1,9 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-11-27 · Estado: **versión final (`1.0.0`)**
+Última actualización: 2026-11-29 · Estado: **versión final (`1.0.1`)**
 
-> El repo ya contiene el arreglo de **instancia única de la central** (detalle 8 de
-> `docs/PENDIENTE.md`), pero el instalador entregado sigue siendo `v1.0.0`. Lumy pidió
-> esperar su orden para publicar `v1.0.1`; no se regeneró ni reemplazó el `.exe`.
+> Lumy dio la orden de despliegue y la v1.0.1 ya está publicada en Documentos.
+> El repo, el instalador y la documentación quedan alineados en esa versión.
 
 ## Lo que ya está terminado
 
@@ -134,7 +133,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `1.0.0`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.0.1`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -144,29 +143,31 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 79 pruebas correctas
+# 88 pruebas correctas
 ```
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue 1.0.0
+## Despliegue 1.0.1
 
 Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
-porque aquí solo se puede verificar compilación, pruebas y el servidor HTTP; la interfaz
-de Windows y la bandeja no se pueden validar en Linux.
+porque aquí solo se puede verificar compilación, pruebas, el servidor HTTP y la
+instalación silenciosa bajo Wine; la interfaz de Windows, el sonido MCI real, la captura
+GDI real y las ACL NTFS no se pueden validar en Linux.
 
 ### Instalador final
 
-La entrega es un solo `CyberCafe-Control v1.0.0.exe` (Inno Setup 6.7.4), compilado con
+La entrega es un solo `CyberCafe-Control v1.0.1.exe` (Inno Setup 6.7.4), compilado con
 `-SelfContained`: **trae el runtime .NET 10 dentro**, así que no hay que instalar nada
-más en ninguna PC. Se deja en `/home/vanilors/Documentos/CyberCafe-Control v1.0.0.exe`
-y en `instalador/CyberCafe-Control v1.0.0.exe`. SHA256:
-`057e16fe4cd41a3f5c4f7570146537f9297ef231267dae937beec03115411963`. El instalador
-anterior `CyberCafe-Setup.exe` se borró. Ya no se generan ZIPs. Probado en modo
-silencioso con los componentes **Servidor** y **Cliente**: extrae los `.exe`, crea los
-accesos `CyberCafe-Control Servidor` / `CyberCafe-Control Agente` y el arranque
-automático para todos los usuarios.
+más en ninguna PC. Se deja en `/home/vanilors/Documentos/CyberCafe-Control v1.0.1.exe`
+y en `instalador/CyberCafe-Control v1.0.1.exe`. Tamaño: `121006440` bytes. SHA256:
+`b75a2b91a56d679465bc6584c1e76b3bb051c801143fcdbc61d38a6c276f168c`. El instalador
+anterior `CyberCafe-Control v1.0.0.exe` se movió a `/tmp/opencode/respaldos`. Ya no se
+generan ZIPs. Probado en modo silencioso bajo Wine con los componentes **Servidor** y
+**Cliente**: extrae los `.exe`, crea los accesos `CyberCafe-Control Servidor` /
+`CyberCafe-Control Agente` y el arranque automático para todos los usuarios; el rol
+Servidor ejecuta `netsh` e `icacls` con exit 0.
 
 El instalador incluye, sin copias manuales:
 
@@ -181,7 +182,7 @@ copian solo la primera vez, para no sobrescribir lo que el dueño cambie o quite
 
 En Windows, en la PC del dueño:
 
-1. Ejecutar `CyberCafe-Control v1.0.0.exe` eligiendo **Servidor**. Abre el puerto 5080,
+1. Ejecutar `CyberCafe-Control v1.0.1.exe` eligiendo **Servidor**. Abre el puerto 5080,
    crea los accesos y arranca la central automáticamente.
 2. Entrar con dueño `admin` (o personal `1234`) y revisar Perfiles y Pagos QR antes de
    abrir el primer turno. Cambia la clave del dueño.
@@ -229,7 +230,7 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
     `SQLite Error 8`. Ejecutar `Reparar permisos.ps1` como Administrador y verificar que el
     turno sigue abierto y que ahora sí cierra.
 
-### NO incluido en 1.0.0
+### NO incluido en 1.0.1
 
 - Impresión directa (solo PDF; el dueño lo imprime manualmente).
 - Integración real con pasarela QR (el QR se registra como medio de pago).
@@ -238,10 +239,6 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
 - Cuentas de clientes, tarjetas prepagas y crédito (“fiado”).
 - Cola local en el agente para operar sin central.
 - Migraciones de EF Core (la base se crea y se ajusta sola al arrancar).
-- Monitoreo de pantalla, avisos de actividad y cambio de máquina con la sesión activa
-  (agregados en el repo para v1.0.1; todavía no están en el instalador de v1.0.0).
-- Mensaje accionable y reparación de permisos para el error `SQLITE_READONLY` al cerrar
-  turno (agregados en el repo para v1.0.1; el instalador de v1.0.0 no los trae).
 
 ## Comandos para retomar
 

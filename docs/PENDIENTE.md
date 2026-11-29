@@ -23,7 +23,7 @@
    - El botón `+ Otro servicio` desapareció de Caja y turnos y pasó al nuevo módulo **Otros servicios**, ubicado debajo de Consolas en la navegación. El módulo muestra hora, concepto, detalle y monto de cada cobro suelto del turno, total y sus botones **+ Otro servicio** y **Generar PDF**.
    - Los cuatro módulos (PC, Billar, Consolas y Otros servicios) tienen **Generar PDF**. Cada PDF es A4 con el historial **solo de ese módulo** del turno abierto; Caja y turnos mantiene su PDF del historial completo.
    - Las ventas manuales llegan al detalle como `Kind = "Otro servicio"` y `ShiftActivityView` expone `ResourceType`/`SessionId` opcionales para filtrar sin mezclar módulos.
-   - Lumy pidió **no generar más ZIP**: el cierre será directamente con el instalador Inno Setup (`scripts\compilar-instalador.ps1` → `instalador\CyberCafe-Control v1.0.0.exe`).
+   - Lumy pidió **no generar más ZIP**: el cierre fue directamente con el instalador Inno Setup (`scripts\compilar-instalador.ps1` → `instalador\CyberCafe-Control v1.0.1.exe`).
 
 5. **PDF de Caja más claro y casillas de Productos por stock** — resuelto el 2026-11-27.
    - El PDF general de Caja y turnos ahora muestra **hora de entrada y hora de salida**, un resumen sencillo y una sección **HISTORIAL DEL TURNO** con lo que pidieron o compraron **en orden descendente**. Se quitó la lista técnica de movimientos de ese historial; los títulos de ventas de productos muestran el producto (`2× Cerveza`).
@@ -38,60 +38,60 @@
 7. **Logo fijo y nombre del instalador** — resuelto el 2026-11-27.
    - Se quitó la pestaña **Marca** de Ajustes y sus comandos de elegir/quitar/guardar logo. El logo `Logo_Zona-Gamer.png` queda fijo en central y cliente.
    - El agente lleva el mismo PNG como `EmbeddedResource`; si no hay caché o la central no responde, usa ese recurso y nunca dibuja el monograma **CC**. Tampoco vuelve a CC al cambiar la configuración del agente.
-   - El instalador se llama `CyberCafe-Control v1.0.0.exe` y el nombre mostrado al instalar es `CyberCafe-Control` versión `1.0.0`. Se borró `CyberCafe-Setup.exe`.
+   - El instalador se llama `CyberCafe-Control v1.0.1.exe` y el nombre mostrado al instalar es `CyberCafe-Control` versión `1.0.1`. Se borró `CyberCafe-Setup.exe`.
    - El arranque sigue en `commonstartup` para todos los usuarios. No se puede garantizar que un administrador de Windows no lo desactive; se documentó la limitación en `docs/ESTADO.md` y `docs/PROTECCION_CLIENTES.md`.
 
-8. **Múltiples instancias de la central** — corregido en el código el 2026-11-28, **pendiente de desplegar en v1.0.1**.
+8. **Múltiples instancias de la central** — corregido en el código el 2026-11-28, **desplegado en v1.0.1 el 2026-11-29**.
    - Lumy abrió la central y otra persona la abrió otra vez; aparecía una ventana nueva sin los perfiles de la sesión ya iniciada, solo con la contraseña.
    - Causa: cada proceso creaba su propio `AppServices`, bandeja y `LoginWindow`, sin saber que ya existía otra central.
    - Fix: `Program.Main` toma un mutex global de Windows antes de crear la aplicación. Si ya hay una central, la segunda apertura avisa mediante un evento global, muestra/activa la ventana existente y termina sin crear servicios, bandeja ni ventanas.
    - La señal se atiende en el hilo de la interfaz con `ShowMainWindow()`, la misma ruta del icono de bandeja. Si la ventana estaba oculta, reaparece con la sesión, perfiles y turno de la instancia original.
    - El guard es de equipo (`Global`), no de usuario ni de sesión, así que también funciona si abre otra persona con otro usuario de Windows. El agente no se tocó: cada usuario de la PC necesita su propio proceso.
    - En Linux/macOS se mantiene el comportamiento anterior para no dejar ventanas atrapadas.
-   - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+   - Desplegado en v1.0.1 el 2026-11-29 con la orden de Lumy: se regeneró el instalador, se cambió la versión y se dejó el `.exe` en Documentos.
 
-9. **Icono del programa con el logo Zona Gamer** — corregido en el código el 2026-11-29, **pendiente de desplegar en v1.0.1**.
+9. **Icono del programa con el logo Zona Gamer** — corregido en el código el 2026-11-29, **desplegado en v1.0.1 el 2026-11-29**.
    - Lumy pidió que `Logo_Zona-Gamer.png` sea el icono de la app, visible al ejecutarla y al fijarla en la barra de tareas.
    - El PNG se convirtió a `Assets\zona-gamer.ico` con tamaños 16, 24, 32, 48, 64, 128 y 256 px, con el logo centrado y fondo transparente. Ese mismo archivo se usa en central y agente.
    - Los `.csproj` llevan `<ApplicationIcon>`, así que el icono queda incrustado en los `.exe` (barra de tareas, Administrador de tareas y propiedades del archivo).
    - `App.axaml` aplica el icono a todas las ventanas desde el estilo global de `Window`, incluidos los diálogos; la bandeja sigue usando el mismo `.ico`.
    - `instalar.iss` añade `IconFilename` a los cuatro accesos (Menú Inicio e Inicio), para que el icono del logo se vea también en los accesos directos.
-   - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+   - Desplegado en v1.0.1 el 2026-11-29 con la orden de Lumy: se regeneró el instalador, se cambió la versión y se dejó el `.exe` en Documentos.
 
-10. **Error `MciSendString` al reproducir la alarma** — corregido en el código el 2026-11-29, **pendiente de desplegar en v1.0.1**.
+10. **Error `MciSendString` al reproducir la alarma** — corregido en el código el 2026-11-29, **desplegado en v1.0.1 el 2026-11-29**.
     - Lumy capturó: `Unable to find an entry point named 'MciSendString' in DLL 'winmm.dll'. Se usa el timbre de respaldo.`
     - Causa: la función exportada por `winmm.dll` se llama **`mciSendStringW`** (eme minúscula). El `DllImport` dejaba que .NET añadiera la `W` al nombre C# `MciSendString`, buscaba `MciSendStringW` y Windows no la encontraba. Por eso siempre caía al WAV de respaldo, aunque el MP3 fuera válido.
     - Fix: `DllImport` con `EntryPoint = "mciSendStringW"` y `ExactSpelling = true`. `PlaySound` también quedó fijado a `PlaySoundW` para evitar el mismo problema de mayúsculas.
     - El timbre de respaldo sigue activo para los casos reales de falta de codec MPEG (ediciones N o PCs sin *Media Feature Pack*) y para cualquier otro fallo de audio.
     - Se añadieron dos pruebas que verifican los `EntryPoint` exactos, para que el error no vuelva a aparecer.
     - Se validaron los 4 MP3 de `Descargas` antes de descartarlos: todos `mp3`, 48 kHz, estéreo, de 2.5 a 4.4 MB y decodifican completos. El fallo era del entry point, no del archivo.
-    - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+    - Desplegado en v1.0.1 el 2026-11-29 con la orden de Lumy: se regeneró el instalador, se cambió la versión y se dejó el `.exe` en Documentos.
 
-11. **Monitoreo de pantalla del agente** — agregado en el código el 2026-11-29, **pendiente de desplegar en v1.0.1**.
+11. **Monitoreo de pantalla del agente** — agregado en el código el 2026-11-29, **desplegado en v1.0.1 el 2026-11-29**.
     - Lumy pidió que, al abrir una PC desde el módulo de PCs, pueda verse qué está haciendo el cliente en la pantalla y dejar constancia de actividades a revisar.
     - Nuevo comando `StartMonitoring`/`StopMonitoring` de la central al agente. El agente captura el escritorio con GDI + SkiaSharp cada 2 segundos y envía un PNG por HTTP a `/agent-screen/frame`, autenticado con la clave de agente.
     - Las imágenes viven solo en memoria (`ScreenMonitorService`); no se guardan en disco ni viajan dentro de SignalR. Al cerrar la ventana de monitoreo, bloquear la PC, reiniciar, apagar o suspender, el agente deja de capturar.
     - En la ventana **Ver pantalla** se muestran la imagen en vivo, la hora del último fotograma, la aplicación en primer plano y un botón **Marcar actividad**. Si aparece un proceso a revisar (Administrador de tareas, CMD, PowerShell, regedit, etc.) se escribe una auditoría `actividad-a-revisar` una sola vez por cambio de proceso.
     - El aviso es para revisión humana: no bloquea la PC ni intenta ocultar lo que hace el cliente.
-    - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+    - Desplegado en v1.0.1 el 2026-11-29 con la orden de Lumy: se regeneró el instalador, se cambió la versión y se dejó el `.exe` en Documentos.
 
-12. **Cambiar de PC, billar o consola sin perder el tiempo** — agregado en el código el 2026-11-29, **pendiente de desplegar en v1.0.1**.
+12. **Cambiar de PC, billar o consola sin perder el tiempo** — agregado en el código el 2026-11-29, **desplegado en v1.0.1 el 2026-11-29**.
     - Lumy pidió mover la sesión cuando el cliente cambia de máquina por comodidad u otro motivo: PC-01 a PC-12, de un billar a otro o de una consola a otra.
     - Al abrir una máquina con sesión activa aparece el botón del módulo: **Cambiar PC** en PCs, **Cambiar billar** en Billar y **Cambiar consola** en Consolas. Cada botón solo ofrece destinos de su mismo módulo, libres y (en PCs) con agente conectado.
     - `MoveSessionAsync` cambia `ResourceId` dentro del mismo bloqueo de la central, conserva inicio, fin previsto, minutos, prepago y tarifa congelada. No crea una venta nueva: el cobro final sigue siendo el de la sesión original.
     - En PCs, la máquina de origen recibe `Lock` y el destino recibe `StartSession` con el mismo `SessionId` y el tiempo ya calculado; se registra una auditoría `sesion-movida` con el origen y el destino.
     - Se rechaza mover a una máquina ocupada, desactivada, de otro módulo o sin agente en el caso de PCs.
-    - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+    - Desplegado en v1.0.1 el 2026-11-29 con la orden de Lumy: se regeneró el instalador, se cambió la versión y se dejó el `.exe` en Documentos.
 
-13. **SQLite Error 8 al cerrar el turno como dueño** — mitigado en el código el 2026-11-29, **pendiente de desplegar en v1.0.1**.
+13. **SQLite Error 8 al cerrar el turno como dueño** — mitigado en el código el 2026-11-29, **desplegado en v1.0.1 el 2026-11-29**.
     - Lumy reportó: `No se pudo cerrar el turno: SQLite Error 8: 'attempt to write a readonly database'.` después de 5 horas de uso normal.
     - El perfil de dueño solo cambia la autorización; no cambia la conexión ni abre la base en modo lectura. El repo no usa `Mode=ReadOnly`, WAL ni `query_only`: el error viene de fuera (Windows u otro proceso).
     - Causas probables: el archivo o la carpeta `C:\ProgramData\CyberCafe` quedaron con atributo/ACL de solo lectura (por ejemplo, la base la creó un Administrador y después la abrió un usuario estándar), o un antivirus, Copia Segura / OneDrive o una restauración reemplazó `cybercafe.db` mientras la central seguía abierta y con conexiones en pool.
     - Fix en código: `CloseShiftAsync` detecta el error aunque venga envuelto en `DbUpdateException` (EF Core lo oculta como `InnerException`) y lo convierte en un `OperationResult.Fail` con mensaje claro, la ruta exacta, el estado revisado (atributo y carpeta escribible) y pasos concretos. Antes se mostraba el texto crudo de SQLite. El detalle técnico sigue yendo al log de `C:\ProgramData\CyberCafe\logs`.
     - El turno **no queda cerrado a medias**: `SaveChangesAsync` es una sola transacción y falla antes de marcar el cierre; no se pierde ninguna venta. Solo hay que corregir permisos y repetir el cierre.
     - `scripts/instalar.iss` ahora crea `%ProgramData%\CyberCafe` con permiso `users-modify` y aplica `icacls` también en actualizaciones; se instala además el script `Reparar permisos.ps1`.
-    - Para una PC ya instalada con v1.0.0: cerrar la central, ejecutar como Administrador `Reparar permisos.ps1` (o `scripts/reparar-permisos.ps1` desde el repo) y volver a abrir. El script solo quita el atributo de solo lectura a los archivos de la base y da permiso de escritura a Users; no toca datos ni reportes.
-    - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+    - Para una PC ya instalada con v1.0.0 o anterior: cerrar la central, ejecutar como Administrador `Reparar permisos.ps1` (o `scripts/reparar-permisos.ps1` desde el repo) y volver a abrir. El script solo quita el atributo de solo lectura a los archivos de la base y da permiso de escritura a Users; no toca datos ni reportes.
+    - Desplegado en v1.0.1 el 2026-11-29 con la orden de Lumy: se regeneró el instalador, se cambió la versión y se dejó el `.exe` en Documentos.
 
 ## `CashView.axaml`
 
@@ -107,14 +107,16 @@
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 
-## Entrega final (2026-11-27)
+## Entrega final (2026-11-29)
 
-- `CyberCafe-Control v1.0.0.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
-- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.0.exe`.
-- El instalador anterior `CyberCafe-Setup.exe` se borró de Documentos y de `instalador/`.
-- SHA256: `057e16fe4cd41a3f5c4f7570146537f9297ef231267dae937beec03115411963`.
-- Instalación silenciosa probada para Servidor y Cliente; el cliente crea el acceso
-  `CyberCafe-Control Agente` en `ProgramData\...\StartUp`, así que arranca para
+- `CyberCafe-Control v1.0.1.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.1.exe`.
+- El instalador anterior `CyberCafe-Control v1.0.0.exe` se movió a
+  `/tmp/opencode/respaldos`; ya no queda en Documentos ni en `instalador/`.
+- Tamaño: `121006440` bytes.
+- SHA256: `b75a2b91a56d679465bc6584c1e76b3bb051c801143fcdbc61d38a6c276f168c`.
+- Instalación silenciosa probada bajo Wine para Servidor y Cliente; el cliente crea el
+  acceso `CyberCafe-Control Agente` en `ProgramData\...\StartUp`, así que arranca para
   cualquier usuario de la PC. Un usuario estándar no puede desactivarlo para todos;
   un administrador de Windows sí, y eso no se puede impedir de forma fiable.
 - Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
@@ -133,7 +135,9 @@
 
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
 - `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 88/88 (incluye las pruebas nuevas de `mciSendStringW`, cambio de máquina, monitoreo de pantalla y dos regresiones de `SQLITE_READONLY`, una con la base física abierta en modo solo lectura).
-- Instalador `CyberCafe-Control v1.0.0.exe` intacto en Documentos; sin regenerar ni cambiar de versión.
+- Instalador `CyberCafe-Control v1.0.1.exe` en Documentos; SHA256
+  `b75a2b91a56d679465bc6584c1e76b3bb051c801143fcdbc61d38a6c276f168c`. La v1.0.0 quedó
+  respaldada en `/tmp/opencode/respaldos`.
 
 ## Cambio visual (2026-11-24)
 
