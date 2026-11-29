@@ -83,6 +83,16 @@
     - Se rechaza mover a una máquina ocupada, desactivada, de otro módulo o sin agente en el caso de PCs.
     - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
 
+13. **SQLite Error 8 al cerrar el turno como dueño** — mitigado en el código el 2026-11-29, **pendiente de desplegar en v1.0.1**.
+    - Lumy reportó: `No se pudo cerrar el turno: SQLite Error 8: 'attempt to write a readonly database'.` después de 5 horas de uso normal.
+    - El perfil de dueño solo cambia la autorización; no cambia la conexión ni abre la base en modo lectura. El repo no usa `Mode=ReadOnly`, WAL ni `query_only`: el error viene de fuera (Windows u otro proceso).
+    - Causas probables: el archivo o la carpeta `C:\ProgramData\CyberCafe` quedaron con atributo/ACL de solo lectura (por ejemplo, la base la creó un Administrador y después la abrió un usuario estándar), o un antivirus, Copia Segura / OneDrive o una restauración reemplazó `cybercafe.db` mientras la central seguía abierta y con conexiones en pool.
+    - Fix en código: `CloseShiftAsync` detecta el error aunque venga envuelto en `DbUpdateException` (EF Core lo oculta como `InnerException`) y lo convierte en un `OperationResult.Fail` con mensaje claro, la ruta exacta, el estado revisado (atributo y carpeta escribible) y pasos concretos. Antes se mostraba el texto crudo de SQLite. El detalle técnico sigue yendo al log de `C:\ProgramData\CyberCafe\logs`.
+    - El turno **no queda cerrado a medias**: `SaveChangesAsync` es una sola transacción y falla antes de marcar el cierre; no se pierde ninguna venta. Solo hay que corregir permisos y repetir el cierre.
+    - `scripts/instalar.iss` ahora crea `%ProgramData%\CyberCafe` con permiso `users-modify` y aplica `icacls` también en actualizaciones; se instala además el script `Reparar permisos.ps1`.
+    - Para una PC ya instalada con v1.0.0: cerrar la central, ejecutar como Administrador `Reparar permisos.ps1` (o `scripts/reparar-permisos.ps1` desde el repo) y volver a abrir. El script solo quita el atributo de solo lectura a los archivos de la base y da permiso de escritura a Users; no toca datos ni reportes.
+    - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+
 ## `CashView.axaml`
 
 - El error que vio Lumy era en realidad la copia vieja (`2.txt`) que VS Code sobrescribió en disco el 23:36: tenía un `2` suelto, `FontWight` y `{Binding TotalSalesText}` (inexistente).
@@ -122,7 +132,7 @@
 ## Estado al guardar (2026-11-29)
 
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 85/85 (incluye las pruebas nuevas de `mciSendStringW`, cambio de máquina y monitoreo de pantalla).
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 88/88 (incluye las pruebas nuevas de `mciSendStringW`, cambio de máquina, monitoreo de pantalla y dos regresiones de `SQLITE_READONLY`, una con la base física abierta en modo solo lectura).
 - Instalador `CyberCafe-Control v1.0.0.exe` intacto en Documentos; sin regenerar ni cambiar de versión.
 
 ## Cambio visual (2026-11-24)
@@ -154,3 +164,4 @@
 - En Ajustes → Alarma → **Probar sonido** con el MP3 de Bitter Sweet Symphony: no debe aparecer el error `MciSendString`; debe sonar el MP3. Si la PC no tiene codec MPEG, debe aparecer solo el aviso de codec y sonar el timbre WAV de respaldo.
 - Abrir una PC desde el módulo de PCs y pulsar **Ver pantalla**: debe iniciar el monitoreo y mostrar la imagen en vivo cada 2 segundos; al cerrar esa ventana debe dejar de capturar. Probar **Marcar actividad** y comprobar que queda en el historial del turno.
 - Con sesiones activas, probar **Cambiar PC**, **Cambiar billar** y **Cambiar consola**: el tiempo restante y el cobro deben ser los mismos en la nueva máquina; la PC origen debe quedar bloqueada y la destino con la sesión. Verificar que no aparece un cobro nuevo y que el historial muestra `sesion-movida`.
+- Para reproducir el error de permisos a propósito: cerrar la central, poner `C:\ProgramData\CyberCafe\cybercafe.db` en solo lectura, abrir la central e intentar cerrar un turno. Debe aparecer el aviso nuevo con la ruta y los pasos, **no** el texto `SQLite Error 8`. Luego ejecutar `Reparar permisos.ps1` como Administrador y confirmar que el cierre funciona y que el turno sigue abierto hasta que el aviso desaparece.

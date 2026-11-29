@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using CyberCafe.Contracts;
+using CyberCafe.Data;
 using CyberCafe.Desktop.Services;
 using CyberCafe.Desktop.ViewModels;
 
@@ -106,7 +107,7 @@ public partial class CloseShiftWindow : Window
         }
         catch (Exception ex)
         {
-            ShowError($"No se pudo cerrar el turno: {ex.Message}");
+            ShowError(DatabaseDiagnostics.FriendlyWriteError(ex, action: "el cierre del turno"));
         }
         finally
         {

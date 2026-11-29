@@ -224,6 +224,10 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
 11. Probar **Cambiar PC / Cambiar billar / Cambiar consola** con sesiones activas: el tiempo
     y el cobro deben viajar a la nueva máquina, sin venta nueva, y la PC origen debe quedar
     bloqueada. Comprobar la auditoría `sesion-movida`.
+12. Probar el aviso de base de datos de solo lectura: poner `cybercafe.db` en solo lectura,
+    cerrar un turno y confirmar que aparece el mensaje con la ruta y los pasos, sin el texto
+    `SQLite Error 8`. Ejecutar `Reparar permisos.ps1` como Administrador y verificar que el
+    turno sigue abierto y que ahora sí cierra.
 
 ### NO incluido en 1.0.0
 
@@ -236,6 +240,8 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
 - Migraciones de EF Core (la base se crea y se ajusta sola al arrancar).
 - Monitoreo de pantalla, avisos de actividad y cambio de máquina con la sesión activa
   (agregados en el repo para v1.0.1; todavía no están en el instalador de v1.0.0).
+- Mensaje accionable y reparación de permisos para el error `SQLITE_READONLY` al cerrar
+  turno (agregados en el repo para v1.0.1; el instalador de v1.0.0 no los trae).
 
 ## Comandos para retomar
 

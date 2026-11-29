@@ -1602,6 +1602,65 @@ public class CentralServiceTests
                        message.Args[0] is AgentCommand { Type: AgentCommandType.StopMonitoring });
     }
 
+    [Fact]
+    public async Task Cerrar_turno_con_base_solo_lectura_devuelve_mensaje_claro_y_no_cierra_el_turno()
+    {
+        var directory = Path.Combine(
+            Path.GetTempPath(),
+            $"cybercafe-readonly-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "cybercafe.db");
+
+        var writable = await TestDbFactory.CreateFileAsync(path);
+        int ownerId;
+        int shiftId;
+        try
+        {
+            ownerId = await GetEmployeeIdAsync(writable, "Dueño");
+            var writableService = new CentralService(
+                writable,
+                new AgentRegistry(),
+                new CapturingHubContext(),
+                new TestTimeProvider(Start),
+                NullLogger<CentralService>.Instance,
+                new ProductImageStore(),
+                new ScreenMonitorService());
+
+            var opened = await writableService.OpenShiftAsync(new OpenShiftRequest(ownerId, 100m));
+            Assert.True(opened.Success, opened.Message);
+            shiftId = (await writableService.GetSnapshotAsync(ownerId)).CurrentShift!.ShiftId;
+        }
+        finally
+        {
+            await writable.DisposeAsync();
+        }
+
+        var readOnly = TestDbFactory.CreateReadOnly(path);
+        try
+        {
+            var service = new CentralService(
+                readOnly,
+                new AgentRegistry(),
+                new CapturingHubContext(),
+                new TestTimeProvider(Start),
+                NullLogger<CentralService>.Instance,
+                new ProductImageStore(),
+                new ScreenMonitorService());
+
+            var result = await service.CloseShiftAsync(new CloseShiftRequest(shiftId, 100m), ownerId);
+
+            Assert.False(result.Success);
+            Assert.Contains("solo lectura", result.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("turno sigue abierto", result.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("SQLite Error 8", result.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await readOnly.DisposeAsync();
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     private static async Task<Fixture> CreateFixtureAsync(
         ProductImageStore? images = null,
         SoundFileStore? sounds = null)

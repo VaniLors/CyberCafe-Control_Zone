@@ -48,6 +48,51 @@ internal sealed class TestDbFactory : IDbContextFactory<CafeDbContext>, IAsyncDi
         return factory;
     }
 
+    /// <summary>Base física para probar fallos reales de escritura de SQLite.</summary>
+    public static async Task<TestDbFactory> CreateFileAsync(string path)
+    {
+        var builder = new SqliteConnectionStringBuilder
+        {
+            DataSource = path,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            Pooling = false,
+        };
+
+        var connection = new SqliteConnection(builder.ToString());
+        await connection.OpenAsync();
+
+        var options = new DbContextOptionsBuilder<CafeDbContext>()
+            .UseSqlite(connection)
+            .Options;
+
+        var factory = new TestDbFactory(connection, options);
+
+        await using var db = factory.CreateDbContext();
+        await DatabaseInitializer.InitializeAsync(db, seedDefaultAssets: false);
+
+        return factory;
+    }
+
+    /// <summary>Abre la misma base en modo de solo lectura, como haría un permiso mal puesto.</summary>
+    public static TestDbFactory CreateReadOnly(string path)
+    {
+        var builder = new SqliteConnectionStringBuilder
+        {
+            DataSource = path,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false,
+        };
+
+        var connection = new SqliteConnection(builder.ToString());
+        connection.Open();
+
+        var options = new DbContextOptionsBuilder<CafeDbContext>()
+            .UseSqlite(connection)
+            .Options;
+
+        return new TestDbFactory(connection, options);
+    }
+
     public CafeDbContext CreateDbContext() => new(_options);
 
     public Task<CafeDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default)

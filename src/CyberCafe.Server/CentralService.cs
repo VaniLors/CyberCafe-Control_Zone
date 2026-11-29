@@ -324,6 +324,18 @@ public sealed class CentralService
                 $"Turno cerrado. Total vendido {Money(summary.TotalSales)} Bs · Esperado en caja {Money(summary.ExpectedCash)} Bs · {differenceText}{handoffText}.",
                 shift.Id);
         }
+        catch (Exception ex) when (DatabaseDiagnostics.IsReadOnlyError(ex))
+        {
+            var path = AppPaths.DatabasePath;
+            _logger.LogError(
+                ex,
+                "No se pudo cerrar el turno {ShiftId}: SQLite readonly. {Diagnostics}",
+                request.ShiftId,
+                DatabaseDiagnostics.Inspect(path));
+
+            return OperationResult.Fail(
+                DatabaseDiagnostics.FriendlyWriteError(ex, path, "el cierre del turno"));
+        }
         finally
         {
             _gate.Release();
