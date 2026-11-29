@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Net.Http.Json;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -18,6 +19,7 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
 {
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("es-BO");
     private const string DefaultLogoResource = "CyberCafe.Agent.Assets.logo-zona-gamer.png";
+    private static readonly HttpClient ScreenHttpClient = new() { Timeout = TimeSpan.FromSeconds(10) };
 
     /// <summary>
     /// Logo Zona Gamer incluido en el propio agente. Se usa si no hay logo cacheado
@@ -27,13 +29,17 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
 
     private readonly AgentConfigStore _store;
     private readonly AgentLogoStore _logos;
+    private readonly ScreenCaptureService _capture;
     private readonly DispatcherTimer _timer;
 
     private AgentConfig _config;
     private CancellationTokenSource? _cts;
     private Task? _loop;
+    private CancellationTokenSource? _monitorCts;
+    private Task? _monitorLoop;
     private HubConnection? _connection;
     private bool _started;
+    private bool _monitoring;
     private bool _disposed;
 
     private AgentRuntimeState _state = AgentRuntimeState.Locked;
@@ -60,6 +66,7 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
         _store = store;
         _config = config;
         _logos = logoStore ?? new AgentLogoStore(store);
+        _capture = new ScreenCaptureService();
 
         RestoreState();
         var cached = _logos.GetCached();
@@ -286,6 +293,7 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
     {
         _timer.Stop();
         _started = false;
+        await StopScreenMonitorAsync();
 
         var cts = _cts;
         _cts = null;
@@ -570,7 +578,16 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
                 _message = command.Message;
                 break;
 
+            case AgentCommandType.StartMonitoring:
+                StartScreenMonitor();
+                break;
+
+            case AgentCommandType.StopMonitoring:
+                StopScreenMonitor();
+                break;
+
             case AgentCommandType.Restart:
+                StopScreenMonitor();
                 _message = string.IsNullOrWhiteSpace(command.Message)
                     ? "Reiniciando el equipo…"
                     : command.Message;
@@ -580,6 +597,7 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
                 return;
 
             case AgentCommandType.Shutdown:
+                StopScreenMonitor();
                 _message = string.IsNullOrWhiteSpace(command.Message)
                     ? "Apagando el equipo…"
                     : command.Message;
@@ -589,6 +607,7 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
                 return;
 
             case AgentCommandType.Suspend:
+                StopScreenMonitor();
                 _message = string.IsNullOrWhiteSpace(command.Message)
                     ? "Suspendiendo el equipo…"
                     : command.Message;
@@ -602,8 +621,99 @@ public sealed class AgentRuntime : ObservableObject, IAsyncDisposable
         Persist();
     }
 
+    private void StartScreenMonitor()
+    {
+        if (_monitoring)
+        {
+            return;
+        }
+
+        _monitoring = true;
+        _monitorCts = CancellationTokenSource.CreateLinkedTokenSource(
+            _cts?.Token ?? CancellationToken.None);
+        _monitorLoop = Task.Run(() => MonitorLoopAsync(_monitorCts.Token));
+    }
+
+    private void StopScreenMonitor()
+    {
+        if (!_monitoring)
+        {
+            return;
+        }
+
+        _monitoring = false;
+        _monitorCts?.Cancel();
+    }
+
+    private async Task StopScreenMonitorAsync()
+    {
+        StopScreenMonitor();
+
+        if (_monitorLoop is not null)
+        {
+            try
+            {
+                await _monitorLoop;
+            }
+            catch (OperationCanceledException)
+            {
+                // Esperado al detener el monitoreo.
+            }
+        }
+
+        _monitorLoop = null;
+        _monitorCts?.Dispose();
+        _monitorCts = null;
+    }
+
+    private async Task MonitorLoopAsync(CancellationToken token)
+    {
+        while (!token.IsCancellationRequested && _monitoring)
+        {
+            try
+            {
+                var capture = _capture.Capture();
+                if (capture is not null)
+                {
+                    var upload = new AgentScreenFrameUpload(
+                        _config.ResourceCode,
+                        _config.AgentKey,
+                        capture.Png,
+                        DateTimeOffset.UtcNow,
+                        capture.ForegroundProcess,
+                        capture.WindowTitle);
+
+                    using var response = await ScreenHttpClient.PostAsJsonAsync(
+                        $"{_config.BaseUrl}{AgentRoutes.ScreenFrame}",
+                        upload,
+                        token);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch
+            {
+                // Si la red falla, se reintenta en el próximo intervalo.
+            }
+
+            try
+            {
+                await Task.Delay(
+                    TimeSpan.FromSeconds(AgentDefaults.ScreenFrameSeconds),
+                    token);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+        }
+    }
+
     private void SetLocked(string message)
     {
+        StopScreenMonitor();
         _state = AgentRuntimeState.Locked;
         _sessionId = null;
         _sessionStartedAt = null;

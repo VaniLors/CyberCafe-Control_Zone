@@ -218,6 +218,12 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
    descargado pide la clave de administrador del dueño.
 9. Probar que el agente aparece como `CyberCafe-Control Agente` en el arranque y que un
    usuario estándar no puede desactivarlo para todos.
+10. Abrir una PC con sesión y pulsar **Ver pantalla**: deben llegar fotogramas cada 2 s,
+    debe aparecer la aplicación en primer plano y **Marcar actividad** debe escribir una
+    auditoría. Al cerrar la ventana, el agente debe dejar de capturar.
+11. Probar **Cambiar PC / Cambiar billar / Cambiar consola** con sesiones activas: el tiempo
+    y el cobro deben viajar a la nueva máquina, sin venta nueva, y la PC origen debe quedar
+    bloqueada. Comprobar la auditoría `sesion-movida`.
 
 ### NO incluido en 1.0.0
 
@@ -228,6 +234,8 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
 - Cuentas de clientes, tarjetas prepagas y crédito (“fiado”).
 - Cola local en el agente para operar sin central.
 - Migraciones de EF Core (la base se crea y se ajusta sola al arrancar).
+- Monitoreo de pantalla, avisos de actividad y cambio de máquina con la sesión activa
+  (agregados en el repo para v1.0.1; todavía no están en el instalador de v1.0.0).
 
 ## Comandos para retomar
 

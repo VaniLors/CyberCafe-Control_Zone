@@ -21,6 +21,7 @@ public sealed class CentralHost : IAsyncDisposable
 
     public CentralService Service { get; private set; } = null!;
     public AgentRegistry Agents { get; private set; } = null!;
+    public ScreenMonitorService ScreenMonitor { get; private set; } = null!;
     public int Port { get; private set; } = AgentDefaults.DefaultPort;
     public string DatabasePath => AppPaths.DatabasePath;
 
@@ -61,6 +62,7 @@ public sealed class CentralHost : IAsyncDisposable
 
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<AgentRegistry>();
+        builder.Services.AddSingleton<ScreenMonitorService>();
         builder.Services.AddSingleton(new ProductImageStore());
         builder.Services.AddSingleton(new SoundFileStore());
         builder.Services.AddSingleton<CentralService>();
@@ -117,6 +119,40 @@ public sealed class CentralHost : IAsyncDisposable
             return Results.File(path, ContentTypeOf(path));
         });
 
+        // Fotogramas del monitoreo. Van por HTTP porque una imagen en SignalR
+        // sería demasiado pesada; la clave de agente evita que otro equipo inyecte pantallas.
+        app.MapPost(AgentRoutes.ScreenFrame, async Task<IResult> (
+            AgentScreenFrameUpload frame,
+            CentralService central,
+            AgentRegistry agents,
+            HttpContext http,
+            CancellationToken cancellationToken) =>
+        {
+            if (http.Request.ContentLength is > 4 * 1024 * 1024)
+            {
+                return Results.StatusCode(413);
+            }
+
+            if (string.IsNullOrWhiteSpace(frame.ResourceCode) || frame.Png is not { Length: > 0 })
+            {
+                return Results.BadRequest();
+            }
+
+            if (!await central.VerifyAgentKeyAsync(frame.AgentKey, cancellationToken))
+            {
+                return Results.Unauthorized();
+            }
+
+            var connection = agents.GetByCode(frame.ResourceCode);
+            if (connection is null)
+            {
+                return Results.Forbid();
+            }
+
+            await central.RecordScreenFrameAsync(frame, connection.ResourceId, cancellationToken);
+            return Results.Ok();
+        });
+
         app.MapHub<AgentHub>(AgentHubMethods.Route);
 
         await app.StartAsync(cancellationToken);
@@ -124,6 +160,7 @@ public sealed class CentralHost : IAsyncDisposable
         _app = app;
         Service = app.Services.GetRequiredService<CentralService>();
         Agents = app.Services.GetRequiredService<AgentRegistry>();
+        ScreenMonitor = app.Services.GetRequiredService<ScreenMonitorService>();
     }
 
     private static string ContentTypeOf(string path)

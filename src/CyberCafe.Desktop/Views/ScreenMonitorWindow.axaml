@@ -1,0 +1,77 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberCafe.Desktop.Views.ScreenMonitorWindow"
+        Title="Monitoreo de pantalla"
+        Width="1100"
+        Height="760"
+        MinWidth="820"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1220">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="22,18" RowSpacing="14">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Title}" FontSize="23" FontWeight="Bold" Foreground="#F8FAFC" />
+        <TextBlock Text="{Binding Subtitle}" Classes="muted" />
+      </StackPanel>
+      <Button Grid.Column="1"
+              Content="Cerrar"
+              Classes="ghost"
+              VerticalAlignment="Top"
+              Command="{Binding CloseCommand}" />
+    </Grid>
+
+    <Border Grid.Row="1"
+            Classes="card"
+            Padding="10"
+            Background="#050A12"
+            ClipToBounds="True">
+      <Panel>
+        <TextBlock Text="Sin imagen todavía"
+                   Classes="muted"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   IsVisible="{Binding !HasImage}" />
+        <Image Source="{Binding ScreenImage}"
+               Stretch="Uniform"
+               IsVisible="{Binding HasImage}" />
+      </Panel>
+    </Border>
+
+    <StackPanel Grid.Row="2" Spacing="10">
+      <Border Classes="soft" Padding="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding StatusText}"
+                       FontWeight="SemiBold"
+                       Foreground="#A5F3FC"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ActivityText}"
+                       Classes="muted"
+                       TextWrapping="Wrap"
+                       Foreground="#F87171"
+                       IsVisible="{Binding IsSuspicious}" />
+            <TextBlock Text="{Binding LastSeenText}" Classes="tiny" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Content="Iniciar monitoreo"
+                    Classes="primary"
+                    IsVisible="{Binding CanStart}"
+                    Command="{Binding StartCommand}" />
+            <Button Content="Detener monitoreo"
+                    Classes="ghost"
+                    IsVisible="{Binding CanStop}"
+                    Command="{Binding StopCommand}" />
+            <Button Content="Marcar actividad"
+                    Classes="danger"
+                    IsVisible="{Binding CanStop}"
+                    Command="{Binding ReportCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <TextBlock Text="El monitoreo solo se activa mientras esta ventana está abierta. Las imágenes no se guardan en disco."
+                 Classes="tiny"
+                 TextWrapping="Wrap" />
+    </StackPanel>
+  </Grid>
+</Window>

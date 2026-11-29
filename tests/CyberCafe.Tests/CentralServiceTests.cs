@@ -1426,12 +1426,189 @@ public class CentralServiceTests
         return stream.ToArray();
     }
 
+    [Fact]
+    public async Task Mover_sesion_de_billar_conserva_el_tiempo_y_no_hace_un_cobro_nuevo()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        await fixture.Service.OpenShiftAsync(new OpenShiftRequest(luis, 0m));
+
+        var origin = await GetResourceIdByCodeAsync(fixture.Factory, "BILLAR-1");
+        var target = await GetResourceIdByCodeAsync(fixture.Factory, "BILLAR-2");
+        var started = await fixture.Service.StartSessionAsync(
+            new StartSessionRequest(origin, SessionMode.Prepaid, 60, PaymentMethod.Cash),
+            luis);
+        Assert.True(started.Success, started.Message);
+
+        decimal amountBefore;
+        await using (var db = fixture.Factory.CreateDbContext())
+        {
+            var before = await db.Sessions.SingleAsync(x => x.Id == started.Id!.Value);
+            Assert.Equal(origin, before.ResourceId);
+            amountBefore = before.PrepaidAmount;
+        }
+
+        var moved = await fixture.Service.MoveSessionAsync(
+            new MoveSessionRequest(started.Id!.Value, target, luis));
+        Assert.True(moved.Success, moved.Message);
+
+        await using (var db = fixture.Factory.CreateDbContext())
+        {
+            var after = await db.Sessions.SingleAsync(x => x.Id == started.Id!.Value);
+            Assert.Equal(target, after.ResourceId);
+            Assert.Equal(60, after.PlannedMinutes);
+            Assert.Equal(amountBefore, after.PrepaidAmount);
+            Assert.Single(db.Sales.Where(x => x.SessionId == started.Id!.Value));
+            Assert.Contains(
+                db.AuditEntries,
+                x => x.Action == "sesion-movida" && x.SessionId == started.Id!.Value);
+        }
+
+        Assert.Empty(fixture.Hub.Proxy.Messages);
+    }
+
+    [Fact]
+    public async Task Mover_sesion_de_pc_bloquea_el_origen_y_entrega_el_tiempo_al_destino()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        await fixture.Service.OpenShiftAsync(new OpenShiftRequest(luis, 0m));
+
+        var agentKey = await GetAgentKeyAsync(fixture.Factory);
+        var origin = await GetResourceIdByCodeAsync(fixture.Factory, "PC-01");
+        var target = await GetResourceIdByCodeAsync(fixture.Factory, "PC-02");
+
+        Assert.True((await fixture.Service.RegisterAgentAsync(
+            new AgentRegistration("PC-01", agentKey, "ORIGEN", "192.168.1.101", "1.0.0", "Windows"),
+            "conn-origen",
+            "192.168.1.101")).Success);
+        Assert.True((await fixture.Service.RegisterAgentAsync(
+            new AgentRegistration("PC-02", agentKey, "DESTINO", "192.168.1.102", "1.0.0", "Windows"),
+            "conn-destino",
+            "192.168.1.102")).Success);
+
+        var started = await fixture.Service.StartSessionAsync(
+            new StartSessionRequest(origin, SessionMode.Prepaid, 60, PaymentMethod.Cash),
+            luis);
+        Assert.True(started.Success, started.Message);
+
+        var moved = await fixture.Service.MoveSessionAsync(
+            new MoveSessionRequest(started.Id!.Value, target, luis));
+        Assert.True(moved.Success, moved.Message);
+
+        Assert.Contains(
+            fixture.Hub.Proxy.Messages,
+            message => message.Args.Length > 0 &&
+                       message.Args[0] is AgentCommand
+                       {
+                           Type: AgentCommandType.Lock,
+                           Message: var text,
+                       } &&
+                       text.Contains("otra máquina", StringComparison.OrdinalIgnoreCase));
+
+        Assert.Contains(
+            fixture.Hub.Proxy.Messages,
+            message => message.Args.Length > 0 &&
+                       message.Args[0] is AgentCommand
+                       {
+                           Type: AgentCommandType.StartSession,
+                           SessionId: var id,
+                           StartedAtUtc: not null,
+                           PricePerHour: > 0m,
+                       } &&
+                       id == started.Id!.Value);
+
+        await using var db = fixture.Factory.CreateDbContext();
+        Assert.Equal(target, (await db.Sessions.SingleAsync(x => x.Id == started.Id!.Value)).ResourceId);
+    }
+
+    [Fact]
+    public async Task Mover_sesion_no_permite_cambiar_a_otro_modulo()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        await fixture.Service.OpenShiftAsync(new OpenShiftRequest(luis, 0m));
+
+        var billar = await GetResourceIdByCodeAsync(fixture.Factory, "BILLAR-1");
+        var consola = await GetResourceIdByCodeAsync(fixture.Factory, "PS5-1");
+        var started = await fixture.Service.StartSessionAsync(
+            new StartSessionRequest(billar, SessionMode.Open, null, PaymentMethod.Cash),
+            luis);
+        Assert.True(started.Success, started.Message);
+
+        var moved = await fixture.Service.MoveSessionAsync(
+            new MoveSessionRequest(started.Id!.Value, consola, luis));
+        Assert.False(moved.Success);
+        Assert.Contains("mismo módulo", moved.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Monitoreo_de_pantalla_envia_ordenes_y_registra_actividad_a_revisar()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        var agentKey = await GetAgentKeyAsync(fixture.Factory);
+        var pc = await GetResourceIdByCodeAsync(fixture.Factory, "PC-01");
+
+        Assert.True(await fixture.Service.VerifyAgentKeyAsync(agentKey));
+        Assert.False(await fixture.Service.VerifyAgentKeyAsync("clave-mala"));
+
+        Assert.True((await fixture.Service.RegisterAgentAsync(
+            new AgentRegistration("PC-01", agentKey, "TEST-PC", "192.168.1.101", "1.0.0", "Windows"),
+            "conn-monitor",
+            "192.168.1.101")).Success);
+
+        var start = await fixture.Service.SetScreenMonitoringAsync(pc, true, luis);
+        Assert.True(start.Success, start.Message);
+        Assert.Contains(
+            fixture.Hub.Proxy.Messages,
+            message => message.Args.Length > 0 &&
+                       message.Args[0] is AgentCommand { Type: AgentCommandType.StartMonitoring });
+
+        await fixture.Service.RecordScreenFrameAsync(
+            new AgentScreenFrameUpload(
+                "PC-01",
+                agentKey,
+                [1, 2, 3],
+                fixture.Time.GetUtcNow(),
+                "cmd",
+                "C:\\Windows\\System32\\cmd.exe"),
+            pc);
+
+        var frame = fixture.Screens.Get(pc);
+        Assert.NotNull(frame);
+        Assert.True(frame.Suspicious);
+        Assert.Equal("cmd", frame.ForegroundProcess);
+
+        await using (var db = fixture.Factory.CreateDbContext())
+        {
+            Assert.Contains(db.AuditEntries, x => x.Action == "actividad-a-revisar");
+        }
+
+        var stop = await fixture.Service.SetScreenMonitoringAsync(pc, false, luis);
+        Assert.True(stop.Success, stop.Message);
+        Assert.Null(fixture.Screens.Get(pc));
+        Assert.Contains(
+            fixture.Hub.Proxy.Messages,
+            message => message.Args.Length > 0 &&
+                       message.Args[0] is AgentCommand { Type: AgentCommandType.StopMonitoring });
+    }
+
     private static async Task<Fixture> CreateFixtureAsync(
         ProductImageStore? images = null,
         SoundFileStore? sounds = null)
     {
         var factory = await TestDbFactory.CreateAsync();
         var registry = new AgentRegistry();
+        var screens = new ScreenMonitorService();
         var hub = new CapturingHubContext();
         var time = new TestTimeProvider(Start);
         var service = new CentralService(
@@ -1441,9 +1618,10 @@ public class CentralServiceTests
             time,
             NullLogger<CentralService>.Instance,
             images ?? new ProductImageStore(),
+            screens,
             sounds);
 
-        return new Fixture(factory, registry, time, service, hub);
+        return new Fixture(factory, registry, time, service, hub, screens);
     }
 
     private static async Task<int> GetEmployeeIdAsync(TestDbFactory factory, string name)
@@ -1465,6 +1643,15 @@ public class CentralServiceTests
             .FirstAsync();
     }
 
+    private static async Task<int> GetResourceIdByCodeAsync(TestDbFactory factory, string code)
+    {
+        await using var db = factory.CreateDbContext();
+        return await db.Resources
+            .Where(x => x.Code == code)
+            .Select(x => x.Id)
+            .SingleAsync();
+    }
+
     private static async Task<string> GetAgentKeyAsync(TestDbFactory factory)
     {
         await using var db = factory.CreateDbContext();
@@ -1481,13 +1668,15 @@ public class CentralServiceTests
             AgentRegistry registry,
             TestTimeProvider time,
             CentralService service,
-            CapturingHubContext hub)
+            CapturingHubContext hub,
+            ScreenMonitorService screens)
         {
             Factory = factory;
             Registry = registry;
             Time = time;
             Service = service;
             Hub = hub;
+            Screens = screens;
         }
 
         public TestDbFactory Factory { get; }
@@ -1495,6 +1684,7 @@ public class CentralServiceTests
         public TestTimeProvider Time { get; }
         public CentralService Service { get; }
         public CapturingHubContext Hub { get; }
+        public ScreenMonitorService Screens { get; }
 
         public async ValueTask DisposeAsync() => await Factory.DisposeAsync();
     }

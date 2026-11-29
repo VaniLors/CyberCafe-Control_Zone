@@ -45,6 +45,8 @@ public partial class SessionViewModel : ObservableObject
 
     public bool IsOwner => _services.Session.IsOwner;
     public bool IsPc => _resource.Type == ResourceType.Pc;
+    public bool IsBillar => _resource.Type == ResourceType.Billar;
+    public bool IsConsolas => _resource.Type == ResourceType.Ps5;
     public bool IsInUse => _resource.SessionId is not null &&
                            _resource.Status == ResourceLiveStatus.InUse;
     public bool ShowStart => !IsInUse;
@@ -62,6 +64,17 @@ public partial class SessionViewModel : ObservableObject
     public bool ShowLive => IsInUse;
     public bool ShowExtend => IsInUse && IsPrepaid;
     public bool ShowControlPanel => IsPc;
+    public bool CanMonitor => IsPc && _resource.AgentOnline;
+    public bool CanMove => IsInUse && _resource.SessionId is not null;
+    public bool ShowMovePanel => IsBillar || IsConsolas;
+
+    public string MoveButtonText => IsPc
+        ? "Cambiar PC"
+        : IsBillar
+            ? "Cambiar billar"
+            : IsConsolas
+                ? "Cambiar consola"
+                : "Cambiar equipo";
 
     public IReadOnlyList<PaymentOption> PaymentOptionsProxy => Options.Payments;
 
@@ -573,6 +586,41 @@ public partial class SessionViewModel : ObservableObject
         }
 
         await _ui.MessageAsync("Sesión cancelada", result.Message);
+        CloseRequested?.Invoke(true);
+    }
+
+    [RelayCommand]
+    private async Task MonitorAsync()
+    {
+        if (!CanMonitor)
+        {
+            Fail("El agente de esta PC no está conectado.");
+            return;
+        }
+
+        await _ui.OpenScreenMonitorAsync(_resource);
+    }
+
+    [RelayCommand]
+    private async Task MoveAsync()
+    {
+        if (!CanMove)
+        {
+            Fail("Esta máquina no tiene una sesión activa para mover.");
+            return;
+        }
+
+        if (IsPc && !_resource.AgentOnline)
+        {
+            Fail("El agente de esta PC no está conectado.");
+            return;
+        }
+
+        if (!await _ui.OpenMoveSessionAsync(_resource))
+        {
+            return;
+        }
+
         CloseRequested?.Invoke(true);
     }
 

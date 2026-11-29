@@ -218,6 +218,12 @@ public sealed record ExtendSessionRequest(
     int AdditionalMinutes,
     PaymentMethod PaymentMethod);
 
+/// <summary>Traslada una sesión activa a otra máquina del mismo tipo.</summary>
+public sealed record MoveSessionRequest(
+    int SessionId,
+    int TargetResourceId,
+    int EmployeeId);
+
 public sealed record OpenShiftRequest(
     int EmployeeId,
     decimal OpeningCash,

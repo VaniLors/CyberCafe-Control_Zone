@@ -64,6 +64,23 @@
     - Fix: `DllImport` con `EntryPoint = "mciSendStringW"` y `ExactSpelling = true`. `PlaySound` también quedó fijado a `PlaySoundW` para evitar el mismo problema de mayúsculas.
     - El timbre de respaldo sigue activo para los casos reales de falta de codec MPEG (ediciones N o PCs sin *Media Feature Pack*) y para cualquier otro fallo de audio.
     - Se añadieron dos pruebas que verifican los `EntryPoint` exactos, para que el error no vuelva a aparecer.
+    - Se validaron los 4 MP3 de `Descargas` antes de descartarlos: todos `mp3`, 48 kHz, estéreo, de 2.5 a 4.4 MB y decodifican completos. El fallo era del entry point, no del archivo.
+    - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+
+11. **Monitoreo de pantalla del agente** — agregado en el código el 2026-11-29, **pendiente de desplegar en v1.0.1**.
+    - Lumy pidió que, al abrir una PC desde el módulo de PCs, pueda verse qué está haciendo el cliente en la pantalla y dejar constancia de actividades a revisar.
+    - Nuevo comando `StartMonitoring`/`StopMonitoring` de la central al agente. El agente captura el escritorio con GDI + SkiaSharp cada 2 segundos y envía un PNG por HTTP a `/agent-screen/frame`, autenticado con la clave de agente.
+    - Las imágenes viven solo en memoria (`ScreenMonitorService`); no se guardan en disco ni viajan dentro de SignalR. Al cerrar la ventana de monitoreo, bloquear la PC, reiniciar, apagar o suspender, el agente deja de capturar.
+    - En la ventana **Ver pantalla** se muestran la imagen en vivo, la hora del último fotograma, la aplicación en primer plano y un botón **Marcar actividad**. Si aparece un proceso a revisar (Administrador de tareas, CMD, PowerShell, regedit, etc.) se escribe una auditoría `actividad-a-revisar` una sola vez por cambio de proceso.
+    - El aviso es para revisión humana: no bloquea la PC ni intenta ocultar lo que hace el cliente.
+    - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+
+12. **Cambiar de PC, billar o consola sin perder el tiempo** — agregado en el código el 2026-11-29, **pendiente de desplegar en v1.0.1**.
+    - Lumy pidió mover la sesión cuando el cliente cambia de máquina por comodidad u otro motivo: PC-01 a PC-12, de un billar a otro o de una consola a otra.
+    - Al abrir una máquina con sesión activa aparece el botón del módulo: **Cambiar PC** en PCs, **Cambiar billar** en Billar y **Cambiar consola** en Consolas. Cada botón solo ofrece destinos de su mismo módulo, libres y (en PCs) con agente conectado.
+    - `MoveSessionAsync` cambia `ResourceId` dentro del mismo bloqueo de la central, conserva inicio, fin previsto, minutos, prepago y tarifa congelada. No crea una venta nueva: el cobro final sigue siendo el de la sesión original.
+    - En PCs, la máquina de origen recibe `Lock` y el destino recibe `StartSession` con el mismo `SessionId` y el tiempo ya calculado; se registra una auditoría `sesion-movida` con el origen y el destino.
+    - Se rechaza mover a una máquina ocupada, desactivada, de otro módulo o sin agente en el caso de PCs.
     - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
 
 ## `CashView.axaml`
@@ -102,6 +119,12 @@
   - `/tmp/opencode/comparativas/CashView.axaml.base-20261123`
   - `/home/vanilors/Descargas/CashView-CORRECTO.axaml`
 
+## Estado al guardar (2026-11-29)
+
+- `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 85/85 (incluye las pruebas nuevas de `mciSendStringW`, cambio de máquina y monitoreo de pantalla).
+- Instalador `CyberCafe-Control v1.0.0.exe` intacto en Documentos; sin regenerar ni cambiar de versión.
+
 ## Cambio visual (2026-11-24)
 
 - Pantalla de bloqueo del agente: el degradado azul → lila se reemplazó por `Assets/fondobloq.jpg` (`ImageBrush`, `UniformToFill`, centrada).
@@ -129,3 +152,5 @@
 - Probar lo mismo desde otro usuario de Windows: la segunda apertura debe traer al frente la central de la sesión original.
 - Verificar que al ejecutar Servidor y Agente aparece el logo Zona Gamer en la ventana, en la barra de tareas, en el Administrador de tareas y en los accesos de Menú Inicio/Inicio; fijar la app a la barra de tareas debe mostrar el mismo logo.
 - En Ajustes → Alarma → **Probar sonido** con el MP3 de Bitter Sweet Symphony: no debe aparecer el error `MciSendString`; debe sonar el MP3. Si la PC no tiene codec MPEG, debe aparecer solo el aviso de codec y sonar el timbre WAV de respaldo.
+- Abrir una PC desde el módulo de PCs y pulsar **Ver pantalla**: debe iniciar el monitoreo y mostrar la imagen en vivo cada 2 segundos; al cerrar esa ventana debe dejar de capturar. Probar **Marcar actividad** y comprobar que queda en el historial del turno.
+- Con sesiones activas, probar **Cambiar PC**, **Cambiar billar** y **Cambiar consola**: el tiempo restante y el cobro deben ser los mismos en la nueva máquina; la PC origen debe quedar bloqueada y la destino con la sesión. Verificar que no aparece un cobro nuevo y que el historial muestra `sesion-movida`.

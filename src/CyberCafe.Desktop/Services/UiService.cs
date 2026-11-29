@@ -234,4 +234,30 @@ public sealed class UiService
         viewModel.CloseRequested += result => window.Close(result);
         return await window.ShowDialog<bool>(Owner);
     }
+
+    public async Task<bool> OpenMoveSessionAsync(ResourceView resource)
+    {
+        if (Owner is null)
+        {
+            return false;
+        }
+
+        var viewModel = new MoveSessionViewModel(_services, this, resource);
+        await viewModel.LoadAsync();
+
+        var window = new MoveSessionWindow(viewModel);
+        return await window.ShowDialog<bool>(Owner);
+    }
+
+    public async Task<bool> OpenScreenMonitorAsync(ResourceView resource)
+    {
+        if (Owner is null)
+        {
+            return false;
+        }
+
+        var viewModel = new ScreenMonitorViewModel(_services, this, resource);
+        var window = new ScreenMonitorWindow(viewModel);
+        return await window.ShowDialog<bool>(Owner);
+    }
 }

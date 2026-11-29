@@ -328,6 +328,48 @@
           </StackPanel>
         </StackPanel>
 
+        <!-- CAMBIAR EQUIPO EN BILLAR Y CONSOLAS -->
+        <StackPanel Spacing="12" IsVisible="{Binding ShowMovePanel}">
+          <TextBlock Text="CAMBIAR EQUIPO" Classes="section" />
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Text="¿El cliente se cambió de mesa o consola?"
+                         Classes="h3" />
+              <TextBlock Text="Mueve la sesión activa a otra máquina del mismo módulo. El tiempo restante y el cobro siguen siendo los mismos; no se hace un cobro nuevo."
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+              <Button Content="{Binding MoveButtonText}"
+                      Classes="primary"
+                      HorizontalAlignment="Left"
+                      IsVisible="{Binding CanMove}"
+                      Command="{Binding MoveCommand}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- MONITOREO Y CAMBIO DE PC -->
+        <StackPanel Spacing="14" IsVisible="{Binding ShowControlPanel}">
+          <TextBlock Text="MONITOREO DEL AGENTE" Classes="section" />
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Ver pantalla" Classes="h3" />
+              <TextBlock Text="Abre la imagen en vivo de esta PC para revisar qué está haciendo el cliente. El monitoreo se detiene al cerrar la ventana."
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="Ver pantalla"
+                        Classes="primary"
+                        IsVisible="{Binding CanMonitor}"
+                        Command="{Binding MonitorCommand}" />
+                <Button Content="{Binding MoveButtonText}"
+                        Classes="ghost"
+                        IsVisible="{Binding CanMove}"
+                        Command="{Binding MoveCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
         <!-- MANTENIMIENTO Y ENERGÍA -->
         <StackPanel Spacing="14" IsVisible="{Binding ShowControlPanel}">
           <TextBlock Text="CONTROL DEL EQUIPO" Classes="section" />

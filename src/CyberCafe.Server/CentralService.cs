@@ -25,6 +25,7 @@ public sealed class CentralService
     private readonly ILogger<CentralService> _logger;
     private readonly ProductImageStore _images;
     private readonly SoundFileStore _sounds;
+    private readonly ScreenMonitorService _screens;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly ConcurrentDictionary<int, DateTimeOffset> _maintenance = new();
 
@@ -35,6 +36,7 @@ public sealed class CentralService
         TimeProvider time,
         ILogger<CentralService> logger,
         ProductImageStore images,
+        ScreenMonitorService screens,
         SoundFileStore? sounds = null)
     {
         _dbFactory = dbFactory;
@@ -43,6 +45,7 @@ public sealed class CentralService
         _time = time;
         _logger = logger;
         _images = images;
+        _screens = screens;
         _sounds = sounds ?? new SoundFileStore();
     }
 
@@ -825,6 +828,131 @@ public sealed class CentralService
         }
     }
 
+    /// <summary>
+    /// Mueve una sesión activa a otra máquina del mismo tipo. El tiempo, el cobro
+    /// y la tarifa congelada viajan con la sesión: no se genera una venta nueva.
+    /// </summary>
+    public async Task<OperationResult> MoveSessionAsync(
+        MoveSessionRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        var changed = false;
+        try
+        {
+            await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+            var employee = await db.Employees
+                .FirstOrDefaultAsync(x => x.Id == request.EmployeeId && x.IsActive, cancellationToken);
+            if (employee is null)
+            {
+                return OperationResult.Fail("No hay una persona de turno válida.");
+            }
+
+            var session = await db.Sessions
+                .Include(x => x.Resource)
+                .FirstOrDefaultAsync(
+                    x => x.Id == request.SessionId && x.Status == SessionStatus.Active,
+                    cancellationToken);
+            if (session is null || session.Resource is null)
+            {
+                return OperationResult.Fail("La sesión ya no está activa.");
+            }
+
+            var source = session.Resource;
+            var target = await db.Resources
+                .FirstOrDefaultAsync(x => x.Id == request.TargetResourceId && x.IsActive, cancellationToken);
+            if (target is null)
+            {
+                return OperationResult.Fail("La máquina de destino no existe o está desactivada.");
+            }
+
+            if (target.Id == source.Id)
+            {
+                return OperationResult.Fail("La sesión ya está en esa máquina.");
+            }
+
+            if (target.Type != source.Type)
+            {
+                return OperationResult.Fail(
+                    "Solo puedes mover la sesión a otra máquina del mismo módulo. Usa el botón del módulo correspondiente.");
+            }
+
+            var targetBusy = await db.Sessions.AnyAsync(
+                x => x.ResourceId == target.Id && x.Status == SessionStatus.Active,
+                cancellationToken);
+            if (targetBusy)
+            {
+                return OperationResult.Fail($"{target.Name} ya tiene una sesión activa.");
+            }
+
+            if (target.HasAgent && !_agents.IsOnline(target.Id))
+            {
+                return OperationResult.Fail(
+                    $"El agente de {target.Name} no está conectado. Enciende esa PC y vuelve a intentarlo.");
+            }
+
+            var sourceOnline = source.HasAgent && _agents.IsOnline(source.Id);
+            var note = $"Trasladada de {source.Name} a {target.Name} por {employee.DisplayName} el {Now.ToLocalTime():dd/MM HH:mm}.";
+            session.Notes = string.IsNullOrWhiteSpace(session.Notes)
+                ? note
+                : $"{session.Notes} {note}";
+            session.ResourceId = target.Id;
+            session.LastHeartbeatAt = Now;
+
+            _screens.Clear(source.Id);
+            AddAudit(db, employee.Id, "sesion-movida", note, target.Id, session.Id);
+            await db.SaveChangesAsync(cancellationToken);
+
+            if (sourceOnline)
+            {
+                await SendToResourceAsync(
+                    source.Id,
+                    new AgentCommand(
+                        AgentCommandType.Lock,
+                        "Tu tiempo continúa en otra máquina. Pide al encargado que te indique cuál."),
+                    cancellationToken);
+            }
+
+            var targetWarning = string.Empty;
+            if (target.HasAgent)
+            {
+                var sent = await SendToResourceAsync(
+                    target.Id,
+                    new AgentCommand(
+                        AgentCommandType.StartSession,
+                        Message: "Tu tiempo continúa en esta máquina. ¡Disfruta!",
+                        SessionId: session.Id,
+                        EndsAtUtc: session.PlannedEndAt,
+                        PlannedMinutes: session.PlannedMinutes,
+                        PrepaidAmount: session.PrepaidAmount,
+                        ResourceName: target.Name,
+                        StartedAtUtc: session.StartedAt,
+                        PricePerHour: session.PricePerHour,
+                        MinimumMinutes: session.MinimumMinutes,
+                        BillingIncrementMinutes: session.BillingIncrementMinutes,
+                        GraceMinutes: session.GraceMinutes),
+                    cancellationToken);
+
+                if (!sent)
+                {
+                    targetWarning = " La sesión se movió, pero el agente destino no confirmó; revisa esa PC.";
+                }
+            }
+
+            changed = true;
+            return OperationResult.Ok($"{note}{targetWarning}", session.Id);
+        }
+        finally
+        {
+            _gate.Release();
+            if (changed)
+            {
+                NotifyChanged();
+            }
+        }
+    }
+
     public async Task<OperationResult> CancelSessionAsync(
         int sessionId,
         int employeeId,
@@ -1296,6 +1424,80 @@ public sealed class CentralService
             changed = true;
 
             return OperationResult.Ok($"{resource.Name} bloqueada de nuevo.");
+        }
+        finally
+        {
+            _gate.Release();
+            if (changed)
+            {
+                NotifyChanged();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Activa o detiene el envío de pantalla de una PC. Las imágenes NO se guardan
+    /// en disco: viven solo en memoria mientras la central está abierta.
+    /// </summary>
+    public async Task<OperationResult> SetScreenMonitoringAsync(
+        int resourceId,
+        bool enabled,
+        int employeeId,
+        CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        var changed = false;
+        try
+        {
+            await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+            var current = await db.Employees
+                .FirstOrDefaultAsync(x => x.Id == employeeId && x.IsActive, cancellationToken);
+            if (current is null)
+            {
+                return OperationResult.Fail("No hay una persona de turno válida.");
+            }
+
+            var resource = await db.Resources.FirstOrDefaultAsync(x => x.Id == resourceId, cancellationToken);
+            if (resource is null || resource.Type != ResourceType.Pc)
+            {
+                return OperationResult.Fail("El monitoreo de pantalla solo está disponible en PCs con agente.");
+            }
+
+            if (!_agents.IsOnline(resourceId))
+            {
+                return OperationResult.Fail("El agente de esa PC no está conectado.");
+            }
+
+            var sent = await SendToResourceAsync(
+                resourceId,
+                new AgentCommand(
+                    enabled ? AgentCommandType.StartMonitoring : AgentCommandType.StopMonitoring,
+                    enabled ? "Monitoreo de pantalla iniciado." : "Monitoreo de pantalla detenido."),
+                cancellationToken);
+
+            if (!sent)
+            {
+                return OperationResult.Fail("No se pudo enviar la orden al agente.");
+            }
+
+            if (!enabled)
+            {
+                _screens.Clear(resourceId);
+            }
+
+            AddAudit(
+                db,
+                current.Id,
+                enabled ? "monitoreo-iniciado" : "monitoreo-detenido",
+                $"{resource.Name} · pantalla {resource.Code}",
+                resource.Id);
+            await db.SaveChangesAsync(cancellationToken);
+            changed = true;
+
+            return OperationResult.Ok(enabled
+                ? $"Monitoreando la pantalla de {resource.Name}."
+                : $"Monitoreo de {resource.Name} detenido.");
         }
         finally
         {
@@ -2861,6 +3063,85 @@ public sealed class CentralService
     // ---------------------------------------------------------------------
     // Agentes (SignalR)
     // ---------------------------------------------------------------------
+
+    public async Task<bool> VerifyAgentKeyAsync(
+        string key,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        var keys = await db.Settings
+            .Where(x => x.Key == SettingKeys.AgentKey || x.Key == SettingKeys.LegacyAgentKey)
+            .Select(x => x.Value)
+            .ToListAsync(cancellationToken);
+
+        return keys.Any(expected => SecureEquals(key, expected));
+    }
+
+    /// <summary>
+    /// Registra un fotograma recibido por HTTP. Solo escribe auditoría cuando
+    /// aparece un proceso a revisar, y solo una vez por cambio de proceso.
+    /// </summary>
+    public async Task RecordScreenFrameAsync(
+        AgentScreenFrameUpload frame,
+        int resourceId,
+        CancellationToken cancellationToken = default)
+    {
+        var suspicious = AgentDefaults.IsSuspicious(frame.ForegroundProcess);
+        var audit = _screens.IsSuspiciousChange(resourceId, frame.ForegroundProcess);
+        _screens.Update(resourceId, new ScreenFrameView(
+            frame.Png,
+            frame.CapturedAtUtc,
+            frame.ForegroundProcess,
+            frame.WindowTitle,
+            suspicious));
+
+        if (!audit)
+        {
+            return;
+        }
+
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        var connection = _agents.Get(resourceId);
+        AddAudit(
+            db,
+            null,
+            "actividad-a-revisar",
+            $"{connection?.ResourceCode ?? resourceId.ToString()}: {frame.ForegroundProcess} · {frame.WindowTitle}",
+            resourceId,
+            connection?.SessionId);
+        await db.SaveChangesAsync(cancellationToken);
+        NotifyChanged();
+    }
+
+    /// <summary>El encargado marca manualmente una actividad vista en la pantalla.</summary>
+    public async Task<OperationResult> ReportActivityAsync(
+        int resourceId,
+        int employeeId,
+        string detail,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var employee = await db.Employees
+            .FirstOrDefaultAsync(x => x.Id == employeeId && x.IsActive, cancellationToken);
+        if (employee is null)
+        {
+            return OperationResult.Fail("No hay una persona de turno válida.");
+        }
+
+        var connection = _agents.Get(resourceId);
+        AddAudit(
+            db,
+            employee.Id,
+            "actividad-a-revisar",
+            $"{connection?.ResourceCode ?? resourceId.ToString()}: {detail}",
+            resourceId,
+            connection?.SessionId);
+        await db.SaveChangesAsync(cancellationToken);
+        NotifyChanged();
+
+        return OperationResult.Ok("Actividad registrada en el historial del turno.");
+    }
 
     public async Task<AgentRegistrationResult> RegisterAgentAsync(
         AgentRegistration registration,

@@ -82,6 +82,10 @@ public sealed class AgentRegistry
     public AgentConnection? Get(int resourceId)
         => _byResource.GetValueOrDefault(resourceId);
 
+    public AgentConnection? GetByCode(string resourceCode)
+        => _byResource.Values.FirstOrDefault(x =>
+            string.Equals(x.ResourceCode, resourceCode, StringComparison.OrdinalIgnoreCase));
+
     public bool IsOnline(int resourceId)
         => _byResource.ContainsKey(resourceId);
 
