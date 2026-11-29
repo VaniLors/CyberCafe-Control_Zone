@@ -44,6 +44,7 @@
     <FluentTheme />
 
     <Style Selector="Window">
+      <Setter Property="Icon" Value="/Assets/zona-gamer.ico" />
       <Setter Property="Background" Value="{StaticResource BgBrush}" />
       <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
     </Style>

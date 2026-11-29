@@ -35,10 +35,10 @@ Source: "..\dist\central\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdi
 Source: "..\dist\agente\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: client
 
 [Icons]
-Name: "{autoprograms}\CyberCafe-Control Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
-Name: "{autoprograms}\CyberCafe-Control Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
-Name: "{commonstartup}\CyberCafe-Control Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; Components: server
-Name: "{commonstartup}\CyberCafe-Control Agente"; Filename: "{app}\CyberCafe.Agent.exe"; Components: client
+Name: "{autoprograms}\CyberCafe-Control Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; IconFilename: "..\src\CyberCafe.Desktop\Assets\zona-gamer.ico"; Components: server
+Name: "{autoprograms}\CyberCafe-Control Agente"; Filename: "{app}\CyberCafe.Agent.exe"; IconFilename: "..\src\CyberCafe.Agent\Assets\zona-gamer.ico"; Components: client
+Name: "{commonstartup}\CyberCafe-Control Servidor"; Filename: "{app}\CyberCafe.Desktop.exe"; IconFilename: "..\src\CyberCafe.Desktop\Assets\zona-gamer.ico"; Components: server
+Name: "{commonstartup}\CyberCafe-Control Agente"; Filename: "{app}\CyberCafe.Agent.exe"; IconFilename: "..\src\CyberCafe.Agent\Assets\zona-gamer.ico"; Components: client
 
 [Run]
 ; Solo la central necesita abrir el puerto 5080 hacia la red local.

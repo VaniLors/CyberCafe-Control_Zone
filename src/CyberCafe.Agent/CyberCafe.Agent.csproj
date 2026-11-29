@@ -8,6 +8,7 @@
     <RootNamespace>CyberCafe.Agent</RootNamespace>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\zona-gamer.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

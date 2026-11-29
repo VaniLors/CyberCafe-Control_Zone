@@ -50,6 +50,14 @@
    - En Linux/macOS se mantiene el comportamiento anterior para no dejar ventanas atrapadas.
    - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
 
+9. **Icono del programa con el logo Zona Gamer** — corregido en el código el 2026-11-29, **pendiente de desplegar en v1.0.1**.
+   - Lumy pidió que `Logo_Zona-Gamer.png` sea el icono de la app, visible al ejecutarla y al fijarla en la barra de tareas.
+   - El PNG se convirtió a `Assets\zona-gamer.ico` con tamaños 16, 24, 32, 48, 64, 128 y 256 px, con el logo centrado y fondo transparente. Ese mismo archivo se usa en central y agente.
+   - Los `.csproj` llevan `<ApplicationIcon>`, así que el icono queda incrustado en los `.exe` (barra de tareas, Administrador de tareas y propiedades del archivo).
+   - `App.axaml` aplica el icono a todas las ventanas desde el estilo global de `Window`, incluidos los diálogos; la bandeja sigue usando el mismo `.ico`.
+   - `instalar.iss` añade `IconFilename` a los cuatro accesos (Menú Inicio e Inicio), para que el icono del logo se vea también en los accesos directos.
+   - No se regeneró el instalador ni se cambió la versión; queda a la espera de la orden de despliegue de Lumy.
+
 ## `CashView.axaml`
 
 - El error que vio Lumy era en realidad la copia vieja (`2.txt`) que VS Code sobrescribió en disco el 23:36: tenía un `2` suelto, `FontWight` y `{Binding TotalSalesText}` (inexistente).
@@ -111,3 +119,4 @@
 - Seguir `docs/PROTECCION_CLIENTES.md` para crear la cuenta estándar de clientes y dejar la cuenta administradora del dueño con contraseña.
 - Con la central abierta e iniciada sesión, abrir el acceso **CyberCafe-Control Servidor** dos o más veces: debe aparecer siempre la misma ventana con los perfiles y el turno ya cargados; no debe aparecer un login nuevo ni un segundo proceso en el Administrador de tareas.
 - Probar lo mismo desde otro usuario de Windows: la segunda apertura debe traer al frente la central de la sesión original.
+- Verificar que al ejecutar Servidor y Agente aparece el logo Zona Gamer en la ventana, en la barra de tareas, en el Administrador de tareas y en los accesos de Menú Inicio/Inicio; fijar la app a la barra de tareas debe mostrar el mismo logo.
