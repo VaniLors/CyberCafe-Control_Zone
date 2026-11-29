@@ -210,8 +210,9 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
 5. Generar un PDF en **Caja y turnos** y verificar que cae en `Descargas` y se imprime bien.
 6. Confirmar que una instalación nueva arranca con el logo Zona Gamer fijo (sin **CC**
    ni pestaña de Marca), QR de Banco Fie y la canción Bitter Sweet Symphony; cambiar la
-   canción en **Ajustes → Alarma** y verificar que se conserva. Si el MP3 no abre por
-   codec, debe sonar el timbre de respaldo y avisar.
+   canción en **Ajustes → Alarma** y verificar que se conserva. **Probar sonido** no debe
+   mostrar el error `MciSendString`; si el MP3 no abre por codec, debe sonar el timbre de
+   respaldo y avisar solo del codec.
 7. Confirmar que **Detener alarma** corta el sonido.
 8. Crear la cuenta `Cliente` como **usuario estándar** y comprobar que un instalador
    descargado pide la clave de administrador del dueño.

@@ -311,7 +311,7 @@ public sealed class AlarmPlayer : IDisposable
         return AlarmTone.EnsureDefaultSound();
     }
 
-    [DllImport("winmm.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [DllImport("winmm.dll", EntryPoint = "PlaySoundW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool PlaySound(string? pszSound, IntPtr hmod, uint fdwSound);
 
     private const uint SndAsync = 0x0001;
@@ -319,7 +319,9 @@ public sealed class AlarmPlayer : IDisposable
     private const uint SndLoop = 0x0008;
     private const uint SndFilename = 0x00020000;
 
-    [DllImport("winmm.dll", CharSet = CharSet.Unicode, SetLastError = false)]
+    // winmm exporta "mciSendStringW" con eme minúscula. Si se deja que .NET añada la W
+    // al nombre C# "MciSendString", busca "MciSendStringW" y no encuentra el entry point.
+    [DllImport("winmm.dll", EntryPoint = "mciSendStringW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = false)]
     private static extern int MciSendString(
         string command,
         StringBuilder? returnString,
