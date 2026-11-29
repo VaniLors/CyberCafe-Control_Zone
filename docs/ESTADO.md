@@ -177,8 +177,8 @@ más en ninguna PC.
 
 - Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.2.exe`
 - Copia: `instalador/CyberCafe-Control v1.0.2.exe`
-- Tamaño: `121009847` bytes
-- SHA256: `a7923b2a9daf70199cbea457d7d111d6e8b22bab3ec8308cb9c80af3e195d536`
+- Tamaño: `121049952` bytes
+- SHA256: `10a168154f47c99c7f9ff1adf742665e6ffc73439bb28e772f1ee253b1487910`
 - El instalador anterior `CyberCafe-Control v1.0.1.exe` se conserva en Documentos, como pidió Lumy.
 - Ya no se generan ZIPs.
 
