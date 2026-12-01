@@ -3,7 +3,7 @@
 ; Antes de compilarlo hay que ejecutar publicar.ps1 para llenar dist\central y dist\agente.
 
 #define MyAppName "CyberCafe-Control"
-#define MyAppVersion "1.0.4"
+#define MyAppVersion "1.0.5"
 #define MyAppPublisher "CyberCafe-Control"
 
 [Setup]
@@ -15,7 +15,7 @@ DefaultDirName={autopf}\CyberCafe-Control
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 OutputDir=..\instalador
-OutputBaseFilename=CyberCafe-Control v1.0.4
+OutputBaseFilename=CyberCafe-Control v1.0.5
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern

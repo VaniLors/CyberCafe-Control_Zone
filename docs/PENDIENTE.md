@@ -107,6 +107,28 @@
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 
+## Entrega final (2026-11-30, v1.0.5)
+
+- `CyberCafe-Control v1.0.5.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`.
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`.
+- Tamaño: `121125537` bytes.
+- SHA256: `c353d5d660c8efa452f6a0e1ddf1fb564eca351a127ee58478b086540856b62e`.
+- Cambio pedido por Lumy:
+  - Volver al icono de la **v1.0.0** en central, agente e instalador, porque se ve bien
+    en la bandeja y en los procesos de segundo plano.
+  - El icono actual (v1.0.2 en adelante) se dejó aparte en
+    `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico`
+    (137213 bytes, SHA256
+    `8fba9c9943c002dc5a31233b4979eb72014b7fa50105a4a0639788effad228d5`) para que Lumy
+    lo aplique manualmente en Windows si lo desea.
+  - No se tocó nada más de la v1.0.4.
+- `CyberCafe-Control v1.0.4.exe`, `v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe` se conservan
+  en Documentos.
+- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 89/89.
+- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
+
 ## Entrega final (2026-11-30, v1.0.4)
 
 - `CyberCafe-Control v1.0.4.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
@@ -177,6 +199,22 @@
   - `/tmp/opencode/cybercafe-codigo-20261123.tar.gz`
   - `/tmp/opencode/comparativas/CashView.axaml.base-20261123`
   - `/home/vanilors/Descargas/CashView-CORRECTO.axaml`
+
+## Estado al guardar (2026-11-30, v1.0.5)
+
+- Lumy pidió volver al icono de la v1.0.0 porque se ve bien en la bandeja y en los
+  procesos de segundo plano. Se restauró `zona-gamer.ico` en central y agente desde
+  `6ba5c99`; el instalador y los accesos usan ese mismo icono.
+- El icono actual (v1.0.2 en adelante) quedó en
+  `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico` para uso manual en Windows.
+- No se tocó nada más de la v1.0.4.
+- `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 89/89.
+- Instalador `CyberCafe-Control v1.0.5.exe` generado y copiado a Documentos.
+  Tamaño: `121125537` bytes. SHA256:
+  `c353d5d660c8efa452f6a0e1ddf1fb564eca351a127ee58478b086540856b62e`.
+- Se conservan `CyberCafe-Control v1.0.4.exe`, `v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe`
+  en Documentos.
 
 ## Estado al guardar (2026-11-30, v1.0.4)
 

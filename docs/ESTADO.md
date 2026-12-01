@@ -1,11 +1,12 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-11-30 · Estado: **versión final (`1.0.4`)**
+Última actualización: 2026-11-30 · Estado: **versión final (`1.0.5`)**
 
-> Lumy pidió ocultar el mantenimiento a los empleados en la central, renombrar una
-> tarjeta de Caja y sumar QR en Total VENTAS; la v1.0.4 se despliega en Documentos. Se
-> conservan `CyberCafe-Control v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe` por si hace falta
-> volver.
+> Lumy pidió volver al icono de la v1.0.0, porque se ve bien en la bandeja y en los
+> procesos de segundo plano. La v1.0.5 usa ese icono en central, agente e instalador, y
+> deja el icono actual (v1.0.2 en adelante) aparte en Documentos como
+> `Icono-CyberCafe-alternativo.ico`. Se conservan los instaladores v1.0.4, v1.0.3,
+> v1.0.2 y v1.0.1 por si hace falta volver. No se tocó nada más de la v1.0.4.
 
 ## Lo que ya está terminado
 
@@ -135,7 +136,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `1.0.4`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.0.5`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -145,13 +146,33 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 88 pruebas correctas
+# 89 pruebas correctas
 ```
 
-Verificado en este cierre de v1.0.4 (2026-11-30): build 0/0 y tests 89/89.
+Verificado en este cierre de v1.0.5 (2026-11-30): build 0/0 y tests 89/89.
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
+
+## Despliegue 1.0.5
+
+Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
+porque aquí solo se puede verificar compilación, pruebas, el servidor HTTP y la
+instalación silenciosa bajo Wine; la interfaz de Windows, el sonido MCI real, la captura
+GDI real, las ACL NTFS y el icono real de barra de tareas no se pueden validar en Linux.
+
+### Cambios incluidos en 1.0.5
+
+- **Icono de la app vuelve al de la v1.0.0**: se restauró `zona-gamer.ico` en central y
+  agente desde el commit `6ba5c99`. Lumy indicó que ese icono se ve bien en la bandeja y
+  en los procesos de segundo plano, a diferencia del icono de v1.0.2 en adelante.
+- El instalador usa el mismo icono (`SetupIconFile`) y los accesos directos lo toman del
+  `.exe`, así que también vuelve al de la v1.0.0.
+- **Icono actual aparte**: el icono de v1.0.2 en adelante se guardó en
+  `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico` para que Lumy lo instale
+  manualmente en los equipos Windows si lo desea.
+- **No se tocó nada más**: los cambios de la v1.0.4 (mantenimiento solo para dueño,
+  tarjeta «Otros Servicios» y Total VENTAS con efectivo + QR) siguen exactamente igual.
 
 ## Despliegue 1.0.4
 
@@ -197,16 +218,19 @@ GDI real, las ACL NTFS y el icono real de barra de tareas no se pueden validar e
 
 ### Instalador final
 
-La entrega es un solo `CyberCafe-Control v1.0.4.exe` (Inno Setup 6.7.4), compilado con
+La entrega es un solo `CyberCafe-Control v1.0.5.exe` (Inno Setup 6.7.4), compilado con
 `-SelfContained`: **trae el runtime .NET 10 dentro**, así que no hay que instalar nada
 más en ninguna PC.
 
-- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.4.exe`
-- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.4.exe`
-- Tamaño: `121057404` bytes
-- SHA256: `f61ea08c0cddfd2cc4833df556cff4782e7031c059f7fee612666524bd9ac58e`
-- Los instaladores anteriores `CyberCafe-Control v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe`
-  se conservan en Documentos, como pidió Lumy.
+- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`
+- Tamaño: `121125537` bytes
+- SHA256: `c353d5d660c8efa452f6a0e1ddf1fb564eca351a127ee58478b086540856b62e`
+- Icono alternativo (v1.0.2 en adelante) en Documentos:
+  `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico` (137213 bytes, SHA256
+  `8fba9c9943c002dc5a31233b4979eb72014b7fa50105a4a0639788effad228d5`).
+- Los instaladores anteriores `CyberCafe-Control v1.0.4.exe`, `v1.0.3.exe`, `v1.0.2.exe`
+  y `v1.0.1.exe` se conservan en Documentos, como pidió Lumy.
 - Ya no se generan ZIPs.
 
 El instalador incluye, sin copias manuales:
@@ -222,7 +246,7 @@ copian solo la primera vez, para no sobrescribir lo que el dueño cambie o quite
 
 En Windows, en la PC del dueño:
 
-1. Ejecutar `CyberCafe-Control v1.0.4.exe` eligiendo **Servidor**. Abre el puerto 5080,
+1. Ejecutar `CyberCafe-Control v1.0.5.exe` eligiendo **Servidor**. Abre el puerto 5080,
    crea los accesos y arranca la central automáticamente.
 2. Entrar con dueño `admin` (o personal `1234`) y revisar Perfiles y Pagos QR antes de
    abrir el primer turno. Cambia la clave del dueño.
@@ -247,7 +271,10 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
 2. Probar la central y un agente en dos PCs reales de la misma red.
 3. Revisar el firewall con `scripts/abrir-puerto-firewall.ps1`.
 4. Confirmar que la **X** oculta la central en la bandeja y que **Salir del programa...**
-   cierra de verdad; comprobar que el icono de Zona Gamer aparece en la barra de tareas.
+   cierra de verdad; comprobar que el icono de Zona Gamer de la v1.0.0 aparece en la
+   barra de tareas y en la bandeja, también con la app en segundo plano. Si se prefiere
+   el icono de v1.0.2 en adelante, aplicarlo manualmente desde
+   `Documentos\Icono-CyberCafe-alternativo.ico`.
 5. Generar un PDF en **Caja y turnos** y verificar que cae en `Descargas` y se imprime bien.
 6. Confirmar que una instalación nueva arranca con el logo Zona Gamer fijo (sin **CC**
    ni pestaña de Marca), QR de Banco Fie y la canción Bitter Sweet Symphony; cambiar la
@@ -270,7 +297,7 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
     `SQLite Error 8`. Ejecutar `Reparar permisos.ps1` como Administrador y verificar que el
     turno sigue abierto y que ahora sí cierra.
 
-### NO incluido en 1.0.4
+### NO incluido en 1.0.5
 
 - Impresión directa (solo PDF; el dueño lo imprime manualmente).
 - Integración real con pasarela QR (el QR se registra como medio de pago).
