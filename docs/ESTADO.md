@@ -1,8 +1,9 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-11-29 · Estado: **versión final (`1.0.2`)**
+Última actualización: 2026-11-30 · Estado: **versión final (`1.0.3`)**
 
-> Lumy pidió nuevos ajustes y la v1.0.2 se despliega en Documentos. Se conserva
+> Lumy pidió terminar el mantenimiento sin cerrar el agente; la v1.0.3 se despliega en
+> Documentos. Se conservan `CyberCafe-Control v1.0.2.exe` y
 > `CyberCafe-Control v1.0.1.exe` por si hace falta volver.
 
 ## Lo que ya está terminado
@@ -133,7 +134,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `1.0.2`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.0.3`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -146,17 +147,28 @@ dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
 # 88 pruebas correctas
 ```
 
-Verificado en este cierre de v1.0.2 (2026-11-29): build 0/0 y tests 88/88.
+Verificado en este cierre de v1.0.3 (2026-11-30): build 0/0 y tests 88/88.
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue 1.0.2
+## Despliegue 1.0.3
 
 Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
 porque aquí solo se puede verificar compilación, pruebas, el servidor HTTP y la
 instalación silenciosa bajo Wine; la interfaz de Windows, el sonido MCI real, la captura
 GDI real, las ACL NTFS y el icono real de barra de tareas no se pueden validar en Linux.
+
+### Cambios incluidos en 1.0.3
+
+- **Terminar mantenimiento desde el agente ya no cierra la aplicación**: al pulsar
+  **Terminar mantenimiento** (botón de la pantalla de bloqueo o del menú de bandeja) se
+  pide la clave del dueño, se sincroniza el bloqueo con la central y el agente vuelve a
+  mostrar la pantalla bloqueada. El proceso queda vivo en la bandeja.
+- Se fuerza `ShutdownMode.OnExplicitShutdown` y se muestra la ventana de bloqueo antes de
+  abrir el diálogo, porque un diálogo modal sobre una ventana oculta terminaba sacando al
+  agente. Si se cancela la clave, la ventana vuelve a ocultarse y el agente sigue en
+  mantenimiento.
 
 ### Cambios incluidos en 1.0.2
 
@@ -171,15 +183,16 @@ GDI real, las ACL NTFS y el icono real de barra de tareas no se pueden validar e
 
 ### Instalador final
 
-La entrega es un solo `CyberCafe-Control v1.0.2.exe` (Inno Setup 6.7.4), compilado con
+La entrega es un solo `CyberCafe-Control v1.0.3.exe` (Inno Setup 6.7.4), compilado con
 `-SelfContained`: **trae el runtime .NET 10 dentro**, así que no hay que instalar nada
 más en ninguna PC.
 
-- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.2.exe`
-- Copia: `instalador/CyberCafe-Control v1.0.2.exe`
-- Tamaño: `121049952` bytes
-- SHA256: `10a168154f47c99c7f9ff1adf742665e6ffc73439bb28e772f1ee253b1487910`
-- El instalador anterior `CyberCafe-Control v1.0.1.exe` se conserva en Documentos, como pidió Lumy.
+- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.3.exe`
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.3.exe`
+- Tamaño: `121038148` bytes
+- SHA256: `cbc213eddeca69546be103e90cb8c00dfda7a015ef2ab3b7e22aab7e5ef13ed6`
+- Los instaladores anteriores `CyberCafe-Control v1.0.2.exe` y
+  `CyberCafe-Control v1.0.1.exe` se conservan en Documentos, como pidió Lumy.
 - Ya no se generan ZIPs.
 
 El instalador incluye, sin copias manuales:
@@ -195,7 +208,7 @@ copian solo la primera vez, para no sobrescribir lo que el dueño cambie o quite
 
 En Windows, en la PC del dueño:
 
-1. Ejecutar `CyberCafe-Control v1.0.2.exe` eligiendo **Servidor**. Abre el puerto 5080,
+1. Ejecutar `CyberCafe-Control v1.0.3.exe` eligiendo **Servidor**. Abre el puerto 5080,
    crea los accesos y arranca la central automáticamente.
 2. Entrar con dueño `admin` (o personal `1234`) y revisar Perfiles y Pagos QR antes de
    abrir el primer turno. Cambia la clave del dueño.
@@ -243,7 +256,7 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
     `SQLite Error 8`. Ejecutar `Reparar permisos.ps1` como Administrador y verificar que el
     turno sigue abierto y que ahora sí cierra.
 
-### NO incluido en 1.0.2
+### NO incluido en 1.0.3
 
 - Impresión directa (solo PDF; el dueño lo imprime manualmente).
 - Integración real con pasarela QR (el QR se registra como medio de pago).

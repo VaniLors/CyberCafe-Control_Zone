@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using CyberCafe.Agent.Services;
@@ -60,6 +61,9 @@ public partial class App : Application
         desktop.MainWindow = window;
         window.Show();
 
+        // El agente vive en la bandeja: cerrar u ocultar la ventana de bloqueo
+        // no debe terminar el proceso. Solo se sale con una orden explícita.
+        desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         desktop.ShutdownRequested += (_, _) => window.PrepareForShutdown();
     }
 
@@ -92,22 +96,39 @@ public partial class App : Application
             return;
         }
 
-        var password = await new PasswordPromptWindow(
-                "Terminar mantenimiento",
-                "Ingresa la clave del dueño para terminar el mantenimiento y bloquear la PC.",
-                "Terminar mantenimiento")
-            .ShowDialog<string?>(_lockWindow);
-
-        if (string.IsNullOrEmpty(password))
+        // La ventana de bloqueo está oculta durante el mantenimiento. Antes de abrir
+        // un diálogo hay que mostrarla: Avalonia no permite un diálogo modal sobre
+        // una ventana oculta y eso terminaba cerrando el proceso.
+        try
         {
-            return;
+            _lockWindow.ForceShow();
+
+            var password = await new PasswordPromptWindow(
+                    "Terminar mantenimiento",
+                    "Ingresa la clave del dueño para terminar el mantenimiento y bloquear la PC.",
+                    "Terminar mantenimiento")
+                .ShowDialog<string?>(_lockWindow);
+
+            if (string.IsNullOrEmpty(password))
+            {
+                _lockWindow.ReleaseForceShow();
+                return;
+            }
+
+            var result = await _runtime.EndMaintenanceAsync(password);
+            if (!result.Success)
+            {
+                await new MessageWindow("No se pudo terminar el mantenimiento", result.Message)
+                    .ShowDialog(_lockWindow);
+            }
         }
-
-        var result = await _runtime.EndMaintenanceAsync(password);
-        if (!result.Success)
+        catch (Exception ex)
         {
-            await new MessageWindow("No se pudo terminar el mantenimiento", result.Message)
-                .ShowDialog(_lockWindow);
+            if (_lockWindow.IsVisible)
+            {
+                await new MessageWindow("No se pudo terminar el mantenimiento", ex.Message)
+                    .ShowDialog(_lockWindow);
+            }
         }
     }
 }

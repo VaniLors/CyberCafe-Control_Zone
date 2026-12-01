@@ -78,6 +78,16 @@ public partial class LockWindow : Window
         Activate();
     }
 
+    /// <summary>
+    /// Suelta la visualización forzada. Si sigue en mantenimiento o sesión,
+    /// la ventana vuelve a ocultarse; si está bloqueada, se queda visible.
+    /// </summary>
+    public void ReleaseForceShow()
+    {
+        _forceVisible = false;
+        UpdateWindowVisibility();
+    }
+
     private void OnRuntimePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is null or "" or nameof(AgentRuntime.IsMaintenance) or nameof(AgentRuntime.State))

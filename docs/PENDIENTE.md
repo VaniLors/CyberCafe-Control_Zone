@@ -107,6 +107,23 @@
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 
+## Entrega final (2026-11-30, v1.0.3)
+
+- `CyberCafe-Control v1.0.3.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.3.exe`.
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.3.exe`.
+- Tamaño: `121038148` bytes.
+- SHA256: `cbc213eddeca69546be103e90cb8c00dfda7a015ef2ab3b7e22aab7e5ef13ed6`.
+- `CyberCafe-Control v1.0.2.exe` y `CyberCafe-Control v1.0.1.exe` se conservan en
+  Documentos, como pidió Lumy.
+- Cambio principal: al terminar el mantenimiento desde el agente, la aplicación ya no se
+  cierra; vuelve a la pantalla bloqueada y sigue viva en la bandeja. Se fuerza
+  `ShutdownMode.OnExplicitShutdown`, se muestra la ventana de bloqueo antes del diálogo
+  y se libera la visualización forzada si se cancela la clave.
+- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 88/88.
+- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
+
 ## Entrega final (2026-11-29, v1.0.2)
 
 - `CyberCafe-Control v1.0.2.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
@@ -141,6 +158,22 @@
   - `/tmp/opencode/cybercafe-codigo-20261123.tar.gz`
   - `/tmp/opencode/comparativas/CashView.axaml.base-20261123`
   - `/home/vanilors/Descargas/CashView-CORRECTO.axaml`
+
+## Estado al guardar (2026-11-30, v1.0.3)
+
+- Cambio pedido por Lumy: al pulsar **Terminar mantenimiento** desde la pantalla de bloqueo
+  o el menú de bandeja del agente, la aplicación ya no se cierra; vuelve a la pantalla
+  bloqueada y el proceso sigue activo en la bandeja.
+- Causa corregida: el diálogo modal se abría sobre una ventana oculta durante el
+  mantenimiento y el cierre de la última ventana terminaba el proceso. Ahora
+  `ShutdownMode.OnExplicitShutdown`, `ForceShow()` antes del diálogo y
+  `ReleaseForceShow()` al cancelar.
+- `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 88/88.
+- Instalador `CyberCafe-Control v1.0.3.exe` generado y copiado a Documentos.
+  Tamaño: `121038148` bytes. SHA256:
+  `cbc213eddeca69546be103e90cb8c00dfda7a015ef2ab3b7e22aab7e5ef13ed6`.
+- Se conservan `CyberCafe-Control v1.0.2.exe` y `CyberCafe-Control v1.0.1.exe` en Documentos.
 
 ## Estado al guardar (2026-11-29, v1.0.2)
 
@@ -178,6 +211,9 @@
 - Probar **Salir del programa...** y volver a abrir: debe entrar directo con el último perfil, sin pedir clave.
 - Probar **Cerrar sesión** y volver a abrir: debe pedir perfil y clave otra vez.
 - Probar el acceso: el panel izquierdo debe mostrar solo el logo grande, sin texto.
+- Probar en Windows el mantenimiento del agente: entrar desde la pantalla de bloqueo,
+  pulsar **Terminar mantenimiento** (botón y menú de bandeja), escribir la clave del
+  dueño y confirmar que el agente vuelve a la pantalla bloqueada sin cerrarse.
 - Probar una sesión libre en el agente: la miniventana debe mostrar el cronómetro avanzando y el tooltip del icono debe incluir el tiempo transcurrido.
 - Probar cerrar un turno con una sesión libre y otra prepaga activas, abrir el turno siguiente con otro perfil y verificar que ambas siguen en el salón a nombre del nuevo perfil; al finalizar, el cobro debe aparecer en el turno nuevo.
 - Probar que **Otros servicios** aparece debajo de Consolas, que ya no existe `+ Otro servicio` en Caja y turnos y que el cobro aparece en el historial de ambos sitios.

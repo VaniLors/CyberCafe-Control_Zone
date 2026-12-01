@@ -23,7 +23,7 @@ la tiene el dueño, el cliente no puede instalar.
 3. Crea una cuenta, por ejemplo `Cliente`, y elige el tipo **Usuario estándar**
    (**no** administrador).
 4. Ponle una contraseña que sepas tú. Esa cuenta es la que usarán los clientes.
-5. Instala `CyberCafe-Control v1.0.2.exe` eligiendo **Cliente**. El acceso
+5. Instala `CyberCafe-Control v1.0.3.exe` eligiendo **Cliente**. El acceso
    `CyberCafe-Control Agente` se crea para todos los usuarios y arranca al iniciar
    sesión.
 6. Configura la IP de la central dentro del agente con esa cuenta estándar.
