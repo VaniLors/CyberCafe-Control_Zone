@@ -107,62 +107,33 @@
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 
-## Entrega final (2026-11-30, v1.0.5)
+## Entrega final (2026-11-30, v1.0.3 consolidada)
 
-- `CyberCafe-Control v1.0.5.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
-- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`.
-- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`.
-- Tamaño: `121125537` bytes.
-- SHA256: `c353d5d660c8efa452f6a0e1ddf1fb564eca351a127ee58478b086540856b62e`.
-- Cambio pedido por Lumy:
-  - Volver al icono de la **v1.0.0** en central, agente e instalador, porque se ve bien
-    en la bandeja y en los procesos de segundo plano.
-  - El icono actual (v1.0.2 en adelante) se dejó aparte en
-    `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico`
-    (137213 bytes, SHA256
-    `8fba9c9943c002dc5a31233b4979eb72014b7fa50105a4a0639788effad228d5`) para que Lumy
-    lo aplique manualmente en Windows si lo desea.
-  - No se tocó nada más de la v1.0.4.
-- `CyberCafe-Control v1.0.4.exe`, `v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe` se conservan
-  en Documentos.
-- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 89/89.
-- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
-
-## Entrega final (2026-11-30, v1.0.4)
-
-- `CyberCafe-Control v1.0.4.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
-- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.4.exe`.
-- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.4.exe`.
-- Tamaño: `121057404` bytes.
-- SHA256: `f61ea08c0cddfd2cc4833df556cff4782e7031c059f7fee612666524bd9ac58e`.
-- `CyberCafe-Control v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe` se conservan en Documentos.
-- Cambios pedidos por el dueño:
+- `CyberCafe-Control v1.0.3.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.3.exe`.
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.3.exe`.
+- Tamaño: `121129356` bytes.
+- SHA256: `9b0522b3f2c8353a1df064d1f6fa2b950863d57ad622e5381195cecb460e5cb7`.
+- Esta entrega reemplaza al instalador v1.0.3 anterior y reúne todos los cambios hechos:
+  - Al terminar el mantenimiento desde el agente, la aplicación ya no se cierra; vuelve
+    a la pantalla bloqueada y sigue viva en la bandeja.
   - Los empleados ya no ven ni pueden usar el mantenimiento desde la central; solo el
     perfil dueño. El servidor también rechaza la operación si el perfil no es dueño.
   - La primera tarjeta de Caja y turnos ahora dice **Otros Servicios** (solo cambió el
     texto, como pidió Lumy; el valor sigue siendo el total de sesiones).
   - **Total VENTAS** ahora suma **Ventas en efectivo + Ventas QR**.
+  - El icono de la app vuelve al de la **v1.0.0** en central, agente e instalador, porque
+    se ve bien en la bandeja y en los procesos de segundo plano.
+- El icono actual (v1.0.2 en adelante) quedó aparte en
+  `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico`
+  (137213 bytes, SHA256
+  `8fba9c9943c002dc5a31233b4979eb72014b7fa50105a4a0639788effad228d5`) para que Lumy
+  lo aplique manualmente en Windows si lo desea.
+- Las versiones 1.0.4 y 1.0.5 se eliminaron para evitar confusión; todos sus cambios están
+  incluidos en esta 1.0.3 consolidada. Se conservan `CyberCafe-Control v1.0.2.exe` y
+  `v1.0.1.exe` en Documentos.
 - Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 89/89 (nueva prueba
-  de que el personal no puede cambiar el mantenimiento).
-- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
-
-## Entrega final (2026-11-30, v1.0.3)
-
-- `CyberCafe-Control v1.0.3.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
-- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.3.exe`.
-- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.3.exe`.
-- Tamaño: `121038148` bytes.
-- SHA256: `cbc213eddeca69546be103e90cb8c00dfda7a015ef2ab3b7e22aab7e5ef13ed6`.
-- `CyberCafe-Control v1.0.2.exe` y `CyberCafe-Control v1.0.1.exe` se conservan en
-  Documentos, como pidió Lumy.
-- Cambio principal: al terminar el mantenimiento desde el agente, la aplicación ya no se
-  cierra; vuelve a la pantalla bloqueada y sigue viva en la bandeja. Se fuerza
-  `ShutdownMode.OnExplicitShutdown`, se muestra la ventana de bloqueo antes del diálogo
-  y se libera la visualización forzada si se cancela la clave.
-- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 88/88.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 89/89.
 - Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
 
 ## Entrega final (2026-11-29, v1.0.2)
@@ -200,51 +171,26 @@
   - `/tmp/opencode/comparativas/CashView.axaml.base-20261123`
   - `/home/vanilors/Descargas/CashView-CORRECTO.axaml`
 
-## Estado al guardar (2026-11-30, v1.0.5)
+## Estado al guardar (2026-11-30, v1.0.3 consolidada)
 
-- Lumy pidió volver al icono de la v1.0.0 porque se ve bien en la bandeja y en los
-  procesos de segundo plano. Se restauró `zona-gamer.ico` en central y agente desde
-  `6ba5c99`; el instalador y los accesos usan ese mismo icono.
+- Lumy pidió unificar en una sola versión **1.0.3** todos los cambios hechos hasta ahora y
+  eliminar 1.0.4 y 1.0.5 para evitar confusión.
+- Cambios incluidos en esta 1.0.3:
+  - Terminar mantenimiento desde el agente sin cerrar la aplicación.
+  - Mantenimiento solo para el dueño en la central, validado también en el servidor
+    (`SetMaintenanceAsync` exige `EmployeeRole.Owner`).
+  - Primera tarjeta de Caja y turnos con el texto **Otros Servicios** (solo el texto).
+  - **Total VENTAS** = Ventas en efectivo + Ventas QR.
+  - Icono de la app de la **v1.0.0** en central, agente e instalador.
 - El icono actual (v1.0.2 en adelante) quedó en
   `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico` para uso manual en Windows.
-- No se tocó nada más de la v1.0.4.
 - `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
 - `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 89/89.
-- Instalador `CyberCafe-Control v1.0.5.exe` generado y copiado a Documentos.
-  Tamaño: `121125537` bytes. SHA256:
-  `c353d5d660c8efa452f6a0e1ddf1fb564eca351a127ee58478b086540856b62e`.
-- Se conservan `CyberCafe-Control v1.0.4.exe`, `v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe`
-  en Documentos.
-
-## Estado al guardar (2026-11-30, v1.0.4)
-
-- Cambios pedidos por el dueño a través de Lumy:
-  - Ocultar el mantenimiento a los empleados en la central y validarlo también en el
-    servidor (`SetMaintenanceAsync` exige `EmployeeRole.Owner`).
-  - Renombrar la primera tarjeta de Caja y turnos a **Otros Servicios** (solo el texto).
-  - Cambiar **Total VENTAS** para que sume **Ventas en efectivo + Ventas QR**.
-- `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 89/89.
-- Instalador `CyberCafe-Control v1.0.4.exe` generado y copiado a Documentos.
-  Tamaño: `121057404` bytes. SHA256:
-  `f61ea08c0cddfd2cc4833df556cff4782e7031c059f7fee612666524bd9ac58e`.
-- Se conservan `CyberCafe-Control v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe` en Documentos.
-
-## Estado al guardar (2026-11-30, v1.0.3)
-
-- Cambio pedido por Lumy: al pulsar **Terminar mantenimiento** desde la pantalla de bloqueo
-  o el menú de bandeja del agente, la aplicación ya no se cierra; vuelve a la pantalla
-  bloqueada y el proceso sigue activo en la bandeja.
-- Causa corregida: el diálogo modal se abría sobre una ventana oculta durante el
-  mantenimiento y el cierre de la última ventana terminaba el proceso. Ahora
-  `ShutdownMode.OnExplicitShutdown`, `ForceShow()` antes del diálogo y
-  `ReleaseForceShow()` al cancelar.
-- `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 88/88.
 - Instalador `CyberCafe-Control v1.0.3.exe` generado y copiado a Documentos.
-  Tamaño: `121038148` bytes. SHA256:
-  `cbc213eddeca69546be103e90cb8c00dfda7a015ef2ab3b7e22aab7e5ef13ed6`.
-- Se conservan `CyberCafe-Control v1.0.2.exe` y `CyberCafe-Control v1.0.1.exe` en Documentos.
+  Tamaño: `121129356` bytes. SHA256:
+  `9b0522b3f2c8353a1df064d1f6fa2b950863d57ad622e5381195cecb460e5cb7`.
+- Las versiones `CyberCafe-Control v1.0.4.exe` y `v1.0.5.exe` se eliminaron de Documentos
+  e `instalador/`. Se conservan `v1.0.2.exe` y `v1.0.1.exe`.
 
 ## Estado al guardar (2026-11-29, v1.0.2)
 

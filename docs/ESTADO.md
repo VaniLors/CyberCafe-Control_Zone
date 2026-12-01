@@ -1,12 +1,12 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-11-30 · Estado: **versión final (`1.0.5`)**
+Última actualización: 2026-11-30 · Estado: **versión final (`1.0.3` consolidada)**
 
-> Lumy pidió volver al icono de la v1.0.0, porque se ve bien en la bandeja y en los
-> procesos de segundo plano. La v1.0.5 usa ese icono en central, agente e instalador, y
-> deja el icono actual (v1.0.2 en adelante) aparte en Documentos como
-> `Icono-CyberCafe-alternativo.ico`. Se conservan los instaladores v1.0.4, v1.0.3,
-> v1.0.2 y v1.0.1 por si hace falta volver. No se tocó nada más de la v1.0.4.
+> Lumy pidió unificar en una sola versión **1.0.3** todos los cambios hechos hasta ahora:
+> mantenimiento solo para el dueño, ajustes de Caja y turnos y vuelta al icono de la
+> v1.0.0. Las versiones 1.0.4 y 1.0.5 se eliminaron para evitar confusión. El icono
+> actual (v1.0.2 en adelante) queda aparte en Documentos como
+> `Icono-CyberCafe-alternativo.ico`. Se conservan los instaladores v1.0.2 y v1.0.1.
 
 ## Lo que ya está terminado
 
@@ -136,7 +136,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `1.0.5`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.0.3`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -149,40 +149,28 @@ dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
 # 89 pruebas correctas
 ```
 
-Verificado en este cierre de v1.0.5 (2026-11-30): build 0/0 y tests 89/89.
+Verificado en este cierre de v1.0.3 consolidada (2026-11-30): build 0/0 y tests 89/89.
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue 1.0.5
+## Despliegue 1.0.3 (consolidada)
 
 Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
 porque aquí solo se puede verificar compilación, pruebas, el servidor HTTP y la
 instalación silenciosa bajo Wine; la interfaz de Windows, el sonido MCI real, la captura
 GDI real, las ACL NTFS y el icono real de barra de tareas no se pueden validar en Linux.
 
-### Cambios incluidos en 1.0.5
+### Cambios incluidos en 1.0.3 (consolidada)
 
-- **Icono de la app vuelve al de la v1.0.0**: se restauró `zona-gamer.ico` en central y
-  agente desde el commit `6ba5c99`. Lumy indicó que ese icono se ve bien en la bandeja y
-  en los procesos de segundo plano, a diferencia del icono de v1.0.2 en adelante.
-- El instalador usa el mismo icono (`SetupIconFile`) y los accesos directos lo toman del
-  `.exe`, así que también vuelve al de la v1.0.0.
-- **Icono actual aparte**: el icono de v1.0.2 en adelante se guardó en
-  `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico` para que Lumy lo instale
-  manualmente en los equipos Windows si lo desea.
-- **No se tocó nada más**: los cambios de la v1.0.4 (mantenimiento solo para dueño,
-  tarjeta «Otros Servicios» y Total VENTAS con efectivo + QR) siguen exactamente igual.
-
-## Despliegue 1.0.4
-
-Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
-porque aquí solo se puede verificar compilación, pruebas, el servidor HTTP y la
-instalación silenciosa bajo Wine; la interfaz de Windows, el sonido MCI real, la captura
-GDI real, las ACL NTFS y el icono real de barra de tareas no se pueden validar en Linux.
-
-### Cambios incluidos en 1.0.4
-
+- **Terminar mantenimiento desde el agente ya no cierra la aplicación**: al pulsar
+  **Terminar mantenimiento** (botón de la pantalla de bloqueo o del menú de bandeja) se
+  pide la clave del dueño, se sincroniza el bloqueo con la central y el agente vuelve a
+  mostrar la pantalla bloqueada. El proceso queda vivo en la bandeja.
+- Se fuerza `ShutdownMode.OnExplicitShutdown` y se muestra la ventana de bloqueo antes de
+  abrir el diálogo, porque un diálogo modal sobre una ventana oculta terminaba sacando al
+  agente. Si se cancela la clave, la ventana vuelve a ocultarse y el agente sigue en
+  mantenimiento.
 - **Mantenimiento solo para el dueño en la central**: el botón y el panel de mantenimiento
   de la ventana de sesión quedan ocultos para los perfiles de empleado. Además, el servidor
   rechaza `SetMaintenanceAsync` si el perfil no es `Owner`, aunque se llame por fuera de la
@@ -193,17 +181,15 @@ GDI real, las ACL NTFS y el icono real de barra de tareas no se pueden validar e
 - **Caja y turnos, Total VENTAS**: ahora suma **Ventas en efectivo + Ventas QR**, como pidió
   el dueño. El QR se refleja en ese total; la tarjeta «Total (sin QR)» del efectivo
   esperado en caja no cambia.
-
-### Cambios incluidos en 1.0.3
-
-- **Terminar mantenimiento desde el agente ya no cierra la aplicación**: al pulsar
-  **Terminar mantenimiento** (botón de la pantalla de bloqueo o del menú de bandeja) se
-  pide la clave del dueño, se sincroniza el bloqueo con la central y el agente vuelve a
-  mostrar la pantalla bloqueada. El proceso queda vivo en la bandeja.
-- Se fuerza `ShutdownMode.OnExplicitShutdown` y se muestra la ventana de bloqueo antes de
-  abrir el diálogo, porque un diálogo modal sobre una ventana oculta terminaba sacando al
-  agente. Si se cancela la clave, la ventana vuelve a ocultarse y el agente sigue en
-  mantenimiento.
+- **Icono de la app vuelve al de la v1.0.0**: se restauró `zona-gamer.ico` en central y
+  agente desde el commit `6ba5c99`. Lumy indicó que ese icono se ve bien en la bandeja y
+  en los procesos de segundo plano. El instalador (`SetupIconFile`) y los accesos directos
+  usan el mismo icono.
+- **Icono actual aparte**: el icono de v1.0.2 en adelante se guardó en
+  `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico` para que Lumy lo instale
+  manualmente en los equipos Windows si lo desea.
+- **Una sola entrega**: las versiones 1.0.4 y 1.0.5 se eliminaron para evitar confusión;
+  todos sus cambios quedaron incluidos en esta 1.0.3 consolidada.
 
 ### Cambios incluidos en 1.0.2
 
@@ -218,19 +204,21 @@ GDI real, las ACL NTFS y el icono real de barra de tareas no se pueden validar e
 
 ### Instalador final
 
-La entrega es un solo `CyberCafe-Control v1.0.5.exe` (Inno Setup 6.7.4), compilado con
+La entrega es un solo `CyberCafe-Control v1.0.3.exe` (Inno Setup 6.7.4), compilado con
 `-SelfContained`: **trae el runtime .NET 10 dentro**, así que no hay que instalar nada
 más en ninguna PC.
 
-- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`
-- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`
-- Tamaño: `121125537` bytes
-- SHA256: `c353d5d660c8efa452f6a0e1ddf1fb564eca351a127ee58478b086540856b62e`
+- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.3.exe`
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.3.exe`
+- Tamaño: `121129356` bytes
+- SHA256: `9b0522b3f2c8353a1df064d1f6fa2b950863d57ad622e5381195cecb460e5cb7`
 - Icono alternativo (v1.0.2 en adelante) en Documentos:
   `/home/vanilors/Documentos/Icono-CyberCafe-alternativo.ico` (137213 bytes, SHA256
   `8fba9c9943c002dc5a31233b4979eb72014b7fa50105a4a0639788effad228d5`).
-- Los instaladores anteriores `CyberCafe-Control v1.0.4.exe`, `v1.0.3.exe`, `v1.0.2.exe`
-  y `v1.0.1.exe` se conservan en Documentos, como pidió Lumy.
+- Las versiones `CyberCafe-Control v1.0.4.exe` y `v1.0.5.exe` se eliminaron; todos sus
+  cambios están incluidos en esta 1.0.3 consolidada.
+- Los instaladores `CyberCafe-Control v1.0.2.exe` y `v1.0.1.exe` se conservan en
+  Documentos, como pidió Lumy.
 - Ya no se generan ZIPs.
 
 El instalador incluye, sin copias manuales:
@@ -246,7 +234,7 @@ copian solo la primera vez, para no sobrescribir lo que el dueño cambie o quite
 
 En Windows, en la PC del dueño:
 
-1. Ejecutar `CyberCafe-Control v1.0.5.exe` eligiendo **Servidor**. Abre el puerto 5080,
+1. Ejecutar `CyberCafe-Control v1.0.3.exe` eligiendo **Servidor**. Abre el puerto 5080,
    crea los accesos y arranca la central automáticamente.
 2. Entrar con dueño `admin` (o personal `1234`) y revisar Perfiles y Pagos QR antes de
    abrir el primer turno. Cambia la clave del dueño.
@@ -297,7 +285,7 @@ administrador hacerlo. Prometer lo contrario sería dar una seguridad falsa.
     `SQLite Error 8`. Ejecutar `Reparar permisos.ps1` como Administrador y verificar que el
     turno sigue abierto y que ahora sí cierra.
 
-### NO incluido en 1.0.5
+### NO incluido en 1.0.3
 
 - Impresión directa (solo PDF; el dueño lo imprime manualmente).
 - Integración real con pasarela QR (el QR se registra como medio de pago).
