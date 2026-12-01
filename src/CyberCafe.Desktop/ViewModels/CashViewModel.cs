@@ -176,8 +176,10 @@ public partial class CashViewModel : ObservableObject
 
     public string QrSalesSummaryText => QrSalesText;
 
-    /// <summary>Caja Inicial + efectivo del turno + ingresos − gastos − retiros. El QR no entra.</summary>
-    public string TotalWithoutQrText => ExpectedCashText;
+    /// <summary>Ventas en efectivo + ventas QR del turno (lo que pidió el dueño en Total VENTAS).</summary>
+    public string TotalCashQrText => Shift is null
+        ? "—"
+        : Fmt.Money(Shift.CashSales + Shift.QrSales);
 
     public string CountsText => $"{Shift?.SessionCount ?? 0} sesiones · {Shift?.SaleCount ?? 0} ventas";
     public bool HasShiftSessions => ShiftSessions.Count > 0;

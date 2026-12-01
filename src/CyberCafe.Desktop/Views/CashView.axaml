@@ -80,8 +80,8 @@
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="Total VENTAS" FontWeight="Bold"
-                             ToolTip.Tip="Caja inicial + efectivo del turno + ingresos − gastos − retiros. El QR no se suma." />
-                  <TextBlock Grid.Column="1" Text="{Binding TotalWithoutQrText}"
+                             ToolTip.Tip="Suma de Ventas en efectivo + Ventas QR del turno." />
+                  <TextBlock Grid.Column="1" Text="{Binding TotalCashQrText}"
                              FontSize="16" FontWeight="Bold" Foreground="#22D3EE" />
                 </Grid>
               </StackPanel>
@@ -95,7 +95,7 @@
                 <Border Classes="soft" Padding="12,10"
                         ToolTip.Tip="Total de ventas de sesiones: PC + Billar + Consolas.">
                   <StackPanel Spacing="3">
-                    <TextBlock Text="Venta de sesiones" Classes="tiny" />
+                    <TextBlock Text="Otros Servicios" Classes="tiny" />
                     <TextBlock Text="{Binding SessionSalesText}" FontSize="16" FontWeight="Bold" Foreground="#22D3EE" />
                   </StackPanel>
                 </Border>

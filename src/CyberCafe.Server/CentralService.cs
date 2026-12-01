@@ -1400,6 +1400,12 @@ public sealed class CentralService
                 return OperationResult.Fail("No hay una persona de turno válida.");
             }
 
+            if (current.Role != EmployeeRole.Owner)
+            {
+                return OperationResult.Fail(
+                    "Solo el dueño puede autorizar o terminar el mantenimiento desde la central.");
+            }
+
             var resource = await db.Resources.FirstOrDefaultAsync(x => x.Id == resourceId, cancellationToken);
             if (resource is null || resource.Type != ResourceType.Pc)
             {

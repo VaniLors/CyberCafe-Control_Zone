@@ -1190,6 +1190,35 @@ public class CentralServiceTests
     }
 
     [Fact]
+    public async Task Solo_el_dueno_cambia_el_mantenimiento_desde_la_central()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        var owner = await GetEmployeeIdAsync(fixture.Factory, "Dueño");
+        var pc = await GetResourceAsync(fixture.Factory, ResourceType.Pc);
+
+        var staffUnlock = await fixture.Service.SetMaintenanceAsync(pc, true, luis);
+        Assert.False(staffUnlock.Success);
+        Assert.Contains("Solo el dueño", staffUnlock.Message);
+
+        var staffLock = await fixture.Service.SetMaintenanceAsync(pc, false, luis);
+        Assert.False(staffLock.Success);
+        Assert.Contains("Solo el dueño", staffLock.Message);
+
+        var agentKey = await GetAgentKeyAsync(fixture.Factory);
+        var registration = await fixture.Service.RegisterAgentAsync(
+            new AgentRegistration("PC-01", agentKey, "TEST-PC", "192.168.1.101", "1.0.0", "Windows"),
+            "conn-test",
+            "192.168.1.101");
+        Assert.True(registration.Success, registration.Message);
+
+        var ownerUnlock = await fixture.Service.SetMaintenanceAsync(pc, true, owner);
+        Assert.True(ownerUnlock.Success, ownerUnlock.Message);
+    }
+
+    [Fact]
     public async Task Conteo_inicial_con_cantidad_negativa_o_producto_inexistente_falla()
     {
         var fixture = await CreateFixtureAsync();

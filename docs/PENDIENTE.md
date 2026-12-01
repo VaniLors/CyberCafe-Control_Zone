@@ -107,6 +107,25 @@
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 
+## Entrega final (2026-11-30, v1.0.4)
+
+- `CyberCafe-Control v1.0.4.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.4.exe`.
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.4.exe`.
+- Tamaño: `121057404` bytes.
+- SHA256: `f61ea08c0cddfd2cc4833df556cff4782e7031c059f7fee612666524bd9ac58e`.
+- `CyberCafe-Control v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe` se conservan en Documentos.
+- Cambios pedidos por el dueño:
+  - Los empleados ya no ven ni pueden usar el mantenimiento desde la central; solo el
+    perfil dueño. El servidor también rechaza la operación si el perfil no es dueño.
+  - La primera tarjeta de Caja y turnos ahora dice **Otros Servicios** (solo cambió el
+    texto, como pidió Lumy; el valor sigue siendo el total de sesiones).
+  - **Total VENTAS** ahora suma **Ventas en efectivo + Ventas QR**.
+- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 89/89 (nueva prueba
+  de que el personal no puede cambiar el mantenimiento).
+- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
+
 ## Entrega final (2026-11-30, v1.0.3)
 
 - `CyberCafe-Control v1.0.3.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
@@ -158,6 +177,20 @@
   - `/tmp/opencode/cybercafe-codigo-20261123.tar.gz`
   - `/tmp/opencode/comparativas/CashView.axaml.base-20261123`
   - `/home/vanilors/Descargas/CashView-CORRECTO.axaml`
+
+## Estado al guardar (2026-11-30, v1.0.4)
+
+- Cambios pedidos por el dueño a través de Lumy:
+  - Ocultar el mantenimiento a los empleados en la central y validarlo también en el
+    servidor (`SetMaintenanceAsync` exige `EmployeeRole.Owner`).
+  - Renombrar la primera tarjeta de Caja y turnos a **Otros Servicios** (solo el texto).
+  - Cambiar **Total VENTAS** para que sume **Ventas en efectivo + Ventas QR**.
+- `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 89/89.
+- Instalador `CyberCafe-Control v1.0.4.exe` generado y copiado a Documentos.
+  Tamaño: `121057404` bytes. SHA256:
+  `f61ea08c0cddfd2cc4833df556cff4782e7031c059f7fee612666524bd9ac58e`.
+- Se conservan `CyberCafe-Control v1.0.3.exe`, `v1.0.2.exe` y `v1.0.1.exe` en Documentos.
 
 ## Estado al guardar (2026-11-30, v1.0.3)
 
@@ -214,6 +247,10 @@
 - Probar en Windows el mantenimiento del agente: entrar desde la pantalla de bloqueo,
   pulsar **Terminar mantenimiento** (botón y menú de bandeja), escribir la clave del
   dueño y confirmar que el agente vuelve a la pantalla bloqueada sin cerrarse.
+- Probar con un perfil de **empleado** que la ventana de sesión de una PC no muestre el
+  panel de Mantenimiento, y que con el perfil **dueño** sí aparezca y funcione.
+- Abrir **Caja y turnos** y confirmar que la primera tarjeta dice **Otros Servicios** y que
+  **Total VENTAS** coincide con la suma de **Ventas en efectivo + Ventas QR**.
 - Probar una sesión libre en el agente: la miniventana debe mostrar el cronómetro avanzando y el tooltip del icono debe incluir el tiempo transcurrido.
 - Probar cerrar un turno con una sesión libre y otra prepaga activas, abrir el turno siguiente con otro perfil y verificar que ambas siguen en el salón a nombre del nuevo perfil; al finalizar, el cobro debe aparecer en el turno nuevo.
 - Probar que **Otros servicios** aparece debajo de Consolas, que ya no existe `+ Otro servicio` en Caja y turnos y que el cobro aparece en el historial de ambos sitios.

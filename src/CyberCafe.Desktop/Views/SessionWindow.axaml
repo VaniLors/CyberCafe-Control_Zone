@@ -395,7 +395,7 @@
         <StackPanel Spacing="14" IsVisible="{Binding ShowControlPanel}">
           <TextBlock Text="CONTROL DEL EQUIPO" Classes="section" />
 
-          <Border Classes="card">
+          <Border Classes="card" IsVisible="{Binding IsOwner}">
             <StackPanel Spacing="10">
               <TextBlock Text="Mantenimiento" Classes="h3" />
               <TextBlock Text="{Binding MaintenanceHint}"

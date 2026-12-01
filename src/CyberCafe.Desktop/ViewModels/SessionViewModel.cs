@@ -54,7 +54,7 @@ public partial class SessionViewModel : ObservableObject
     public bool IsMaintenance => _resource.Status == ResourceLiveStatus.Maintenance;
     public bool IsOffline => _resource.Status == ResourceLiveStatus.Offline;
 
-    public bool CanToggleMaintenance => IsPc && !IsInUse;
+    public bool CanToggleMaintenance => IsOwner && IsPc && !IsInUse;
     public bool CanUsePower => IsPc;
     public bool CanCancelSession => IsInUse
         && _resource.Mode == SessionMode.Open
