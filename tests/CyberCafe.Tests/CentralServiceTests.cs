@@ -1041,7 +1041,7 @@ public class CentralServiceTests
     }
 
     [Fact]
-    public async Task Sesion_prepago_no_se_puede_cancelar()
+    public async Task Sesion_prepago_se_puede_cancelar_dentro_de_los_primeros_5_minutos()
     {
         var fixture = await CreateFixtureAsync();
         await using var _ = fixture;
@@ -1061,13 +1061,88 @@ public class CentralServiceTests
         var cancelled = await fixture.Service.CancelSessionAsync(
             started.Id!.Value,
             luis,
-            "Intento en prepago");
+            "Cliente se arrepintió");
+        Assert.True(cancelled.Success, cancelled.Message);
+
+        await using var db = fixture.Factory.CreateDbContext();
+        var session = await db.Sessions.SingleAsync(x => x.Id == started.Id!.Value);
+        Assert.Equal(SessionStatus.Cancelled, session.Status);
+        Assert.Equal("Cliente se arrepintió", session.EndReason);
+
+        var snapshot = await fixture.Service.GetSnapshotAsync(luis);
+        Assert.Equal(0m, snapshot.CurrentShift!.SessionSales);
+    }
+
+    [Fact]
+    public async Task Sesion_prepago_no_se_puede_cancelar_despues_de_5_minutos()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        await fixture.Service.LoginAsync(luis, "1234");
+        await fixture.Service.OpenShiftAsync(new OpenShiftRequest(luis, 0m));
+
+        var billar = await GetResourceAsync(fixture.Factory, ResourceType.Billar);
+        var started = await fixture.Service.StartSessionAsync(
+            new StartSessionRequest(billar, SessionMode.Prepaid, 60, PaymentMethod.Cash),
+            luis);
+        Assert.True(started.Success, started.Message);
+
+        fixture.Time.Advance(TimeSpan.FromMinutes(5));
+
+        var cancelled = await fixture.Service.CancelSessionAsync(
+            started.Id!.Value,
+            luis,
+            "Intento tardío");
         Assert.False(cancelled.Success);
-        Assert.Contains("sesiones libres", cancelled.Message);
+        Assert.Contains("5 minutos", cancelled.Message);
 
         await using var db = fixture.Factory.CreateDbContext();
         var session = await db.Sessions.SingleAsync(x => x.Id == started.Id!.Value);
         Assert.Equal(SessionStatus.Active, session.Status);
+    }
+
+    [Fact]
+    public async Task Otro_perfil_cancela_una_sesion_aunque_haya_otras_activas()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        await fixture.Service.LoginAsync(luis, "1234");
+        await fixture.Service.OpenShiftAsync(new OpenShiftRequest(luis, 0m));
+
+        var andres = await GetEmployeeIdAsync(fixture.Factory, "Andres");
+        await fixture.Service.LoginAsync(andres, "1234");
+        await fixture.Service.OpenShiftAsync(new OpenShiftRequest(andres, 0m));
+
+        var billar = await GetResourceAsync(fixture.Factory, ResourceType.Billar);
+        var consola = await GetResourceAsync(fixture.Factory, ResourceType.Ps5);
+        var billarSession = await fixture.Service.StartSessionAsync(
+            new StartSessionRequest(billar, SessionMode.Open, null, PaymentMethod.Cash),
+            luis);
+        Assert.True(billarSession.Success, billarSession.Message);
+        var consolaSession = await fixture.Service.StartSessionAsync(
+            new StartSessionRequest(consola, SessionMode.Open, null, PaymentMethod.Cash),
+            luis);
+        Assert.True(consolaSession.Success, consolaSession.Message);
+
+        fixture.Time.Advance(TimeSpan.FromMinutes(2));
+
+        var cancelled = await fixture.Service.CancelSessionAsync(
+            billarSession.Id!.Value,
+            andres,
+            "Cancelada por otro perfil");
+        Assert.True(cancelled.Success, cancelled.Message);
+
+        await using var db = fixture.Factory.CreateDbContext();
+        Assert.Equal(
+            SessionStatus.Cancelled,
+            (await db.Sessions.SingleAsync(x => x.Id == billarSession.Id!.Value)).Status);
+        Assert.Equal(
+            SessionStatus.Active,
+            (await db.Sessions.SingleAsync(x => x.Id == consolaSession.Id!.Value)).Status);
     }
 
     [Fact]

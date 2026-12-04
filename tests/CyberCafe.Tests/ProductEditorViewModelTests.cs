@@ -95,4 +95,47 @@ public class ProductEditorViewModelTests
         Assert.False(row.HasDefinedStock);
         Assert.False(row.IsSoldOut);
     }
+
+    [Fact]
+    public void La_cantidad_editada_se_guarda_como_stock()
+    {
+        var row = new ProductEditorViewModel(new ProductView(
+            1,
+            "Galletas",
+            ProductCategory.Snack,
+            5m,
+            5,
+            true,
+            null,
+            0,
+            []));
+
+        row.StockText = "8";
+
+        var request = row.Build(out var error);
+
+        Assert.Equal(string.Empty, error);
+        Assert.NotNull(request);
+        Assert.Equal(8, request!.Stock);
+    }
+
+    [Fact]
+    public void La_cantidad_vacia_deja_el_producto_sin_stock()
+    {
+        var row = new ProductEditorViewModel(new ProductView(
+            2,
+            "Cubata",
+            ProductCategory.Alcohol,
+            15m,
+            10,
+            true));
+
+        row.StockText = string.Empty;
+
+        var request = row.Build(out var error);
+
+        Assert.Equal(string.Empty, error);
+        Assert.NotNull(request);
+        Assert.Null(request!.Stock);
+    }
 }

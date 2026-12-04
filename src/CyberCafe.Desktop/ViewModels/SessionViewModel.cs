@@ -57,7 +57,6 @@ public partial class SessionViewModel : ObservableObject
     public bool CanToggleMaintenance => IsOwner && IsPc && !IsInUse;
     public bool CanUsePower => IsPc;
     public bool CanCancelSession => IsInUse
-        && _resource.Mode == SessionMode.Open
         && _resource.StartedAt is not null
         && (DateTimeOffset.UtcNow - _resource.StartedAt.Value) < TimeSpan.FromMinutes(5);
     public bool ShowPrepaidDetails => IsInUse && IsPrepaid;

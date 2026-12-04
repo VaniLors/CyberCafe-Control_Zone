@@ -1,4 +1,4 @@
-# Estado / pendiente (2026-11-27)
+# Estado / pendiente (2026-12-03)
 
 ## Errores reportados por Lumy
 
@@ -106,6 +106,26 @@
 - Release `v0.9.1` publicado con ese ZIP adjunto: https://github.com/VaniLors/CyberCafe-Control_Zone/releases/tag/v0.9.1
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
+- **Descargas en GitHub**: el README tiene una tabla con un botón por versión. Los instaladores de 1.0.0, 1.0.1, 1.0.2, 1.0.3 y 1.0.4 están adjuntos a sus releases; la beta 0.9.1 conserva su ZIP portable.
+
+## Entrega final (2026-12-03, v1.0.4)
+
+- `CyberCafe-Control v1.0.4.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.4.exe`.
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.4.exe`.
+- Tamaño: `121129661` bytes.
+- SHA256: `eac283f4fc77ce5f48f69e55cd734b880808caa8809aa47a2002f16425f1960e`.
+- Cambios incluidos:
+  - **Cancelar sesión** también en prepago, desde cualquier perfil, durante los
+    primeros 5 minutos (PC, Billar y Consolas).
+  - **Cantidad de productos** editable por el dueño; al guardar queda como stock y se
+    regeneran las casillas «Vendí». El personal puede omitir el conteo.
+  - **Una sola instancia del agente**: abrir el agente varias veces ya no crea procesos
+    ni ventanas nuevas; la primera instancia trae su ventana al frente.
+- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 93/93.
+- GitHub: releases `v1.0.0` a `v1.0.4` con sus instaladores; README con tabla de descargas.
+- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
 
 ## Entrega final (2026-11-30, v1.0.3 consolidada)
 

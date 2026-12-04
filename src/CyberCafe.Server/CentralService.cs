@@ -1015,14 +1015,9 @@ public sealed class CentralService
             }
 
             var now = Now;
-            if (session.Mode != SessionMode.Open)
-            {
-                return OperationResult.Fail("Solo se pueden cancelar sesiones libres.");
-            }
-
             if (now - session.StartedAt >= TimeSpan.FromMinutes(5))
             {
-                return OperationResult.Fail("La sesión libre ya pasó de 5 minutos y no se puede cancelar.");
+                return OperationResult.Fail("La sesión ya pasó de 5 minutos y no se puede cancelar.");
             }
 
             session.Status = SessionStatus.Cancelled;

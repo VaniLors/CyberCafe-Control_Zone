@@ -1,12 +1,11 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-11-30 · Estado: **versión final (`1.0.3` consolidada)**
+Última actualización: 2026-12-03 · Estado: **versión final (`1.0.4`)**
 
-> Lumy pidió unificar en una sola versión **1.0.3** todos los cambios hechos hasta ahora:
-> mantenimiento solo para el dueño, ajustes de Caja y turnos y vuelta al icono de la
-> v1.0.0. Las versiones 1.0.4 y 1.0.5 se eliminaron para evitar confusión. El icono
-> actual (v1.0.2 en adelante) queda aparte en Documentos como
-> `Icono-CyberCafe-alternativo.ico`. Se conservan los instaladores v1.0.2 y v1.0.1.
+> Lumy pidió desplegar la **1.0.4** con los últimos ajustes: cancelar sesiones
+> prepago, corregir la Cantidad de productos y una sola instancia del agente.
+> La 1.0.3 queda como versión anterior publicada. Los instaladores 1.0.0 a 1.0.4
+> están en GitHub Releases con botón de descarga.
 
 ## Lo que ya está terminado
 
@@ -136,7 +135,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `1.0.3`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.0.4`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -146,13 +145,45 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 89 pruebas correctas
+# 93 pruebas correctas
 ```
 
-Verificado en este cierre de v1.0.3 consolidada (2026-11-30): build 0/0 y tests 89/89.
+Verificado en este cierre de v1.0.4 (2026-12-03): build 0/0 y tests 93/93.
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
+
+## Despliegue 1.0.4 (2026-12-03)
+
+Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
+igual que con la 1.0.3.
+
+### Cambios incluidos en 1.0.4
+
+- **Cancelar sesión en prepago**: «Cancelar sesión» ya no depende del tipo de sesión.
+  Se puede cancelar una sesión libre o prepago desde cualquier perfil durante los
+  primeros 5 minutos; después de ese tiempo la central la rechaza.
+- **Cantidad de productos editable por el dueño**: en Productos, la columna
+  **Cantidad** es un campo editable solo para el perfil dueño. Al guardar, ese valor
+  se conserva como stock y se regeneran las casillas «Vendí». El personal sigue
+  anotando solo lo recibido y puede omitir el conteo.
+- **Una sola instancia del agente**: si se abre el agente varias veces, la segunda
+  ejecución no crea otra ventana ni otro proceso; avisa a la primera y trae al frente
+  la ventana correspondiente (configuración, miniventana o bloqueo).
+- Todo lo demás de la 1.0.3 se mantiene.
+
+### Instalador final
+
+- `CyberCafe-Control v1.0.4.exe` (Inno Setup 6.7.4), compilado con `-SelfContained`.
+- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.4.exe`
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.4.exe`
+- Tamaño: `121129661` bytes
+- SHA256: `eac283f4fc77ce5f48f69e55cd734b880808caa8809aa47a2002f16425f1960e`
+- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 93/93.
+- GitHub Releases: instaladores de 1.0.0, 1.0.1, 1.0.2, 1.0.3 y 1.0.4 publicados;
+  la beta 0.9.1 conserva su ZIP. El README tiene una tabla con botón de descarga
+  por versión.
 
 ## Despliegue 1.0.3 (consolidada)
 

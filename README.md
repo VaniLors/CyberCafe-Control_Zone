@@ -9,6 +9,25 @@ Pensado para un negocio real en Bolivia: interfaz en español, montos en **Bs**,
 cobro por tiempo, venta de productos, control de caja por turno y perfiles separados
 para cada empleado.
 
+## Descargas
+
+Instaladores de Windows x64. Cada versión trae la central y el agente en un solo
+`.exe`; al instalar eliges **Servidor** o **Cliente**. Las versiones 1.0.x ya
+incluyen el runtime de .NET 10.
+
+| Versión | Fecha | Descarga |
+| --- | --- | --- |
+| **1.0.4** (última) | 2026-12-03 | [![Descargar 1.0.4](https://img.shields.io/badge/Descargar-1.0.4-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.4/CyberCafe-Control%20v1.0.4.exe) |
+| **1.0.3** | 2026-11-30 | [![Descargar 1.0.3](https://img.shields.io/badge/Descargar-1.0.3-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.3/CyberCafe-Control%20v1.0.3.exe) |
+| **1.0.2** | 2026-11-29 | [![Descargar 1.0.2](https://img.shields.io/badge/Descargar-1.0.2-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.2/CyberCafe-Control%20v1.0.2.exe) |
+| **1.0.1** | 2026-11-29 | [![Descargar 1.0.1](https://img.shields.io/badge/Descargar-1.0.1-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.1/CyberCafe-Control%20v1.0.1.exe) |
+| **1.0.0** | 2026-11-27 | [![Descargar 1.0.0](https://img.shields.io/badge/Descargar-1.0.0-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.0/CyberCafe-Control%20v1.0.0.exe) |
+| **Beta 0.9.1** | 2026-11-24 | [![Descargar Beta 0.9.1](https://img.shields.io/badge/Descargar-Beta_0.9.1-3b82f6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v0.9.1/CyberCafe-Beta-0.9.1-Windows.zip) |
+
+> La beta 0.9.1 es un ZIP portable y necesita el **.NET 10 Desktop Runtime**.
+> Todas las versiones se pueden descargar completas desde
+> [GitHub Releases](https://github.com/VaniLors/CyberCafe-Control_Zone/releases).
+
 ---
 
 ## 1. Qué incluye
@@ -18,16 +37,16 @@ para cada empleado.
 | PCs | Módulo independiente con solo las PCs: libre, en uso, sin conexión o en mantenimiento; tarjeta verde `#33DE4F` si está libre y celeste `#33D8DE` si está en uso; el dueño puede añadir o eliminar equipos |
 | Billar | Módulo independiente con solo las mesas de billar y su propio resumen; el dueño puede añadir o eliminar mesas |
 | Consolas | Módulo independiente con solo las PS5 y su propio resumen; el dueño puede añadir o eliminar consolas |
-| Sesiones | Inicio libre o prepago, cobro al finalizar, extensión de tiempo; «Cancelar sesión» visible para todos los perfiles solo en sesiones libres durante los primeros 5 minutos |
+| Sesiones | Inicio libre o prepago, cobro al finalizar, extensión de tiempo; «Cancelar sesión» visible para todos los perfiles en sesiones libres y prepago durante los primeros 5 minutos |
 | Tarifas | Precio por hora, mínimo, bloque de cobro y minutos de cortesía, editables por el dueño |
 | Caja | Resumen sencillo: Caja inicial, Ventas del turno, Cobrado en efectivo, Cobrado con QR y Total en caja, con hora de entrada y hora de salida. Su **Generar PDF** muestra el **historial del turno** con todo lo que pidieron o compraron, de más nuevo a más viejo. Ingresos, gastos, retiros y cierre con conteo real. El personal anota las cantidades de productos recibidos al abrir turno (solo dueño lo omite) |
-| Productos | Tabla tipo Excel **Detalle \| Cantidad \| Precio \| Vendí**: hay una casilla por cada unidad anotada (5 galletas = 5 casillas); cada X es una venta al instante; destacharla pide un motivo y anula esa venta; al vender todo muestra «Agotado: producto»; sin imágenes en el módulo |
+| Productos | Tabla tipo Excel **Detalle \| Cantidad \| Precio \| Vendí**: hay una casilla por cada unidad anotada (5 galletas = 5 casillas); cada X es una venta al instante; destacharla pide un motivo y anula esa venta; al vender todo muestra «Agotado: producto»; el dueño puede corregir la **Cantidad** y ese valor queda guardado; sin imágenes en el módulo |
 | QR | Imagen de cobro configurable (URL o archivo local) que se muestra al cliente al elegir QR o transferencia |
 | Alarma | Sonido en bucle con aviso abajo a la derecha cuando un billar o una consola agota su tiempo prepago; ya trae **Bitter Sweet Symphony** incluida y se puede cambiar en Ajustes → Alarma |
 | Marca | Logo **Zona Gamer** fijo en el acceso, la barra lateral y la pantalla de bloqueo de los clientes; no se puede quitar ni cambiar desde Ajustes |
 | Personal | Perfiles de dueño y personal con clave compartida; el dueño crea, elimina y reactiva empleados desde Ajustes |
 | Seguridad | Clave de dueño independiente para mantenimiento, ajustes y perfiles |
-| Agentes | Bloqueo de pantalla, conteo local del tiempo y reconexión automática |
+| Agentes | Bloqueo de pantalla, conteo local del tiempo, reconexión automática y una sola instancia por PC |
 | Red | Direcciones IP de la central, puerto y clave de vinculación de agentes en pantalla; la clave es corta (`XXXX-XXXX`) y se puede copiar con un botón |
 
 ---
@@ -118,8 +137,8 @@ Si quieres un `setup.exe` con una ventanita que pregunte **Servidor** o **Client
 ```
 
 El script publica las dos aplicaciones y genera
-`instalador\CyberCafe-Control v1.0.3.exe`, además de copiarlo a
-`Documentos\CyberCafe-Control v1.0.3.exe`. Durante la instalación se elige
+`instalador\CyberCafe-Control v1.0.4.exe`, además de copiarlo a
+`Documentos\CyberCafe-Control v1.0.4.exe`. Durante la instalación se elige
 **Servidor (central)** o **Cliente (PC)**; el instalador copia solo los archivos de ese
 papel, crea el acceso directo `CyberCafe-Control Servidor` / `CyberCafe-Control Agente`
 y lo agrega al arranque de Windows para todos los usuarios. La opción Servidor también
@@ -549,7 +568,7 @@ Cubren, entre otras cosas:
 
 ## 13. Estado y siguientes pasos
 
-Esta es la **versión 1.0.3**, apta para uso en el local después de probarla en las PCs
+Esta es la **versión 1.0.4**, apta para uso en el local después de probarla en las PCs
 reales. Siguientes iteraciones naturales:
 
 - Cuentas de clientes, tarjetas prepagas y crédito (“fiado”).

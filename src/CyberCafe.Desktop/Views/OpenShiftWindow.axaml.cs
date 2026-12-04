@@ -38,7 +38,7 @@ public partial class OpenShiftWindow : Window
 
         foreach (var product in products.Where(x => x.IsActive))
         {
-            _productRows.Add(new ProductCountRow(product.Id, product.Name));
+            _productRows.Add(new ProductCountRow(product.Id, product.Name, product.Stock ?? 0));
         }
 
         this.FindControl<ItemsControl>("ProductCountsList")!.ItemsSource = _productRows;
@@ -47,11 +47,12 @@ public partial class OpenShiftWindow : Window
     }
 
     /// <summary>Fila de solo conteo: el nombre no se puede cambiar.</summary>
-    private sealed class ProductCountRow(int productId, string name)
+    private sealed class ProductCountRow(int productId, string name, int defaultQuantity)
     {
         public int ProductId { get; } = productId;
         public string Name { get; } = name;
-        public string QuantityText { get; set; } = "0";
+        public string QuantityText { get; set; } =
+            defaultQuantity > 0 ? defaultQuantity.ToString(CultureInfo.InvariantCulture) : "0";
     }
 
     private void OnQuickCash(object? sender, RoutedEventArgs e)

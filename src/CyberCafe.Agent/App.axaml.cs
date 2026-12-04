@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using CyberCafe.Agent.Services;
 using CyberCafe.Agent.Views;
 
@@ -13,6 +14,9 @@ public partial class App : Application
     private AgentRuntime? _runtime;
     private LockWindow? _lockWindow;
     private SessionMiniWindow? _miniWindow;
+    private SetupWindow? _setupWindow;
+
+    internal static AgentSingleInstance? SingleInstance { get; set; }
 
     public override void Initialize()
     {
@@ -32,16 +36,78 @@ public partial class App : Application
             if (config is null)
             {
                 var setup = new SetupWindow(store, null);
-                setup.Saved += saved => ShowAgent(desktop, store, saved);
+                _setupWindow = setup;
+                setup.Saved += saved =>
+                {
+                    _setupWindow = null;
+                    ShowAgent(desktop, store, saved);
+                };
+                setup.Closed += (_, _) =>
+                {
+                    if (ReferenceEquals(_setupWindow, setup))
+                    {
+                        _setupWindow = null;
+                    }
+                };
                 desktop.MainWindow = setup;
             }
             else
             {
                 ShowAgent(desktop, store, config);
             }
+
+            // Si el agente ya estaba abierto, otra apertura solo pide mostrar la
+            // ventana existente. Se registra al final para que las ventanas ya
+            // estén creadas cuando llegue la señal.
+            SingleInstance?.SetActivateHandler(
+                () => Dispatcher.UIThread.Post(ActivateExistingInstance));
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// Trae al frente la ventana que ya está abierta: configuración, miniventana
+    /// o pantalla de bloqueo según el estado actual del agente.
+    /// </summary>
+    private void ActivateExistingInstance()
+    {
+        if (_setupWindow is { } setup)
+        {
+            setup.Show();
+            setup.WindowState = WindowState.Normal;
+            setup.Activate();
+            return;
+        }
+
+        if (_miniWindow is { IsVisible: true } mini)
+        {
+            mini.Show();
+            mini.Activate();
+            return;
+        }
+
+        if (_lockWindow is null)
+        {
+            return;
+        }
+
+        if (_lockWindow.IsVisible)
+        {
+            _lockWindow.WindowState = WindowState.FullScreen;
+            _lockWindow.Activate();
+            return;
+        }
+
+        // Durante una sesión la pantalla de bloqueo está oculta; la miniventana
+        // es la interfaz adecuada para revisar el equipo sin interrumpir al cliente.
+        if (_runtime?.IsInSession == true)
+        {
+            OpenMiniWindow();
+            return;
+        }
+
+        _lockWindow.ForceShow();
     }
 
     private void ShowAgent(

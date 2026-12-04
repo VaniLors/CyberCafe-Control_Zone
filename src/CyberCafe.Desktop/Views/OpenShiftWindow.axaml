@@ -45,7 +45,7 @@
           <Border Classes="soft">
             <StackPanel Spacing="4">
               <TextBlock Text="Productos que te dejaron" Classes="h3" />
-              <TextBlock Text="Escribe cuántas unidades de cada producto hay al empezar tu turno. Solo puedes cambiar la cantidad; el nombre y el precio no se tocan."
+              <TextBlock Text="Las cantidades aparecen con lo que dejó el dueño. Revisa y corrige solo si hubo cambios; el nombre y el precio no se tocan."
                          Classes="muted"
                          TextWrapping="Wrap" />
             </StackPanel>
