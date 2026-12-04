@@ -17,11 +17,11 @@ incluyen el runtime de .NET 10.
 
 | Versión | Fecha | Descarga |
 | --- | --- | --- |
-| **1.0.4** (última) | 2026-12-03 | [![Descargar 1.0.4](https://img.shields.io/badge/Descargar-1.0.4-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.4/CyberCafe-Control%20v1.0.4.exe) |
-| **1.0.3** | 2026-11-30 | [![Descargar 1.0.3](https://img.shields.io/badge/Descargar-1.0.3-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.3/CyberCafe-Control%20v1.0.3.exe) |
-| **1.0.2** | 2026-11-29 | [![Descargar 1.0.2](https://img.shields.io/badge/Descargar-1.0.2-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.2/CyberCafe-Control%20v1.0.2.exe) |
-| **1.0.1** | 2026-11-29 | [![Descargar 1.0.1](https://img.shields.io/badge/Descargar-1.0.1-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.1/CyberCafe-Control%20v1.0.1.exe) |
-| **1.0.0** | 2026-11-27 | [![Descargar 1.0.0](https://img.shields.io/badge/Descargar-1.0.0-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.0/CyberCafe-Control%20v1.0.0.exe) |
+| **1.0.4** (última) | 2026-12-03 | [![Descargar 1.0.4](https://img.shields.io/badge/Descargar-1.0.4-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.4/CyberCafe-Control.v1.0.4.exe) |
+| **1.0.3** | 2026-11-30 | [![Descargar 1.0.3](https://img.shields.io/badge/Descargar-1.0.3-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.3/CyberCafe-Control.v1.0.3.exe) |
+| **1.0.2** | 2026-11-29 | [![Descargar 1.0.2](https://img.shields.io/badge/Descargar-1.0.2-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.2/CyberCafe-Control.v1.0.2.exe) |
+| **1.0.1** | 2026-11-29 | [![Descargar 1.0.1](https://img.shields.io/badge/Descargar-1.0.1-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.1/CyberCafe-Control.v1.0.1.exe) |
+| **1.0.0** | 2026-11-27 | [![Descargar 1.0.0](https://img.shields.io/badge/Descargar-1.0.0-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.0/CyberCafe-Control.v1.0.0.exe) |
 | **Beta 0.9.1** | 2026-11-24 | [![Descargar Beta 0.9.1](https://img.shields.io/badge/Descargar-Beta_0.9.1-3b82f6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v0.9.1/CyberCafe-Beta-0.9.1-Windows.zip) |
 
 > La beta 0.9.1 es un ZIP portable y necesita el **.NET 10 Desktop Runtime**.
