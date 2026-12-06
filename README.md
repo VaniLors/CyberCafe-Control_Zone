@@ -17,7 +17,8 @@ incluyen el runtime de .NET 10.
 
 | Versión | Fecha | Descarga |
 | --- | --- | --- |
-| **1.0.4** (última) | 2026-12-03 | [![Descargar 1.0.4](https://img.shields.io/badge/Descargar-1.0.4-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.4/CyberCafe-Control.v1.0.4.exe) |
+| **1.0.5** (última) | 2026-12-06 | [![Descargar 1.0.5](https://img.shields.io/badge/Descargar-1.0.5-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.5/CyberCafe-Control.v1.0.5.exe) |
+| **1.0.4** | 2026-12-03 | [![Descargar 1.0.4](https://img.shields.io/badge/Descargar-1.0.4-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.4/CyberCafe-Control.v1.0.4.exe) |
 | **1.0.3** | 2026-11-30 | [![Descargar 1.0.3](https://img.shields.io/badge/Descargar-1.0.3-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.3/CyberCafe-Control.v1.0.3.exe) |
 | **1.0.2** | 2026-11-29 | [![Descargar 1.0.2](https://img.shields.io/badge/Descargar-1.0.2-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.2/CyberCafe-Control.v1.0.2.exe) |
 | **1.0.1** | 2026-11-29 | [![Descargar 1.0.1](https://img.shields.io/badge/Descargar-1.0.1-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.1/CyberCafe-Control.v1.0.1.exe) |
@@ -39,7 +40,7 @@ incluyen el runtime de .NET 10.
 | Consolas | Módulo independiente con solo las PS5 y su propio resumen; el dueño puede añadir o eliminar consolas |
 | Sesiones | Inicio libre o prepago, cobro al finalizar, extensión de tiempo; «Cancelar sesión» visible para todos los perfiles en sesiones libres y prepago durante los primeros 5 minutos |
 | Tarifas | Precio por hora, mínimo, bloque de cobro y minutos de cortesía, editables por el dueño |
-| Caja | Resumen sencillo: Caja inicial, Ventas del turno, Cobrado en efectivo, Cobrado con QR y Total en caja, con hora de entrada y hora de salida. Su **Generar PDF** muestra el **historial del turno** con todo lo que pidieron o compraron, de más nuevo a más viejo. Ingresos, gastos, retiros y cierre con conteo real. El personal anota las cantidades de productos recibidos al abrir turno (solo dueño lo omite) |
+| Caja | Resumen sencillo: Caja inicial, Ventas del turno, Cobrado en efectivo, Cobrado con QR y Total en caja, con hora de entrada y hora de salida. Su **Generar PDF** muestra el **historial del turno** con todo lo que pidieron o compraron, de más nuevo a más viejo. Ingresos, gastos, retiros y cierre con conteo real. El personal anota las cantidades de productos recibidos al abrir turno; el dueño no ve esa ventana y entra directo. **No se puede cerrar sesión con un turno abierto**: primero hay que cerrar el turno |
 | Productos | Tabla tipo Excel **Detalle \| Cantidad \| Precio \| Vendí**: hay una casilla por cada unidad anotada (5 galletas = 5 casillas); cada X es una venta al instante; destacharla pide un motivo y anula esa venta; al vender todo muestra «Agotado: producto»; el dueño puede corregir la **Cantidad** y ese valor queda guardado; sin imágenes en el módulo |
 | QR | Imagen de cobro configurable (URL o archivo local) que se muestra al cliente al elegir QR o transferencia |
 | Alarma | Sonido en bucle con aviso abajo a la derecha cuando un billar o una consola agota su tiempo prepago; ya trae **Bitter Sweet Symphony** incluida y se puede cambiar en Ajustes → Alarma |
@@ -137,8 +138,8 @@ Si quieres un `setup.exe` con una ventanita que pregunte **Servidor** o **Client
 ```
 
 El script publica las dos aplicaciones y genera
-`instalador\CyberCafe-Control v1.0.4.exe`, además de copiarlo a
-`Documentos\CyberCafe-Control v1.0.4.exe`. Durante la instalación se elige
+`instalador\CyberCafe-Control v1.0.5.exe`, además de copiarlo a
+`Documentos\CyberCafe-Control v1.0.5.exe`. Durante la instalación se elige
 **Servidor (central)** o **Cliente (PC)**; el instalador copia solo los archivos de ese
 papel, crea el acceso directo `CyberCafe-Control Servidor` / `CyberCafe-Control Agente`
 y lo agrega al arranque de Windows para todos los usuarios. La opción Servidor también
@@ -568,7 +569,7 @@ Cubren, entre otras cosas:
 
 ## 13. Estado y siguientes pasos
 
-Esta es la **versión 1.0.4**, apta para uso en el local después de probarla en las PCs
+Esta es la **versión 1.0.5**, apta para uso en el local después de probarla en las PCs
 reales. Siguientes iteraciones naturales:
 
 - Cuentas de clientes, tarjetas prepagas y crédito (“fiado”).

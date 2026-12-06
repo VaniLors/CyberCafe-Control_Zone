@@ -189,6 +189,25 @@ public sealed class UiService
             return false;
         }
 
+        // El dueño no necesita contar caja ni productos: su turno se abre directo
+        // con Caja Inicial en 0 y sin conteo de productos.
+        if (_services.Session.IsOwner)
+        {
+            var employeeId = _services.Session.Employee.Id;
+            var result = await _services.Central.OpenShiftAsync(
+                new OpenShiftRequest(employeeId, 0m));
+
+            if (!result.Success)
+            {
+                await MessageAsync("Abrir turno", result.Message);
+                return false;
+            }
+
+            var opened = await _services.Central.GetSnapshotAsync(employeeId);
+            _services.Session.UpdateShift(opened.CurrentShift);
+            return true;
+        }
+
         var snapshot = await _services.Central.GetSnapshotAsync(_services.Session.EmployeeId);
         var dialog = new OpenShiftWindow(
             _services,

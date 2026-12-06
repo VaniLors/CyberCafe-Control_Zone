@@ -437,6 +437,17 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task LogoutAsync()
     {
+        // No se puede cerrar el perfil con un turno abierto: primero hay que cerrar
+        // la caja en «Caja y turnos».
+        var shift = _lastSnapshot?.CurrentShift ?? _services.Session.Shift;
+        if (shift is not null)
+        {
+            await _ui.MessageAsync(
+                "Turno abierto",
+                "Tu turno de caja sigue abierto. Para cerrar sesión, primero debes cerrar tu turno en «Caja y turnos».");
+            return;
+        }
+
         if (await _ui.ConfirmLogoutAsync())
         {
             LogoutRequested?.Invoke();

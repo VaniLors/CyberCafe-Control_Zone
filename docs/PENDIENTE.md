@@ -1,4 +1,4 @@
-# Estado / pendiente (2026-12-03)
+# Estado / pendiente (2026-12-06)
 
 ## Errores reportados por Lumy
 
@@ -106,7 +106,29 @@
 - Release `v0.9.1` publicado con ese ZIP adjunto: https://github.com/VaniLors/CyberCafe-Control_Zone/releases/tag/v0.9.1
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
-- **Descargas en GitHub**: el README tiene una tabla con un botón por versión. Los instaladores de 1.0.0, 1.0.1, 1.0.2, 1.0.3 y 1.0.4 están adjuntos a sus releases; la beta 0.9.1 conserva su ZIP portable.
+- **Descargas en GitHub**: el README tiene una tabla con un botón por versión. Los instaladores de 1.0.0 a 1.0.5 están adjuntos a sus releases; la beta 0.9.1 conserva su ZIP portable. El repositorio es público, así que se descargan sin iniciar sesión.
+
+## Entrega final (2026-12-06, v1.0.5)
+
+- `CyberCafe-Control v1.0.5.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`.
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`.
+- Tamaño: `121132028` bytes.
+- SHA256: `3b133de48458327a465f36de6d7e1e30e3aaa6e323d3d3a1c1bebfa36aee8d96`.
+- Cambios incluidos:
+  - **No cerrar sesión con turno abierto**: si el perfil actual tiene su turno de caja
+    abierto, «Cerrar sesión» muestra un aviso y no cierra. Primero hay que cerrar el
+    turno en «Caja y turnos».
+  - **El dueño salta la ventana de Caja Inicial y productos**: al iniciar sesión, su
+    turno se abre directo con Caja Inicial en 0 y sin conteo de productos. Lo mismo si
+    abre el turno desde la cabecera o desde Caja. Los demás perfiles siguen viendo la
+    ventana.
+  - **Iconos sin cambios**: central, agente e instalador conservan el icono actual.
+- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 93/93.
+- GitHub: release `v1.0.5` con su instalador, marcada como última; README con tabla de
+  descargas actualizada.
+- Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
 
 ## Entrega final (2026-12-03, v1.0.4)
 

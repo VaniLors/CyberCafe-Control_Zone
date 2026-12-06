@@ -1,10 +1,10 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-12-03 · Estado: **versión final (`1.0.4`)**
+Última actualización: 2026-12-06 · Estado: **versión final (`1.0.5`)**
 
-> Lumy pidió desplegar la **1.0.4** con los últimos ajustes: cancelar sesiones
-> prepago, corregir la Cantidad de productos y una sola instancia del agente.
-> La 1.0.3 queda como versión anterior publicada. Los instaladores 1.0.0 a 1.0.4
+> Lumy pidió la **1.0.5** con dos restricciones: no cerrar el perfil mientras el
+> turno siga abierto y que el dueño entre directo, sin la ventana de Caja Inicial
+> y productos. Los iconos se mantienen iguales. Los instaladores 1.0.0 a 1.0.5
 > están en GitHub Releases con botón de descarga.
 
 ## Lo que ya está terminado
@@ -135,7 +135,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `1.0.4`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.0.5`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -148,10 +148,40 @@ dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
 # 93 pruebas correctas
 ```
 
-Verificado en este cierre de v1.0.4 (2026-12-03): build 0/0 y tests 93/93.
+Verificado en este cierre de v1.0.5 (2026-12-06): build 0/0 y tests 93/93.
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
+
+## Despliegue 1.0.5 (2026-12-06)
+
+Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
+igual que con la 1.0.4.
+
+### Cambios incluidos en 1.0.5
+
+- **No se puede cerrar sesión con un turno abierto**: al pulsar «Cerrar sesión», si
+  el perfil actual tiene su turno de caja abierto, la central muestra un aviso y no
+  cierra la sesión. Primero hay que cerrar el turno en «Caja y turnos».
+- **El dueño salta la ventana de apertura**: al iniciar sesión, el turno del dueño se
+  abre directo con **Caja Inicial en 0** y sin contar productos, así que no ve la
+  ventana de Caja Inicial/productos. Si abre el turno desde la cabecera o desde Caja,
+  tampoco la ve. Los demás perfiles siguen usando esa ventana.
+- **Iconos sin cambios**: se mantienen el icono de la central, el del agente y el del
+  instalador tal como estaban en la 1.0.4.
+- Todo lo demás de la 1.0.4 se mantiene.
+
+### Instalador final
+
+- `CyberCafe-Control v1.0.5.exe` (Inno Setup 6.7.4), compilado con `-SelfContained`.
+- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`
+- Tamaño: `121132028` bytes
+- SHA256: `3b133de48458327a465f36de6d7e1e30e3aaa6e323d3d3a1c1bebfa36aee8d96`
+- Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 93/93.
+- GitHub Releases: instaladores de 1.0.0 a 1.0.5 publicados; la beta 0.9.1 conserva
+  su ZIP. El README tiene una tabla con botón de descarga por versión.
 
 ## Despliegue 1.0.4 (2026-12-03)
 
