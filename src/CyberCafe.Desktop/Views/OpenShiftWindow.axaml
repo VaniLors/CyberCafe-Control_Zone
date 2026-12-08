@@ -45,13 +45,13 @@
           <Border Classes="soft">
             <StackPanel Spacing="4">
               <TextBlock Text="Productos que te dejaron" Classes="h3" />
-              <TextBlock Text="Las cantidades aparecen con lo que dejó el dueño. Revisa y corrige solo si hubo cambios; el nombre y el precio no se tocan."
+              <TextBlock Text="Toca la cantidad y escribe la cantidad real que te dejaron, o usa los botones − y +. Puedes corregir cualquier número; el nombre y el precio no se tocan."
                          Classes="muted"
                          TextWrapping="Wrap" />
             </StackPanel>
           </Border>
 
-          <Grid ColumnDefinitions="*,90" ColumnSpacing="12" Margin="6,0,6,0">
+          <Grid ColumnDefinitions="*,150" ColumnSpacing="12" Margin="6,0,6,0">
             <TextBlock Text="Producto" Classes="tiny" FontWeight="Bold" />
             <TextBlock Grid.Column="1" Text="Cantidad" Classes="tiny" FontWeight="Bold" TextAlignment="Center" />
           </Grid>
@@ -60,16 +60,37 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Border Classes="soft" Padding="10,7" Margin="0,0,0,6">
-                  <Grid ColumnDefinitions="*,90" ColumnSpacing="12">
+                  <Grid ColumnDefinitions="*,150" ColumnSpacing="12">
                     <TextBlock Text="{Binding Name}"
                                VerticalAlignment="Center"
                                Foreground="#F1F5F9"
                                TextWrapping="Wrap" />
-                    <TextBox Grid.Column="1"
-                             Text="{Binding QuantityText, Mode=TwoWay}"
-                             TextAlignment="Center"
-                             VerticalAlignment="Center"
-                             HorizontalContentAlignment="Center" />
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="4"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                      <Button Content="−"
+                              Classes="ghost"
+                              Width="32"
+                              Padding="0"
+                              ToolTip.Tip="Quitar una unidad"
+                              Click="OnQuantityDown" />
+                      <TextBox Width="58"
+                               MaxLength="4"
+                               PlaceholderText="0"
+                               Text="{Binding QuantityText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                               TextAlignment="Center"
+                               VerticalContentAlignment="Center"
+                               GotFocus="OnQuantityFocus"
+                               TextChanged="OnQuantityTextChanged" />
+                      <Button Content="+"
+                              Classes="ghost"
+                              Width="32"
+                              Padding="0"
+                              ToolTip.Tip="Añadir una unidad"
+                              Click="OnQuantityUp" />
+                    </StackPanel>
                   </Grid>
                 </Border>
               </DataTemplate>

@@ -1,5 +1,7 @@
+using System.ComponentModel;
 using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using CyberCafe.Contracts;
 using CyberCafe.Desktop.Services;
@@ -34,7 +36,7 @@ public partial class OpenShiftWindow : Window
 
         this.FindControl<TextBlock>("EmployeeText")!.Text = isOwner
             ? $"Perfil: {employeeName}. El turno quedará registrado a tu nombre."
-            : $"Perfil: {employeeName}. Anota la Caja Inicial y los productos que te dejaron para abrir tu turno.";
+            : $"Perfil: {employeeName}. Anota la Caja Inicial y corrige las cantidades de los productos que te dejaron.";
 
         foreach (var product in products.Where(x => x.IsActive))
         {
@@ -46,13 +48,72 @@ public partial class OpenShiftWindow : Window
         this.FindControl<Button>("OpenButton")!.Content = isOwner ? "Abrir turno" : "Continuar";
     }
 
-    /// <summary>Fila de solo conteo: el nombre no se puede cambiar.</summary>
+    /// <summary>Fila de solo conteo: el nombre no se puede cambiar, la cantidad sí.</summary>
     private sealed class ProductCountRow(int productId, string name, int defaultQuantity)
+        : INotifyPropertyChanged
     {
+        private string _quantityText =
+            defaultQuantity > 0 ? defaultQuantity.ToString(CultureInfo.InvariantCulture) : "0";
+
         public int ProductId { get; } = productId;
         public string Name { get; } = name;
-        public string QuantityText { get; set; } =
-            defaultQuantity > 0 ? defaultQuantity.ToString(CultureInfo.InvariantCulture) : "0";
+
+        public string QuantityText
+        {
+            get => _quantityText;
+            set
+            {
+                if (_quantityText == value)
+                {
+                    return;
+                }
+
+                _quantityText = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QuantityText)));
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    private void OnQuantityFocus(object? sender, FocusChangedEventArgs e)
+    {
+        if (sender is TextBox box)
+        {
+            box.SelectAll();
+        }
+    }
+
+    /// <summary>
+    /// Respaldo del enlace: guarda lo escrito aunque el TextBox no haya perdido el foco
+    /// antes de pulsar «Continuar».
+    /// </summary>
+    private void OnQuantityTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (sender is TextBox { DataContext: ProductCountRow row } box)
+        {
+            row.QuantityText = box.Text ?? string.Empty;
+        }
+    }
+
+    private void OnQuantityDown(object? sender, RoutedEventArgs e) => AdjustQuantity(sender, -1);
+
+    private void OnQuantityUp(object? sender, RoutedEventArgs e) => AdjustQuantity(sender, 1);
+
+    private static void AdjustQuantity(object? sender, int delta)
+    {
+        if (sender is not Button { DataContext: ProductCountRow row })
+        {
+            return;
+        }
+
+        var text = row.QuantityText?.Trim() ?? string.Empty;
+        var current = int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : 0;
+
+        var updated = Math.Max(0, current + delta);
+        row.QuantityText = updated.ToString(CultureInfo.InvariantCulture);
     }
 
     private void OnQuickCash(object? sender, RoutedEventArgs e)
@@ -84,8 +145,12 @@ public partial class OpenShiftWindow : Window
             foreach (var row in _productRows)
             {
                 var text = row.QuantityText?.Trim() ?? string.Empty;
-                if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var quantity)
-                    || quantity < 0)
+
+                // Una casilla vacía cuenta como 0 para no obligar a escribir el cero.
+                var quantity = 0;
+                if (text.Length > 0
+                    && (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out quantity)
+                        || quantity < 0))
                 {
                     ShowError($"La cantidad de «{row.Name}» debe ser un número entero de 0 o más.");
                     return;

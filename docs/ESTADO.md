@@ -1,11 +1,13 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-12-06 · Estado: **versión final (`1.0.5`)**
+Última actualización: 2026-12-07 · Estado: **versión final (`1.0.5` recompilada)**
 
 > Lumy pidió la **1.0.5** con dos restricciones: no cerrar el perfil mientras el
 > turno siga abierto y que el dueño entre directo, sin la ventana de Caja Inicial
-> y productos. Los iconos se mantienen iguales. Los instaladores 1.0.0 a 1.0.5
-> están en GitHub Releases con botón de descarga.
+> y productos. Luego pidió que el personal también pueda corregir las cantidades
+> de productos al abrir su turno. Se mantiene la misma versión 1.0.5 y los iconos
+> no cambian. Los instaladores 1.0.0 a 1.0.5 están en GitHub Releases con botón
+> de descarga.
 
 ## Lo que ya está terminado
 
@@ -148,12 +150,12 @@ dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
 # 93 pruebas correctas
 ```
 
-Verificado en este cierre de v1.0.5 (2026-12-06): build 0/0 y tests 93/93.
+Verificado en este cierre de v1.0.5 (2026-12-07): build 0/0 y tests 93/93.
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue 1.0.5 (2026-12-06)
+## Despliegue 1.0.5 (recompilada 2026-12-07)
 
 Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
 igual que con la 1.0.4.
@@ -167,6 +169,10 @@ igual que con la 1.0.4.
   abre directo con **Caja Inicial en 0** y sin contar productos, así que no ve la
   ventana de Caja Inicial/productos. Si abre el turno desde la cabecera o desde Caja,
   tampoco la ve. Los demás perfiles siguen usando esa ventana.
+- **Cantidades editables para el personal**: en la ventana de apertura, cada producto
+  tiene su cantidad editable con botones **−** y **+**. Al tocar el campo se selecciona
+  el número para escribir el correcto, y lo escrito se guarda aunque no se cambie de
+  campo. Una casilla vacía cuenta como 0.
 - **Iconos sin cambios**: se mantienen el icono de la central, el del agente y el del
   instalador tal como estaban en la 1.0.4.
 - Todo lo demás de la 1.0.4 se mantiene.
@@ -176,8 +182,8 @@ igual que con la 1.0.4.
 - `CyberCafe-Control v1.0.5.exe` (Inno Setup 6.7.4), compilado con `-SelfContained`.
 - Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`
 - Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`
-- Tamaño: `121132028` bytes
-- SHA256: `3b133de48458327a465f36de6d7e1e30e3aaa6e323d3d3a1c1bebfa36aee8d96`
+- Tamaño: `121138698` bytes
+- SHA256: `0b70e5fc14f440d12ae7f7837ecb99869dbd32cbeb5fbe0ff95604c5f32fdadd`
 - Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
 - Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 93/93.
 - GitHub Releases: instaladores de 1.0.0 a 1.0.5 publicados; la beta 0.9.1 conserva

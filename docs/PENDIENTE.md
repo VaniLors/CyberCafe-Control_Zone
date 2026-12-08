@@ -1,4 +1,4 @@
-# Estado / pendiente (2026-12-06)
+# Estado / pendiente (2026-12-07)
 
 ## Errores reportados por Lumy
 
@@ -108,13 +108,13 @@
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 - **Descargas en GitHub**: el README tiene una tabla con un botón por versión. Los instaladores de 1.0.0 a 1.0.5 están adjuntos a sus releases; la beta 0.9.1 conserva su ZIP portable. El repositorio es público, así que se descargan sin iniciar sesión.
 
-## Entrega final (2026-12-06, v1.0.5)
+## Entrega final (2026-12-07, v1.0.5 recompilada)
 
 - `CyberCafe-Control v1.0.5.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
 - Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`.
 - Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`.
-- Tamaño: `121132028` bytes.
-- SHA256: `3b133de48458327a465f36de6d7e1e30e3aaa6e323d3d3a1c1bebfa36aee8d96`.
+- Tamaño: `121138698` bytes.
+- SHA256: `0b70e5fc14f440d12ae7f7837ecb99869dbd32cbeb5fbe0ff95604c5f32fdadd`.
 - Cambios incluidos:
   - **No cerrar sesión con turno abierto**: si el perfil actual tiene su turno de caja
     abierto, «Cerrar sesión» muestra un aviso y no cierra. Primero hay que cerrar el
@@ -123,6 +123,10 @@
     turno se abre directo con Caja Inicial en 0 y sin conteo de productos. Lo mismo si
     abre el turno desde la cabecera o desde Caja. Los demás perfiles siguen viendo la
     ventana.
+  - **Cantidades editables para el personal**: en la ventana de apertura, cada producto
+    tiene su cantidad editable con botones − y +, selección automática al tocar el campo
+    y lectura directa de lo escrito al pulsar «Continuar». Una casilla vacía cuenta
+    como 0.
   - **Iconos sin cambios**: central, agente e instalador conservan el icono actual.
 - Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
 - Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 93/93.
