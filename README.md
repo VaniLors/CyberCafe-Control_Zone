@@ -12,12 +12,12 @@ para cada empleado.
 ## Descargas
 
 Instaladores de Windows x64. Cada versión trae la central y el agente en un solo
-`.exe`; al instalar eliges **Servidor** o **Cliente**. Las versiones 1.0.x ya
-incluyen el runtime de .NET 10.
+`.exe`; al instalar eliges **Servidor** o **Cliente**. Las versiones 1.0.x y la
+1.1.0 ya incluyen el runtime de .NET 10.
 
 | Versión | Fecha | Descarga |
 | --- | --- | --- |
-| **1.0.5** (última) | 2026-12-06 | [![Descargar 1.0.5](https://img.shields.io/badge/Descargar-1.0.5-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.5/CyberCafe-Control.v1.0.5.exe) |
+| **1.1.0** (definitiva) | 2026-12-10 | [![Descargar 1.1.0](https://img.shields.io/badge/Descargar-1.1.0-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.1.0/CyberCafe-Control.v1.1.0.exe) |
 | **1.0.4** | 2026-12-03 | [![Descargar 1.0.4](https://img.shields.io/badge/Descargar-1.0.4-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.4/CyberCafe-Control.v1.0.4.exe) |
 | **1.0.3** | 2026-11-30 | [![Descargar 1.0.3](https://img.shields.io/badge/Descargar-1.0.3-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.3/CyberCafe-Control.v1.0.3.exe) |
 | **1.0.2** | 2026-11-29 | [![Descargar 1.0.2](https://img.shields.io/badge/Descargar-1.0.2-22c55e?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/VaniLors/CyberCafe-Control_Zone/releases/download/v1.0.2/CyberCafe-Control.v1.0.2.exe) |
@@ -138,8 +138,8 @@ Si quieres un `setup.exe` con una ventanita que pregunte **Servidor** o **Client
 ```
 
 El script publica las dos aplicaciones y genera
-`instalador\CyberCafe-Control v1.0.5.exe`, además de copiarlo a
-`Documentos\CyberCafe-Control v1.0.5.exe`. Durante la instalación se elige
+`instalador\CyberCafe-Control v1.1.0.exe`, además de copiarlo a
+`Documentos\CyberCafe-Control v1.1.0.exe`. Durante la instalación se elige
 **Servidor (central)** o **Cliente (PC)**; el instalador copia solo los archivos de ese
 papel, crea el acceso directo `CyberCafe-Control Servidor` / `CyberCafe-Control Agente`
 y lo agrega al arranque de Windows para todos los usuarios. La opción Servidor también
@@ -569,8 +569,8 @@ Cubren, entre otras cosas:
 
 ## 13. Estado y siguientes pasos
 
-Esta es la **versión 1.0.5**, apta para uso en el local después de probarla en las PCs
-reales. Siguientes iteraciones naturales:
+Esta es la **versión 1.1.0 definitiva**, apta para uso en el local después de probarla en las PCs
+reales. No se harán más cambios de esta entrega. Siguientes iteraciones naturales:
 
 - Cuentas de clientes, tarjetas prepagas y crédito (“fiado”).
 - Integración automática con una pasarela QR (hoy el QR se registra como medio de pago).

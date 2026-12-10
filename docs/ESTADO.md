@@ -1,13 +1,13 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-12-10 · Estado: **versión final (`1.0.5` recompilada)**
+Última actualización: 2026-12-10 · Estado: **versión definitiva (`1.1.0`)**
 
-> Lumy pidió la **1.0.5** con dos restricciones: no cerrar el perfil mientras el
-> turno siga abierto y que el dueño entre directo, sin la ventana de Caja Inicial
-> y productos. Luego pidió que el personal también pueda corregir las cantidades
-> de productos al abrir su turno, y que esa cantidad quede como **Cantidad real**
-> del producto. Se mantiene la misma versión 1.0.5 y los iconos no cambian. Los
-> instaladores 1.0.0 a 1.0.5 están en GitHub Releases con botón de descarga.
+> Lumy pidió la **1.1.0** como versión definitiva del proyecto, sin más cambios.
+> Incluye todo lo de la 1.0.5: no cerrar el perfil mientras el turno siga abierto,
+> el dueño entra directo sin la ventana de Caja Inicial y productos, y el personal
+> puede corregir las cantidades de productos al abrir su turno; esa cantidad queda
+> como **Cantidad real** del producto. Los iconos se mantienen sin cambios. El
+> instalador 1.1.0 está en GitHub Releases con botón de descarga.
 
 ## Lo que ya está terminado
 
@@ -139,7 +139,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `1.0.5`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.1.0`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -152,17 +152,17 @@ dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
 # 94 pruebas correctas
 ```
 
-Verificado en este cierre de v1.0.5 (2026-12-10): build 0/0 y tests 94/94.
+Verificado en este cierre de v1.1.0 (2026-12-10): build 0/0 y tests 94/94.
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue 1.0.5 (recompilada 2026-12-10)
+## Despliegue 1.1.0 (definitiva, 2026-12-10)
 
 Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
 igual que con la 1.0.4.
 
-### Cambios incluidos en 1.0.5
+### Cambios incluidos en 1.1.0
 
 - **No se puede cerrar sesión con un turno abierto**: al pulsar «Cerrar sesión», si
   el perfil actual tiene su turno de caja abierto, la central muestra un aviso y no
@@ -185,15 +185,16 @@ igual que con la 1.0.4.
 
 ### Instalador final
 
-- `CyberCafe-Control v1.0.5.exe` (Inno Setup 6.7.4), compilado con `-SelfContained`.
-- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`
-- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`
-- Tamaño: `121206677` bytes
-- SHA256: `3eeb51da564bf85ad034d81ab2dac5a76b93b28ddd34f68fa9cd65c204817743`
+- `CyberCafe-Control v1.1.0.exe` (Inno Setup 6.7.4), compilado con `-SelfContained`.
+- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.1.0.exe`
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.1.0.exe`
+- Tamaño: `121174200` bytes.
+- SHA256: `b7ab238258bac92007edb6dfca04073fca4a9ed49b0dc3c4a6b77257dc03c6eb`.
 - Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
 - Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 94/94.
-- GitHub Releases: instaladores de 1.0.0 a 1.0.5 publicados; la beta 0.9.1 conserva
-  su ZIP. El README tiene una tabla con botón de descarga por versión.
+- GitHub Releases: la **1.1.0** es la definitiva; los instaladores anteriores
+  1.0.0 a 1.0.4 siguen disponibles y la beta 0.9.1 conserva su ZIP. El README tiene
+  una tabla con botón de descarga por versión.
 
 ## Despliegue 1.0.4 (2026-12-03)
 

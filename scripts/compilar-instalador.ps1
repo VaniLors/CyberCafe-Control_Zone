@@ -5,7 +5,7 @@
 .DESCRIPTION
     1. Ejecuta publicar.ps1 (dist\central y dist\agente).
     2. Compila scripts\instalar.iss con ISCC.exe.
-    El resultado queda en instalador\CyberCafe-Control v1.0.5.exe y se copia
+    El resultado queda en instalador\CyberCafe-Control v1.1.0.exe y se copia
     a Documentos con el mismo nombre.
 
 .EXAMPLE
@@ -27,7 +27,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $publish = Join-Path $PSScriptRoot 'publicar.ps1'
 $iss = Join-Path $PSScriptRoot 'instalar.iss'
-$setupName = 'CyberCafe-Control v1.0.5.exe'
+$setupName = 'CyberCafe-Control v1.1.0.exe'
 
 Write-Host 'Publicando aplicaciones...' -ForegroundColor Cyan
 & $publish -Configuration $Configuration -SelfContained:$SelfContained

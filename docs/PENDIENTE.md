@@ -1,4 +1,4 @@
-# Estado / pendiente (2026-12-10)
+# Estado / pendiente (2026-12-10, v1.1.0 definitiva)
 
 ## Errores reportados por Lumy
 
@@ -106,15 +106,15 @@
 - Release `v0.9.1` publicado con ese ZIP adjunto: https://github.com/VaniLors/CyberCafe-Control_Zone/releases/tag/v0.9.1
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
-- **Descargas en GitHub**: el README tiene una tabla con un botón por versión. Los instaladores de 1.0.0 a 1.0.5 están adjuntos a sus releases; la beta 0.9.1 conserva su ZIP portable. El repositorio es público, así que se descargan sin iniciar sesión.
+- **Descargas en GitHub**: el README tiene una tabla con un botón por versión. La **1.1.0** es la definitiva; los instaladores 1.0.0 a 1.0.4 siguen adjuntos a sus releases y la beta 0.9.1 conserva su ZIP portable. El repositorio es público, así que se descargan sin iniciar sesión.
 
-## Entrega final (2026-12-10, v1.0.5 recompilada)
+## Entrega final (2026-12-10, v1.1.0 definitiva)
 
-- `CyberCafe-Control v1.0.5.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
-- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`.
-- Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`.
-- Tamaño: `121206677` bytes.
-- SHA256: `3eeb51da564bf85ad034d81ab2dac5a76b93b28ddd34f68fa9cd65c204817743`.
+- `CyberCafe-Control v1.1.0.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.1.0.exe`.
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.1.0.exe`.
+- Tamaño: `121174200` bytes.
+- SHA256: `b7ab238258bac92007edb6dfca04073fca4a9ed49b0dc3c4a6b77257dc03c6eb`.
 - Cambios incluidos:
   - **No cerrar sesión con turno abierto**: si el perfil actual tiene su turno de caja
     abierto, «Cerrar sesión» muestra un aviso y no cierra. Primero hay que cerrar el
@@ -134,8 +134,9 @@
   - **Iconos sin cambios**: central, agente e instalador conservan el icono actual.
 - Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
 - Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 94/94.
-- GitHub: release `v1.0.5` con su instalador, marcada como última; README con tabla de
-  descargas actualizada.
+- GitHub: release `v1.1.0` con su instalador, marcada como última y definitiva;
+  README con tabla de descargas actualizada.
+- Esta es la entrega definitiva: no se harán más cambios.
 - Los cambios de esta entrega se suben a `main` en el commit final de este cierre.
 
 ## Entrega final (2026-12-03, v1.0.4)
