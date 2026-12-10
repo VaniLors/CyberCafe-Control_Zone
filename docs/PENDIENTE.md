@@ -1,4 +1,4 @@
-# Estado / pendiente (2026-12-07)
+# Estado / pendiente (2026-12-10)
 
 ## Errores reportados por Lumy
 
@@ -108,13 +108,13 @@
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
 - **Descargas en GitHub**: el README tiene una tabla con un botón por versión. Los instaladores de 1.0.0 a 1.0.5 están adjuntos a sus releases; la beta 0.9.1 conserva su ZIP portable. El repositorio es público, así que se descargan sin iniciar sesión.
 
-## Entrega final (2026-12-07, v1.0.5 recompilada)
+## Entrega final (2026-12-10, v1.0.5 recompilada)
 
 - `CyberCafe-Control v1.0.5.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
 - Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`.
 - Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`.
-- Tamaño: `121138698` bytes.
-- SHA256: `0b70e5fc14f440d12ae7f7837ecb99869dbd32cbeb5fbe0ff95604c5f32fdadd`.
+- Tamaño: `121206677` bytes.
+- SHA256: `3eeb51da564bf85ad034d81ab2dac5a76b93b28ddd34f68fa9cd65c204817743`.
 - Cambios incluidos:
   - **No cerrar sesión con turno abierto**: si el perfil actual tiene su turno de caja
     abierto, «Cerrar sesión» muestra un aviso y no cierra. Primero hay que cerrar el
@@ -127,9 +127,13 @@
     tiene su cantidad editable con botones − y +, selección automática al tocar el campo
     y lectura directa de lo escrito al pulsar «Continuar». Una casilla vacía cuenta
     como 0.
+  - **La cantidad contada queda como Cantidad real**: al abrir el turno, el número que
+    puso el empleado actualiza el stock del producto en «Productos», tanto si lo baja
+    como si lo sube, incluso si lo deja en 0. Los productos que no se contaron conservan
+    su cantidad.
   - **Iconos sin cambios**: central, agente e instalador conservan el icono actual.
 - Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 93/93.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 94/94.
 - GitHub: release `v1.0.5` con su instalador, marcada como última; README con tabla de
   descargas actualizada.
 - Los cambios de esta entrega se suben a `main` en el commit final de este cierre.

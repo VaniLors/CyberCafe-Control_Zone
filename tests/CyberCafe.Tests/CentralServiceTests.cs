@@ -1234,10 +1234,49 @@ public class CentralServiceTests
         Assert.Contains(counts, x =>
             x.ProductId == refresco.Id && x.ProductName == refresco.Name && x.Quantity == 15);
 
+        // La cantidad anotada por el empleado queda como cantidad real del producto.
+        Assert.Equal(10, snapshot.Products.Single(x => x.Id == cerveza.Id).Stock);
+        Assert.Equal(15, snapshot.Products.Single(x => x.Id == refresco.Id).Stock);
+        // Los productos que no se contaron conservan su cantidad.
+        Assert.Equal(48, snapshot.Products.Single(x => x.Name == "Soda 350 ml").Stock);
+
         await using var db = fixture.Factory.CreateDbContext();
         var shift = await db.Shifts.SingleAsync(x => x.Id == snapshot.CurrentShift.ShiftId);
         Assert.Contains($"\"ProductId\":{cerveza.Id}", shift.InitialProductCounts);
         Assert.Contains($"\"Quantity\":10", shift.InitialProductCounts);
+    }
+
+    [Fact]
+    public async Task El_conteo_del_personal_reduce_y_aumenta_la_cantidad_real_de_los_productos()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        var before = await fixture.Service.GetSnapshotAsync(luis);
+        var cerveza = before.Products.Single(x => x.Name == "Cerveza");
+        var galletas = before.Products.Single(x => x.Name == "Galletas");
+        var cubata = before.Products.Single(x => x.Name == "Cubata");
+
+        var opened = await fixture.Service.OpenShiftAsync(new OpenShiftRequest(
+            luis,
+            100m,
+            [
+                new ProductCountLine(cerveza.Id, 0),
+                new ProductCountLine(galletas.Id, 55),
+            ]));
+        Assert.True(opened.Success, opened.Message);
+
+        var after = await fixture.Service.GetSnapshotAsync(luis);
+        Assert.Equal(0, after.Products.Single(x => x.Id == cerveza.Id).Stock);
+        Assert.Equal(55, after.Products.Single(x => x.Id == galletas.Id).Stock);
+        // Un producto sin control de inventario no se toca si el empleado no lo cuenta.
+        Assert.Null(after.Products.Single(x => x.Id == cubata.Id).Stock);
+
+        // En el turno se registran las cantidades mayores que 0; el 0 sí actualiza el stock.
+        var counts = after.CurrentShiftDetail!.InitialProductCounts;
+        Assert.DoesNotContain(counts, x => x.ProductId == cerveza.Id);
+        Assert.Contains(counts, x => x.ProductId == galletas.Id && x.Quantity == 55);
     }
 
     [Fact]
@@ -1258,6 +1297,10 @@ public class CentralServiceTests
 
         var snapshot = await fixture.Service.GetSnapshotAsync(owner);
         Assert.Empty(snapshot.CurrentShiftDetail!.InitialProductCounts);
+        // El dueño no modifica la cantidad del producto al abrir su turno.
+        Assert.Equal(
+            before.Products.Single(x => x.Id == cerveza.Id).Stock,
+            snapshot.Products.Single(x => x.Id == cerveza.Id).Stock);
 
         await using var db = fixture.Factory.CreateDbContext();
         var shift = await db.Shifts.SingleAsync(x => x.Id == snapshot.CurrentShift!.ShiftId);

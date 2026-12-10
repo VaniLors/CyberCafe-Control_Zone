@@ -1,13 +1,13 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-12-07 · Estado: **versión final (`1.0.5` recompilada)**
+Última actualización: 2026-12-10 · Estado: **versión final (`1.0.5` recompilada)**
 
 > Lumy pidió la **1.0.5** con dos restricciones: no cerrar el perfil mientras el
 > turno siga abierto y que el dueño entre directo, sin la ventana de Caja Inicial
 > y productos. Luego pidió que el personal también pueda corregir las cantidades
-> de productos al abrir su turno. Se mantiene la misma versión 1.0.5 y los iconos
-> no cambian. Los instaladores 1.0.0 a 1.0.5 están en GitHub Releases con botón
-> de descarga.
+> de productos al abrir su turno, y que esa cantidad quede como **Cantidad real**
+> del producto. Se mantiene la misma versión 1.0.5 y los iconos no cambian. Los
+> instaladores 1.0.0 a 1.0.5 están en GitHub Releases con botón de descarga.
 
 ## Lo que ya está terminado
 
@@ -26,7 +26,9 @@
     las ventas y movimientos con su hora. Ingresos, gastos, retiros y cierre con diferencia.
     Al abrir turno, el personal anota la Caja Inicial y las cantidades de productos
     que le dejaron (nombre fijo, solo cantidad editable, botón «Continuar»); el dueño
-    abre directamente sin ese conteo. El conteo se guarda en la columna JSON
+    abre directamente sin ese conteo. Esa cantidad pasa a ser la **Cantidad real** del
+    producto en el módulo Productos, así que puede bajarla o subirla según lo que haya
+    ese día, incluso dejarla en 0. El conteo también se guarda en la columna JSON
     `Shifts.InitialProductCounts` y se muestra en «Productos dejados al abrir».
     El texto del resumen es breve: Caja inicial, Ventas de internet (PC), Ventas juegos
     de mesa (billar + consolas), Ventas de otros servicios, Venta de productos y Total
@@ -147,15 +149,15 @@ dotnet build CyberCafe.slnx
 # 0 advertencias, 0 errores
 
 dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
-# 93 pruebas correctas
+# 94 pruebas correctas
 ```
 
-Verificado en este cierre de v1.0.5 (2026-12-07): build 0/0 y tests 93/93.
+Verificado en este cierre de v1.0.5 (2026-12-10): build 0/0 y tests 94/94.
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue 1.0.5 (recompilada 2026-12-07)
+## Despliegue 1.0.5 (recompilada 2026-12-10)
 
 Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
 igual que con la 1.0.4.
@@ -173,6 +175,10 @@ igual que con la 1.0.4.
   tiene su cantidad editable con botones **−** y **+**. Al tocar el campo se selecciona
   el número para escribir el correcto, y lo escrito se guarda aunque no se cambie de
   campo. Una casilla vacía cuenta como 0.
+- **La cantidad contada queda como Cantidad real**: al abrir el turno, el número que
+  puso el empleado actualiza el stock del producto en **Productos**, tanto si lo baja
+  como si lo sube, incluso si lo deja en 0. Los productos que no se contaron conservan
+  su cantidad, y los que no controlan inventario no se tocan sin querer.
 - **Iconos sin cambios**: se mantienen el icono de la central, el del agente y el del
   instalador tal como estaban en la 1.0.4.
 - Todo lo demás de la 1.0.4 se mantiene.
@@ -182,10 +188,10 @@ igual que con la 1.0.4.
 - `CyberCafe-Control v1.0.5.exe` (Inno Setup 6.7.4), compilado con `-SelfContained`.
 - Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.0.5.exe`
 - Copia local (no versionada): `instalador/CyberCafe-Control v1.0.5.exe`
-- Tamaño: `121138698` bytes
-- SHA256: `0b70e5fc14f440d12ae7f7837ecb99869dbd32cbeb5fbe0ff95604c5f32fdadd`
+- Tamaño: `121206677` bytes
+- SHA256: `3eeb51da564bf85ad034d81ab2dac5a76b93b28ddd34f68fa9cd65c204817743`
 - Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 93/93.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 94/94.
 - GitHub Releases: instaladores de 1.0.0 a 1.0.5 publicados; la beta 0.9.1 conserva
   su ZIP. El README tiene una tabla con botón de descarga por versión.
 

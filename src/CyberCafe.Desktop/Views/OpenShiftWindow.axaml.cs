@@ -40,7 +40,7 @@ public partial class OpenShiftWindow : Window
 
         foreach (var product in products.Where(x => x.IsActive))
         {
-            _productRows.Add(new ProductCountRow(product.Id, product.Name, product.Stock ?? 0));
+            _productRows.Add(new ProductCountRow(product.Id, product.Name, product.Stock));
         }
 
         this.FindControl<ItemsControl>("ProductCountsList")!.ItemsSource = _productRows;
@@ -49,11 +49,14 @@ public partial class OpenShiftWindow : Window
     }
 
     /// <summary>Fila de solo conteo: el nombre no se puede cambiar, la cantidad sí.</summary>
-    private sealed class ProductCountRow(int productId, string name, int defaultQuantity)
+    private sealed class ProductCountRow(int productId, string name, int? stock)
         : INotifyPropertyChanged
     {
+        // Si el producto no controla inventario (stock nulo), la casilla empieza
+        // vacía para no convertirlo en «agotado» sin querer.
+        private readonly int? _originalStock = stock;
         private string _quantityText =
-            defaultQuantity > 0 ? defaultQuantity.ToString(CultureInfo.InvariantCulture) : "0";
+            stock is null ? string.Empty : stock.Value.ToString(CultureInfo.InvariantCulture);
 
         public int ProductId { get; } = productId;
         public string Name { get; } = name;
@@ -70,6 +73,33 @@ public partial class OpenShiftWindow : Window
 
                 _quantityText = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(QuantityText)));
+            }
+        }
+
+        /// <summary>
+        /// Indica si hay que llevar esta cantidad al stock real. Se envía lo que el
+        /// empleado cambió, además de los productos que ya tenían cantidad.
+        /// </summary>
+        public bool ShouldApplyStock
+        {
+            get
+            {
+                var text = _quantityText?.Trim() ?? string.Empty;
+
+                // Vaciar una cantidad que existía significa dejarla en 0.
+                if (text.Length == 0)
+                {
+                    return _originalStock is not null;
+                }
+
+                if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var value))
+                {
+                    return false;
+                }
+
+                // Un producto sin inventario empieza vacío; cualquier número escrito
+                // (incluido 0) activa el control de cantidad.
+                return _originalStock is null || value != _originalStock.Value;
             }
         }
 
@@ -156,7 +186,9 @@ public partial class OpenShiftWindow : Window
                     return;
                 }
 
-                if (quantity > 0)
+                // Se envía lo contado y también los cambios a 0, para que la
+                // Cantidad del producto quede igual a lo que anotó el empleado.
+                if (quantity > 0 || row.ShouldApplyStock)
                 {
                     counts.Add(new ProductCountLine(row.ProductId, quantity));
                 }

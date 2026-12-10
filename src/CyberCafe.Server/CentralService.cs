@@ -140,6 +140,8 @@ public sealed class CentralService
 
             // Solo el personal anota con cuántos productos se le entrega el turno.
             // El dueño abre directamente y no registra este conteo.
+            // El conteo del personal también actualiza la Cantidad (stock) real de
+            // cada producto, porque hay días con más o menos unidades.
             List<ProductCountLine>? counts = null;
             var productNames = new Dictionary<int, string>();
             if (employee.Role != EmployeeRole.Owner && request.InitialProductCounts is { Count: > 0 })
@@ -149,20 +151,31 @@ public sealed class CentralService
                     return OperationResult.Fail("Las cantidades de productos no pueden ser negativas.");
                 }
 
-                productNames = await db.Products
+                var products = await db.Products
                     .Where(x => x.IsActive)
-                    .ToDictionaryAsync(x => x.Id, x => x.Name, cancellationToken);
+                    .ToDictionaryAsync(x => x.Id, cancellationToken);
+                productNames = products.ToDictionary(x => x.Key, x => x.Value.Name);
 
-                if (request.InitialProductCounts.Any(x => !productNames.ContainsKey(x.ProductId)))
+                if (request.InitialProductCounts.Any(x => !products.ContainsKey(x.ProductId)))
                 {
                     return OperationResult.Fail("Uno de los productos contados ya no está disponible.");
                 }
 
-                counts = request.InitialProductCounts
-                    .Where(x => x.Quantity > 0)
+                var counted = request.InitialProductCounts
                     .GroupBy(x => x.ProductId)
-                    .Select(x => new ProductCountLine(x.Key, x.Sum(y => y.Quantity)))
-                    .OrderBy(x => x.ProductId)
+                    .ToDictionary(x => x.Key, x => x.Sum(y => y.Quantity));
+
+                // La cantidad que anotó el empleado pasa a ser la cantidad real del
+                // producto. Se aplica también el 0 para poder marcar un producto agotado.
+                foreach (var (productId, quantity) in counted)
+                {
+                    products[productId].Stock = quantity;
+                }
+
+                counts = counted
+                    .Where(x => x.Value > 0)
+                    .OrderBy(x => x.Key)
+                    .Select(x => new ProductCountLine(x.Key, x.Value))
                     .ToList();
             }
 
