@@ -197,6 +197,13 @@ public class Product
     /// <summary>Stock actual. null = no se controla inventario.</summary>
     public int? Stock { get; set; }
 
+    /// <summary>
+    /// Cantidad base definida por el dueño. Al cerrar un turno, el stock actual
+    /// vuelve a este valor para que el siguiente turno empiece con la cantidad
+    /// predeterminada del dueño.
+    /// </summary>
+    public int? BaseStock { get; set; }
+
     public bool IsActive { get; set; } = true;
     public int SortOrder { get; set; }
 

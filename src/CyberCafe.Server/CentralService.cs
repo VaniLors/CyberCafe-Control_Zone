@@ -320,6 +320,16 @@ public sealed class CentralService
                     $"Quedan {activeSessions} sesión(es) activas. Se traspasarán al siguiente turno que se abra.");
             }
 
+            // Al terminar el turno, los productos vuelven a la cantidad predeterminada
+            // del dueño para que el siguiente empleado empiece con el número correcto.
+            var productsToReset = await db.Products
+                .Where(x => x.BaseStock != null && x.Stock != x.BaseStock)
+                .ToListAsync(cancellationToken);
+            foreach (var product in productsToReset)
+            {
+                product.Stock = product.BaseStock;
+            }
+
             await db.SaveChangesAsync(cancellationToken);
             changed = true;
 
@@ -2056,6 +2066,9 @@ public sealed class CentralService
             product.Category = request.Category;
             product.Price = request.Price;
             product.Stock = request.Stock;
+            // El dueño define aquí la cantidad predeterminada: al cerrar un turno, el
+            // stock vuelve a este número aunque los empleados lo hayan cambiado o vendido.
+            product.BaseStock = request.Stock;
             product.IsActive = request.IsActive;
             product.ImageSource = image.ImageSource;
 

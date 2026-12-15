@@ -1,4 +1,4 @@
-# Estado / pendiente (2026-12-10, v1.1.0 definitiva)
+# Estado / pendiente (2026-12-14, v1.1.1 definitiva)
 
 ## Errores reportados por Lumy
 
@@ -106,15 +106,15 @@
 - Release `v0.9.1` publicado con ese ZIP adjunto: https://github.com/VaniLors/CyberCafe-Control_Zone/releases/tag/v0.9.1
 - El instalador final se compila **self-contained**: incluye el runtime .NET 10, así que no hay que instalarlo a mano en ninguna PC. Lumy pidió el `.exe` en `Documentos`, sin ZIPs.
 - `dist/` y `.vscode/` están en `.gitignore`: el autoguardado que activé es solo local y **no** se sube al repo (corrección a lo dicho el 23/11).
-- **Descargas en GitHub**: el README tiene una tabla con un botón por versión. La **1.1.0** es la definitiva; los instaladores 1.0.0 a 1.0.4 siguen adjuntos a sus releases y la beta 0.9.1 conserva su ZIP portable. El repositorio es público, así que se descargan sin iniciar sesión.
+- **Descargas en GitHub**: el README tiene una tabla con un botón por versión. La **1.1.1** es la definitiva; los instaladores anteriores siguen adjuntos a sus releases y la beta 0.9.1 conserva su ZIP portable. El repositorio es público, así que se descargan sin iniciar sesión.
 
-## Entrega final (2026-12-10, v1.1.0 definitiva)
+## Entrega final (2026-12-14, v1.1.1 definitiva)
 
-- `CyberCafe-Control v1.1.0.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
-- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.1.0.exe`.
-- Copia local (no versionada): `instalador/CyberCafe-Control v1.1.0.exe`.
-- Tamaño: `121174200` bytes.
-- SHA256: `b7ab238258bac92007edb6dfca04073fca4a9ed49b0dc3c4a6b77257dc03c6eb`.
+- `CyberCafe-Control v1.1.1.exe` generado con Inno Setup 6.7.4 y `-SelfContained`.
+- Ubicación final: `/home/vanilors/Documentos/CyberCafe-Control v1.1.1.exe`.
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.1.1.exe`.
+- Tamaño: `121197961` bytes.
+- SHA256: `845995610fb5106c1d595146b51f479502cd31e2818742c7ec1727c18adef568`.
 - Cambios incluidos:
   - **No cerrar sesión con turno abierto**: si el perfil actual tiene su turno de caja
     abierto, «Cerrar sesión» muestra un aviso y no cierra. Primero hay que cerrar el
@@ -131,10 +131,12 @@
     puso el empleado actualiza el stock del producto en «Productos», tanto si lo baja
     como si lo sube, incluso si lo deja en 0. Los productos que no se contaron conservan
     su cantidad.
+  - **Al cerrar el turno, los productos vuelven al número del dueño**: el stock se
+    restablece a la cantidad predeterminada configurada por el dueño en Productos.
   - **Iconos sin cambios**: central, agente e instalador conservan el icono actual.
 - Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 94/94.
-- GitHub: release `v1.1.0` con su instalador, marcada como última y definitiva;
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 95/95.
+- GitHub: release `v1.1.1` con su instalador, marcada como última y definitiva;
   README con tabla de descargas actualizada.
 - Esta es la entrega definitiva: no se harán más cambios.
 - Los cambios de esta entrega se suben a `main` en el commit final de este cierre.

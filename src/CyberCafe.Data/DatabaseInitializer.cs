@@ -18,9 +18,16 @@ public static class DatabaseInitializer
     {
         await db.Database.EnsureCreatedAsync(cancellationToken);
         await EnsureColumnAsync(db, "Products", "ImageSource", cancellationToken);
+        await EnsureColumnAsync(db, "Products", "BaseStock", cancellationToken, "INTEGER", "NULL");
         await EnsureColumnAsync(db, "Employees", "PhotoSource", cancellationToken);
         await EnsureColumnAsync(db, "Shifts", "InitialProductCounts", cancellationToken);
         await EnsureColumnAsync(db, "Sessions", "ControllerCount", cancellationToken, "INTEGER", "1");
+
+        // Bases anteriores: el stock configurado por el dueño pasa a ser también la
+        // cantidad base a la que se restablecen los productos al cerrar un turno.
+        await db.Database.ExecuteSqlRawAsync(
+            "UPDATE Products SET BaseStock = Stock WHERE BaseStock IS NULL AND Stock IS NOT NULL;",
+            cancellationToken);
         await SeedAsync(db, cancellationToken);
 
         if (seedDefaultAssets)

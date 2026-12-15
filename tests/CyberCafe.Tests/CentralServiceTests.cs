@@ -1280,6 +1280,58 @@ public class CentralServiceTests
     }
 
     [Fact]
+    public async Task Al_cerrar_turno_los_productos_vuelven_a_la_cantidad_predeterminada_del_dueno()
+    {
+        var fixture = await CreateFixtureAsync();
+        await using var _ = fixture;
+
+        var owner = await GetEmployeeIdAsync(fixture.Factory, "Dueño");
+        var luis = await GetEmployeeIdAsync(fixture.Factory, "Luis");
+        var before = await fixture.Service.GetSnapshotAsync(owner);
+        var galletas = before.Products.Single(x => x.Name == "Galletas");
+        Assert.Equal(40, galletas.Stock);
+
+        // El dueño define la cantidad predeterminada.
+        var saved = await fixture.Service.UpsertProductAsync(new ProductUpsertRequest(
+            galletas.Id,
+            galletas.Name,
+            galletas.Category,
+            galletas.Price,
+            10,
+            galletas.IsActive,
+            galletas.ImageSource), owner);
+        Assert.True(saved.Success, saved.Message);
+
+        // Empleado 1 abre turno, vende 5 y deja el stock en 5.
+        var opened = await fixture.Service.OpenShiftAsync(new OpenShiftRequest(luis, 100m));
+        Assert.True(opened.Success, opened.Message);
+
+        var sale = await fixture.Service.SellProductsAsync(
+            new ProductSaleRequest(
+                [new ProductSaleLine(galletas.Id, 5)],
+                PaymentMethod.Cash),
+            luis);
+        Assert.True(sale.Success, sale.Message);
+
+        var mid = await fixture.Service.GetSnapshotAsync(luis);
+        Assert.Equal(5, mid.Products.Single(x => x.Id == galletas.Id).Stock);
+
+        // Al cerrar el turno, vuelve al número del dueño.
+        var shiftId = mid.CurrentShift!.ShiftId;
+        var closed = await fixture.Service.CloseShiftAsync(new CloseShiftRequest(shiftId, 0m), luis);
+        Assert.True(closed.Success, closed.Message);
+
+        var afterClose = await fixture.Service.GetSnapshotAsync(owner);
+        Assert.Equal(10, afterClose.Products.Single(x => x.Id == galletas.Id).Stock);
+
+        // Empleado 2 abre turno y debe ver la cantidad predeterminada del dueño.
+        var opened2 = await fixture.Service.OpenShiftAsync(new OpenShiftRequest(luis, 100m));
+        Assert.True(opened2.Success, opened2.Message);
+        var nextShift = await fixture.Service.GetSnapshotAsync(luis);
+        Assert.Equal(10, nextShift.Products.Single(x => x.Id == galletas.Id).Stock);
+    }
+
+    [Fact]
     public async Task El_dueno_no_registra_conteo_inicial_de_productos()
     {
         var fixture = await CreateFixtureAsync();

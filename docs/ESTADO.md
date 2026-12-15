@@ -1,13 +1,13 @@
 # Estado del proyecto · punto de reanudación
 
-Última actualización: 2026-12-10 · Estado: **versión definitiva (`1.1.0`)**
+Última actualización: 2026-12-14 · Estado: **versión definitiva (`1.1.1`)**
 
-> Lumy pidió la **1.1.0** como versión definitiva del proyecto, sin más cambios.
-> Incluye todo lo de la 1.0.5: no cerrar el perfil mientras el turno siga abierto,
-> el dueño entra directo sin la ventana de Caja Inicial y productos, y el personal
-> puede corregir las cantidades de productos al abrir su turno; esa cantidad queda
-> como **Cantidad real** del producto. Los iconos se mantienen sin cambios. El
-> instalador 1.1.0 está en GitHub Releases con botón de descarga.
+> Lumy pidió la **1.1.1** como versión definitiva del proyecto. Incluye todo lo de
+> la 1.1.0 y además: al cerrar un turno, los productos se restablecen a la
+> **cantidad predeterminada del dueño** (la que el dueño configuró en Productos),
+> para que el siguiente empleado empiece con el número correcto aunque el turno
+> anterior haya vendido o cambiado cantidades. Los iconos se mantienen sin cambios.
+> El instalador 1.1.1 está en GitHub Releases con botón de descarga.
 
 ## Lo que ya está terminado
 
@@ -28,7 +28,9 @@
     que le dejaron (nombre fijo, solo cantidad editable, botón «Continuar»); el dueño
     abre directamente sin ese conteo. Esa cantidad pasa a ser la **Cantidad real** del
     producto en el módulo Productos, así que puede bajarla o subirla según lo que haya
-    ese día, incluso dejarla en 0. El conteo también se guarda en la columna JSON
+    ese día, incluso dejarla en 0. Al **cerrar el turno**, los productos vuelven a la
+    cantidad predeterminada que el dueño configuró en Productos. El conteo también se
+    guarda en la columna JSON
     `Shifts.InitialProductCounts` y se muestra en «Productos dejados al abrir».
     El texto del resumen es breve: Caja inicial, Ventas de internet (PC), Ventas juegos
     de mesa (billar + consolas), Ventas de otros servicios, Venta de productos y Total
@@ -139,7 +141,7 @@
 - Scripts:
   - `scripts/abrir-puerto-firewall.ps1`
   - `scripts/publicar.ps1`
-  - `scripts/instalar.iss` (Inno Setup, versión `1.1.0`)
+  - `scripts/instalar.iss` (Inno Setup, versión `1.1.1`)
   - `scripts/compilar-instalador.ps1`
 
 ## Verificación actual
@@ -152,17 +154,16 @@ dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj
 # 94 pruebas correctas
 ```
 
-Verificado en este cierre de v1.1.0 (2026-12-10): build 0/0 y tests 94/94.
+Verificado en este cierre de v1.1.1 (2026-12-14): build 0/0 y tests 95/95.
 
 Incluye una prueba de integración real que levanta Kestrel + SignalR y conecta un
 cliente como si fuera un agente.
 
-## Despliegue 1.1.0 (definitiva, 2026-12-10)
+## Despliegue 1.1.1 (definitiva, 2026-12-14)
 
-Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**,
-igual que con la 1.0.4.
+Sí se puede desplegar. La condición sigue siendo **probarlo antes en las PCs reales**.
 
-### Cambios incluidos en 1.1.0
+### Cambios incluidos en 1.1.1
 
 - **No se puede cerrar sesión con un turno abierto**: al pulsar «Cerrar sesión», si
   el perfil actual tiene su turno de caja abierto, la central muestra un aviso y no
@@ -179,22 +180,26 @@ igual que con la 1.0.4.
   puso el empleado actualiza el stock del producto en **Productos**, tanto si lo baja
   como si lo sube, incluso si lo deja en 0. Los productos que no se contaron conservan
   su cantidad, y los que no controlan inventario no se tocan sin querer.
+- **Al cerrar el turno, los productos vuelven al número del dueño**: el stock se
+  restablece a la cantidad predeterminada que el dueño configuró en Productos, para que
+  el siguiente turno empiece con el número correcto aunque se hayan vendido o cambiado
+  unidades.
 - **Iconos sin cambios**: se mantienen el icono de la central, el del agente y el del
-  instalador tal como estaban en la 1.0.4.
+  instalador.
 - Todo lo demás de la 1.0.4 se mantiene.
 
 ### Instalador final
 
-- `CyberCafe-Control v1.1.0.exe` (Inno Setup 6.7.4), compilado con `-SelfContained`.
-- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.1.0.exe`
-- Copia local (no versionada): `instalador/CyberCafe-Control v1.1.0.exe`
-- Tamaño: `121174200` bytes.
-- SHA256: `b7ab238258bac92007edb6dfca04073fca4a9ed49b0dc3c4a6b77257dc03c6eb`.
+- `CyberCafe-Control v1.1.1.exe` (Inno Setup 6.7.4), compilado con `-SelfContained`.
+- Ubicación: `/home/vanilors/Documentos/CyberCafe-Control v1.1.1.exe`
+- Copia local (no versionada): `instalador/CyberCafe-Control v1.1.1.exe`
+- Tamaño: `121197961` bytes.
+- SHA256: `845995610fb5106c1d595146b51f479502cd31e2818742c7ec1727c18adef568`.
 - Build: `dotnet build CyberCafe.slnx` → 0 errores, 0 advertencias.
-- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 94/94.
-- GitHub Releases: la **1.1.0** es la definitiva; los instaladores anteriores
-  1.0.0 a 1.0.4 siguen disponibles y la beta 0.9.1 conserva su ZIP. El README tiene
-  una tabla con botón de descarga por versión.
+- Tests: `dotnet test tests/CyberCafe.Tests/CyberCafe.Tests.csproj` → 95/95.
+- GitHub Releases: la **1.1.1** es la definitiva; los instaladores anteriores
+  siguen disponibles y la beta 0.9.1 conserva su ZIP. El README tiene una tabla con
+  botón de descarga por versión.
 
 ## Despliegue 1.0.4 (2026-12-03)
 
